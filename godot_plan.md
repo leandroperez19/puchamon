@@ -486,6 +486,20 @@ evolutions from that image (6.1). Stage 1 should still look like the real pet, a
 stages 2-3 get more exaggerated. Conocán (the nurse's cone dog) is made the same
 way, without a photo.
 
+**Creature prompts that worked (Gigi, 2026-10-31):**
+- Front: photo of the pet + the style block + "Standing on all four legs in an
+  alert, playful battle-ready pose, front 3/4 view facing left, looking at the
+  viewer." (A first try without the pose line came out lying down.)
+- Back, in the same chat with the front attached: "Same creature, same fur, same
+  colors and the exact same pixel art style and pixel size. Now seen from behind
+  in a 3/4 back view, facing away from the viewer toward the upper right: we see
+  her back, her tail, and the back of her head with one ear. Standing on all four
+  legs, alert, full body visible and centered. No text, no ground shadow, solid
+  pure magenta #FF00FF background."
+- Cleanup: `godot --headless --script tools/slice_sheet.gd -- art_source/creatures/<id>_front.webp assets/creatures/<id>_front.png 1 1 96 96 96`
+  (same for `_back`). ChatGPT drew Gigi on a ~96 grid (~12.5 px per pixel), so
+  she stays crisp at ~85 px.
+
 ### 6.3a Gym houses (from Minecraft screenshots)
 
 Per house, attach the **front, back and top screenshots** together:

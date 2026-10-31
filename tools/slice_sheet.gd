@@ -47,6 +47,7 @@ func _init() -> void:
 
 	var rects := []
 	var tallest := 0
+	var widest := 0
 	for r in rows:
 		for c in cols:
 			var rect := Rect2i(col_bands[c][0], row_bands[r][0],
@@ -54,12 +55,17 @@ func _init() -> void:
 			rect = _tight_bbox(mask, src.get_width(), rect)
 			rects.append(rect)
 			tallest = maxi(tallest, rect.size.y)
+			widest = maxi(widest, rect.size.x)
 
 	var px := _detect_pixel_size(src, mask)
 	print("Big-pixel size: %.2f source px" % px)
 	if max_h > 0 and tallest / px > max_h:
 		px = float(tallest) / max_h
 		print("Shrinking to %d px tall (%.2f source px per pixel)" % [max_h, px])
+	# Wide subjects (a lying dog) must also fit the cell width.
+	if max_h > 0 and widest / px > cell.x:
+		px = float(widest) / cell.x
+		print("Shrinking to %d px wide (%.2f source px per pixel)" % [cell.x, px])
 
 	var out := Image.create(cols * cell.x, rows * cell.y, false, Image.FORMAT_RGBA8)
 	for r in rows:
@@ -73,7 +79,9 @@ func _init() -> void:
 			var size := frame.get_size()
 			if size.x > cell.x or size.y > cell.y:
 				printerr("Frame %d,%d is %dx%d, bigger than the %dx%d cell." % [c, r, size.x, size.y, cell.x, cell.y])
-			var head_x := _head_center_x(frame)
+			# Walk cycles center on the head so they don't wobble; a single sprite
+			# (a creature) centers on its whole body.
+			var head_x := _head_center_x(frame) if cols * rows > 1 else size.x / 2
 			var dst := Vector2i(cell.x / 2 - head_x, cell.y - size.y)
 			out.blend_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(c * cell.x, r * cell.y) + dst)
 			print("frame %d,%d -> %dx%d" % [c, r, size.x, size.y])
