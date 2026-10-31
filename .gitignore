@@ -1,0 +1,12 @@
+# Godot cache and per-machine files
+.godot/
+/android/
+*.tmp
+export_credentials.cfg
+
+# Exported builds
+/builds/
+*.apk
+*.aab
+*.exe
+*.pck
