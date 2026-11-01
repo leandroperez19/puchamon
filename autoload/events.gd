@@ -146,6 +146,9 @@ func _flirt(map: WorldMap) -> void:
 	if GameState.player_id == "pollo":
 		await _pollo_breakup()
 		return
+	var own_line := "FLIRT_LINE." + GameState.player_id
+	if tr(own_line) != own_line:
+		await Dialog.say(own_line, GameState.player_id, "happy")
 	await Dialog.say("NURSE_FLIRT_REPLY", "lubinoso", "flirty")
 	var trainer: Dictionary = Data.trainers.trainers.lubinoso.duplicate()
 	trainer.name = tr("NAME_LUBINOSO")
@@ -164,7 +167,8 @@ func _flirt(map: WorldMap) -> void:
 func _pollo_breakup() -> void:
 	await Dialog.say("POLLO_FLIRT", "pollo", "happy")
 	Audio.stop_music_scratch()
-	await Dialog.say("POLLA_WHO", "polla", "angry")
+	# No name label yet: she's still "???" at this point.
+	await Dialog.say("POLLA_WHO")
 	await Dialog.say("POLLA_1", "polla", "angry")
 	await Dialog.say("POLLA_2", "polla", "breakup")
 	await Dialog.say("POLLO_SAD", "pollo", "surprised")
