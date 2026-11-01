@@ -15,6 +15,7 @@ const PORTRAIT_SIZE := 56
 const NAME_KEYS := {
 	"crispo": "CHAR_CRISPO", "pollo": "CHAR_POLLO", "g8": "CHAR_G8", "liandro": "CHAR_LIANDRO",
 	"lubinoso": "NAME_LUBINOSO", "polla": "NAME_POLLA", "kid": "NAME_KID", "bonaldes": "NAME_BONALDES",
+	"arepera": "NAME_AREPERA", "oldman": "NAME_OLDMAN",
 }
 
 var active := false

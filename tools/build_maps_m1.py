@@ -127,7 +127,7 @@ save("data/maps/route1.json", {
     ],
     "npcs": [
         {"id": "kid", "look": "kid", "at": [12, 8], "facing": "left", "event": "route1_kid"},
-        {"id": "arepa_lady", "look": "lady", "at": [17, 6], "facing": "left", "event": "arepa_stand"},
+        {"id": "arepa_lady", "look": "arepera", "at": [17, 6], "facing": "left", "event": "arepa_stand"},
         {"id": "bonaldes", "look": "bonaldes", "at": [8, 12], "facing": "right", "event": "bonaldes"},
     ],
     "things": [

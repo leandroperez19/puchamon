@@ -40,7 +40,7 @@ func npc_lady(_map: WorldMap, _npc: Actor) -> void:
 
 
 func npc_oldman(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("NPC_OLDMAN")
+	await Dialog.say("NPC_OLDMAN", "oldman", "happy")
 
 
 func sign_town(_map: WorldMap, _npc: Actor) -> void:
@@ -81,9 +81,9 @@ func roadblock(_map: WorldMap, _npc: Actor) -> void:
 
 func route1_kid(map: WorldMap, _npc: Actor) -> void:
 	if GameState.flag("beat_route1_kid"):
-		await Dialog.say("KID_AFTER", "kid")
+		await Dialog.say("KID_AFTER", "kid", "crying")
 		return
-	await Dialog.say("KID_INTRO", "kid")
+	await Dialog.say("KID_INTRO", "kid", "happy")
 	var trainer: Dictionary = Data.trainers.trainers.route1_kid.duplicate()
 	trainer.name = tr("NAME_KID")
 	if not alive(map):
@@ -91,7 +91,7 @@ func route1_kid(map: WorldMap, _npc: Actor) -> void:
 	var outcome: int = await map.trainer_battle(trainer, "kid")
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_route1_kid")
-		await Dialog.say("KID_AFTER", "kid")
+		await Dialog.say("KID_AFTER", "kid", "crying")
 
 
 ## Bonaldes, "cabeza e' bloque", and his Piedrolo. You tease him; he asks for
@@ -118,9 +118,9 @@ func bonaldes(map: WorldMap, _npc: Actor) -> void:
 ## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.
 func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 	if GameState.flag("stand_route1"):
-		await Dialog.say("STAND_DONE")
+		await Dialog.say("STAND_DONE", "arepera")
 		return
-	await Dialog.say("STAND_HELLO")
+	await Dialog.say("STAND_HELLO", "arepera", "happy")
 	var offer := Relics.offer(STAND_POOL, 3, map.rng)
 	var labels := offer.map(func(id): return tr("RELIC_" + id.to_upper()))
 	var i: int = await _pick_relic(offer)
@@ -134,7 +134,7 @@ func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say(l)
 	if dropped != "" and not Data.relics[id].get("instant", false):
 		await Dialog.say("RELIC_REPLACED", "", "", {"name": tr("RELIC_" + dropped.to_upper())})
-	await Dialog.say("STAND_TAKE")
+	await Dialog.say("STAND_TAKE", "arepera", "happy")
 	SaveManager.autosave()
 
 
