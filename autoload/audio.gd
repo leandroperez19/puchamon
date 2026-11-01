@@ -3,6 +3,8 @@ extends Node
 ## and stop_music_scratch() for the record-scratch moments.
 
 const SCRATCH := "res://assets/audio/sfx/record_scratch.wav"
+const SFX_DIR := "res://assets/audio/sfx/%s.wav"
+const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 const DUCK_DB := -10.0
 
 var _music_a: AudioStreamPlayer
@@ -32,7 +34,10 @@ func play_music(path: String, fade := 0.6) -> void:
 	_current_path = path
 	var old := _music_a if _music_a.playing else _music_b
 	var next := _music_b if old == _music_a else _music_a
-	next.stream = load(path)
+	var stream: AudioStream = load(path)
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+	next.stream = stream
 	next.volume_db = -40.0
 	next.play()
 	var tween := create_tween().set_parallel()
@@ -55,6 +60,16 @@ func stop_music_scratch() -> void:
 	_music_a.stop()
 	_music_b.stop()
 	sfx(SCRATCH)
+
+
+## Short sound by name: "hit" plays assets/audio/sfx/hit.wav (silent if missing).
+func play_sfx(name: String, pitch := 1.0) -> void:
+	sfx(SFX_DIR % name, pitch)
+
+
+## Music by name: "town" plays assets/audio/music/town.ogg.
+func play_track(name: String) -> void:
+	play_music(MUSIC_DIR % name)
 
 
 func sfx(path: String, pitch := 1.0) -> void:

@@ -130,6 +130,7 @@ func use_potion() -> Array:
 	var healed := mini(POTION_HEAL, player().max_hp() - player().hp)
 	player().hp += healed
 	var ev := [_sync(tr("USED_POTION").format({"name": player().display_name(), "hp": healed}))]
+	ev[0].sfx = "heal"
 	_foe_turn(ev)
 	return ev
 
@@ -152,7 +153,7 @@ func throw_ball() -> Array:
 			GameState.box.append(foe())
 		GameState.mark_caught(foe().species_id)
 		outcome = Outcome.CAUGHT
-		ev.append(_ev(tr("CAUGHT").format({"name": foe().display_name()}), "", {"hide_foe": true}))
+		ev.append(_ev(tr("CAUGHT").format({"name": foe().display_name()}), "", {"hide_foe": true, "sfx": "caught"}))
 	else:
 		ev.append(_sync(tr("BROKE_FREE").format({"name": foe().display_name()}), "foe_enter"))
 		_foe_turn(ev)
@@ -247,7 +248,9 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 		"heal":
 			var healed := mini(attacker.max_hp() / 2, attacker.max_hp() - attacker.hp)
 			attacker.hp += healed
-			ev.append(_sync(tr("HEALED").format({"name": _label(side), "hp": healed})))
+			var heal_ev := _sync(tr("HEALED").format({"name": _label(side), "hp": healed}))
+			heal_ev.sfx = "heal"
+			ev.append(heal_ev)
 			return
 
 	var eff := Data.effectiveness(move.type, defender.types())
@@ -272,7 +275,7 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 	if crit:
 		ev.append(_ev(tr("CRITICAL_HIT")))
 	if eff > 1:
-		ev.append(_ev(tr("SUPER_EFFECTIVE")))
+		ev.append(_ev(tr("SUPER_EFFECTIVE"), "", {"sfx": "super_effective"}))
 	elif eff < 1:
 		ev.append(_ev(tr("NOT_VERY_EFFECTIVE")))
 	if endured:
@@ -325,7 +328,7 @@ func _on_win(ev: Array) -> void:
 		var reward := int(trainer.get("reward", 100))
 		GameState.money += reward
 		ev.append(_ev(tr("PLAYER_WINS").format({"trainer": trainer.name}), "", {"hide_foe": true, "show_trainer": true}))
-		ev.append(_ev(tr("GOT_MONEY").format({"money": reward}), "", {"hide_foe": true, "show_trainer": true}))
+		ev.append(_ev(tr("GOT_MONEY").format({"money": reward}), "", {"hide_foe": true, "show_trainer": true, "sfx": "coin"}))
 
 
 func _award_xp(ev: Array) -> void:
@@ -335,7 +338,8 @@ func _award_xp(ev: Array) -> void:
 	ev.append(_ev(tr("GAINED_XP").format({"name": mon.display_name(), "xp": gained}), "", {"player": snapshot(mon)}))
 	while mon.xp >= Monster.xp_for_level(mon.level + 1):
 		mon.level_up()
-		ev.append(_ev(tr("LEVEL_UP").format({"name": mon.display_name(), "level": mon.level}), "", {"player": snapshot(mon)}))
+		ev.append(_ev(tr("LEVEL_UP").format({"name": mon.display_name(), "level": mon.level}), "",
+				{"player": snapshot(mon), "sfx": "level_up"}))
 		for move_id in mon.moves_learned_at(mon.level):
 			if move_id in mon.moves:
 				continue

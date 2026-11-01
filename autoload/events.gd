@@ -101,6 +101,7 @@ func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 	var id: String = offer[i]
 	var dropped: String = GameState.relics[0] if GameState.relics.size() >= Relics.MAX_BLESSINGS else ""
 	var lines := Relics.pick(id)
+	Audio.play_sfx("blessing")
 	GameState.set_flag("stand_route1")
 	await Dialog.say("RELIC_GOT", "", "", {"name": labels[i]})
 	for l in lines:
@@ -132,6 +133,7 @@ func nurse(map: WorldMap, _npc: Actor) -> void:
 	match choice:
 		0:
 			GameState.heal_party()
+			Audio.play_sfx("heal")
 			await Dialog.say("NURSE_HEALED", "lubinoso", "happy")
 			SaveManager.autosave()
 		1:
@@ -191,5 +193,6 @@ func gym_leader(map: WorldMap, npc: Actor) -> void:
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("badge_proceres")
 		await Dialog.say("GYM_LOSE." + leader, leader, "surprised")
+		Audio.play_sfx("level_up")
 		await Dialog.say("GOT_CHAPA")
 		SaveManager.autosave()

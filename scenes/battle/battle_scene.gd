@@ -43,6 +43,10 @@ static func run(parent: Node, battle: BattleEngine, trainer_id := "") -> int:
 func _ready() -> void:
 	layer = 40
 	add_to_group("battle")
+	if engine.is_wild():
+		Audio.play_track("battle_wild")
+	else:
+		Audio.play_track("battle_flirt" if trainer_sprite == "lubinoso" else "battle_trainer")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_loop()
@@ -202,6 +206,9 @@ func _loop() -> void:
 				events = engine.run()
 		if not events.is_empty():
 			await _play(events)
+	if engine.outcome == BattleEngine.Outcome.WON:
+		Audio.stop_music(0.2)
+		Audio.play_sfx("victory")
 	await get_tree().create_timer(0.3).timeout
 	finished.emit(engine.outcome)
 
@@ -222,6 +229,8 @@ func _play(events: Array) -> void:
 		if e.get("hide_player", false):
 			_fade(_player_sprite, 0.0)
 			_player_box.panel.hide()
+		if e.has("sfx"):
+			Audio.play_sfx(e.sfx)
 		await _animate(e.get("anim", ""))
 		if e.get("text", "") != "":
 			await _message(e.text)
@@ -289,14 +298,19 @@ func _animate(anim: String) -> void:
 		"foe_attack":
 			await _lunge(_foe_sprite, FOE_POS, Vector2(-14, 6))
 		"player_hit":
+			Audio.play_sfx("hit")
 			await _blink(_player_sprite)
 		"foe_hit":
+			Audio.play_sfx("hit")
 			await _blink(_foe_sprite)
 		"player_faint":
+			Audio.play_sfx("faint")
 			await _faint(_player_sprite, PLAYER_POS)
 		"foe_faint":
+			Audio.play_sfx("faint")
 			await _faint(_foe_sprite, FOE_POS)
 		"ball":
+			Audio.play_sfx("ball")
 			var t := create_tween()
 			t.tween_property(_foe_sprite, "modulate", Color(1, 0.3, 0.3, 1), 0.15)
 			t.tween_property(_foe_sprite, "modulate", Color.WHITE, 0.15)
@@ -389,7 +403,7 @@ func _menu_choice(labels: Array, prompt: String, colors := []) -> int:
 			s.bg_color = colors[i].darkened(0.35)
 			s.set_corner_radius_all(3)
 			b.add_theme_stylebox_override("normal", s)
-		b.pressed.connect(func(): _choice = i; _chosen.emit())
+		b.pressed.connect(func(): _choice = i; Audio.play_sfx("select"); _chosen.emit())
 		_menu.add_child(b)
 	await get_tree().process_frame
 	(_menu.get_child(0) as Button).grab_focus()

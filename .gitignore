@@ -10,3 +10,7 @@ export_credentials.cfg
 *.aab
 *.exe
 *.pck
+
+# Raw Ninja Adventure pack (CC0, 109 MB): only the files copied into
+# assets/tiles/pack and assets/audio are used and committed.
+assets/tiles/ninja_adventure/

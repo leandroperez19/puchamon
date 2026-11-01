@@ -1,152 +1,249 @@
 class_name Tiles
 extends RefCounted
-## Placeholder tileset, drawn in code: one 16x16 tile per map character.
-## Maps are text grids (data/maps/*.json) using these characters. When real
-## tile art arrives (Ninja Adventure pack or ChatGPT tiles), only this file
-## changes: point each character at a cell of the real atlas.
+## Draws a text-grid map with the Ninja Adventure tileset (CC0, assets/tiles/pack).
+## Maps (data/maps/*.json) use one character per cell; LEGEND says which ones
+## block movement. Paths and water pick their edge pieces from their neighbors
+## ("autotiling"). Big things (buildings, trees, the food cart) are "stamps":
+## sprites listed in the map's "stamps" array, y-sorted with the characters so
+## you can walk behind them.
+## If the pack images are missing, a simple generated placeholder is used.
 
 const SIZE := 16
-## char: [atlas index, blocks movement]
+const PACK := "res://assets/tiles/pack/"
+
+## char: blocks movement
 const LEGEND := {
-	".": [0, false],  # grass
-	",": [1, false],  # tall grass (wild encounters)
-	"_": [2, false],  # dirt path
-	"P": [3, false],  # plaza paving
-	"F": [4, false],  # flowers
-	"~": [5, true],   # water
-	"T": [6, true],   # tree
-	"#": [7, true],   # house wall
-	"^": [8, true],   # roof
-	"D": [9, false],  # door (a warp if the map defines one, else locked)
-	"S": [10, true],  # sign
-	"B": [11, true],  # statue / bust
-	"w": [12, false], # wooden floor
-	"X": [13, true],  # interior wall
-	"C": [14, true],  # counter
-	"M": [15, false], # carpet
-	"R": [16, true],  # roadblock cone
-	"A": [17, true],  # arepa stand
+	".": false,  # grass
+	",": false,  # tall grass (wild encounters)
+	"_": false,  # dirt path
+	"P": false,  # plaza paving
+	"F": false,  # flowers
+	"~": true,   # water
+	"T": true,   # bush / hedge
+	"#": true,   # under a building stamp
+	"^": true,   # under a building stamp (old maps: roof)
+	"D": false,  # door (a warp if the map defines one, else locked)
+	"S": true,   # sign
+	"B": true,   # statue
+	"w": false,  # wooden floor
+	"X": true,   # interior wall
+	"C": true,   # counter
+	"M": false,  # carpet
+	"R": true,   # roadblock (rock)
+	"A": true,   # under the food cart stamp
 }
 
+## Atlas sources: id -> image file.
+const SOURCES := {
+	1: "TilesetFloor.png",
+	2: "TilesetNature.png",
+	3: "TilesetWater.png",
+	4: "TilesetHouse.png",
+	5: "TilesetElement.png",
+	6: "TilesetInteriorFloor.png",
+	7: "TilesetWallSimple.png",
+}
+
+## Stamps: [source, top-left tile in the atlas, size in tiles].
+const STAMPS := {
+	"house_orange": [4, Vector2i(0, 0), Vector2i(4, 3)],
+	"house_beige": [4, Vector2i(4, 0), Vector2i(4, 3)],
+	"house_red": [4, Vector2i(12, 0), Vector2i(4, 3)],
+	"shop_blue": [4, Vector2i(16, 0), Vector2i(4, 3)],
+	"tree": [2, Vector2i(0, 0), Vector2i(2, 2)],
+	"pine": [2, Vector2i(2, 0), Vector2i(2, 2)],
+	"cart": [5, Vector2i(0, 3), Vector2i(2, 2)],
+}
+
+const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
+		Vector2i(1, 12), Vector2i(2, 12), Vector2i(3, 12), Vector2i(2, 11)]
+const FLOWERS := [Vector2i(0, 11), Vector2i(3, 11), Vector2i(6, 11), Vector2i(1, 11)]
+const PLAZA := Vector2i(1, 1)       # interior floor sheet: stone bricks
+const WOOD := Vector2i(12, 1)       # interior floor sheet: parquet
+const CARPET := Vector2i(5, 1)      # interior floor sheet: patterned
+const TALL_GRASS := Vector2i(7, 11)
+const BUSH := Vector2i(1, 10)
+const SIGN := Vector2i(5, 8)
+const ROCK := Vector2i(6, 12)
+const STATUE_TOP := Vector2i(7, 15)
+const STATUE_BOTTOM := Vector2i(7, 16)
+
 static var _tileset: TileSet
+static var _placeholder: TileSet
 
 
 static func blocks(ch: String) -> bool:
-	return LEGEND.get(ch, [0, true])[1]
+	return LEGEND.get(ch, true)
 
 
-static func atlas_coords(ch: String) -> Vector2i:
-	return Vector2i(LEGEND.get(ch, [0])[0], 0)
+static func has_pack() -> bool:
+	return ResourceLoader.exists(PACK + "TilesetFloor.png")
 
 
 static func tileset() -> TileSet:
 	if _tileset:
 		return _tileset
-	var img := Image.create(SIZE * LEGEND.size(), SIZE, false, Image.FORMAT_RGBA8)
-	for ch in LEGEND:
-		_draw_tile(img, LEGEND[ch][0], ch)
-	var source := TileSetAtlasSource.new()
-	source.texture = ImageTexture.create_from_image(img)
-	source.texture_region_size = Vector2i(SIZE, SIZE)
-	for i in LEGEND.size():
-		source.create_tile(Vector2i(i, 0))
 	_tileset = TileSet.new()
 	_tileset.tile_size = Vector2i(SIZE, SIZE)
-	_tileset.add_source(source, 0)
+	for id in SOURCES:
+		var source := TileSetAtlasSource.new()
+		source.texture = load(PACK + SOURCES[id])
+		source.texture_region_size = Vector2i(SIZE, SIZE)
+		_tileset.add_source(source, id)
 	return _tileset
 
 
-static func _draw_tile(img: Image, index: int, ch: String) -> void:
-	var o := Vector2i(index * SIZE, 0)
-	var grass := Color("6a994e")
-	var rect := func(x: int, y: int, w: int, h: int, c: Color) -> void:
-		img.fill_rect(Rect2i(o.x + x, o.y + y, w, h), c)
-	var px := func(x: int, y: int, c: Color) -> void:
-		img.set_pixel(o.x + x, o.y + y, c)
-	match ch:
-		".":
-			rect.call(0, 0, 16, 16, grass)
-			for p in [Vector2i(3, 4), Vector2i(11, 2), Vector2i(7, 10), Vector2i(13, 13), Vector2i(2, 13)]:
-				px.call(p.x, p.y, grass.lightened(0.15))
-				px.call(p.x + 1, p.y - 1, grass.lightened(0.15))
-		",":
-			rect.call(0, 0, 16, 16, grass.darkened(0.1))
-			for x in range(1, 16, 4):
-				for y in [5, 13]:
-					for i in 4:
-						px.call(x + i / 2, y - i, Color("386641"))
-						px.call(x + 2 - i / 2, y - i, Color("4f772d"))
-		"_":
-			rect.call(0, 0, 16, 16, Color("d4a373"))
-			for p in [Vector2i(4, 3), Vector2i(12, 9), Vector2i(6, 13)]:
-				px.call(p.x, p.y, Color("b08968"))
-		"P":
-			rect.call(0, 0, 16, 16, Color("ced4da"))
-			rect.call(0, 7, 16, 1, Color("adb5bd"))
-			rect.call(7, 0, 1, 7, Color("adb5bd"))
-			rect.call(15, 8, 1, 8, Color("adb5bd"))
-		"F":
-			rect.call(0, 0, 16, 16, grass)
-			for p in [Vector2i(3, 3), Vector2i(11, 5), Vector2i(6, 11), Vector2i(13, 12)]:
-				rect.call(p.x - 1, p.y, 3, 1, Color("ef476f"))
-				rect.call(p.x, p.y - 1, 1, 3, Color("ef476f"))
-				px.call(p.x, p.y, Color("ffd166"))
-		"~":
-			rect.call(0, 0, 16, 16, Color("4fc3f7"))
-			rect.call(2, 4, 5, 1, Color("b3e5fc"))
-			rect.call(9, 11, 5, 1, Color("b3e5fc"))
-		"T":
-			rect.call(0, 0, 16, 16, grass)
-			rect.call(6, 11, 4, 5, Color("7f5539"))
-			rect.call(2, 1, 12, 11, Color("2d6a4f"))
-			rect.call(1, 3, 14, 7, Color("2d6a4f"))
-			rect.call(4, 2, 4, 3, Color("40916c"))
-		"#":
-			rect.call(0, 0, 16, 16, Color("e9c46a"))
-			rect.call(0, 15, 16, 1, Color("bc6c25"))
-			rect.call(3, 4, 4, 4, Color("90e0ef"))
-			rect.call(10, 4, 4, 4, Color("90e0ef"))
-		"^":
-			rect.call(0, 0, 16, 16, Color("bc4749"))
-			for y in range(1, 16, 4):
-				rect.call(0, y, 16, 1, Color("8d2f30"))
-		"D":
-			rect.call(0, 0, 16, 16, Color("e9c46a"))
-			rect.call(3, 2, 10, 14, Color("6f4518"))
-			px.call(10, 9, Color("ffd166"))
-		"S":
-			rect.call(0, 0, 16, 16, grass)
-			rect.call(7, 9, 2, 7, Color("7f5539"))
-			rect.call(2, 2, 12, 8, Color("b08968"))
-			rect.call(4, 4, 8, 1, Color("6f4518"))
-			rect.call(4, 6, 6, 1, Color("6f4518"))
-		"B":
-			rect.call(0, 0, 16, 16, Color("ced4da"))
-			rect.call(3, 10, 10, 6, Color("6c757d"))
-			rect.call(5, 5, 6, 6, Color("adb5bd"))
-			rect.call(6, 1, 4, 5, Color("adb5bd"))
-		"w":
-			rect.call(0, 0, 16, 16, Color("ddb892"))
-			rect.call(0, 7, 16, 1, Color("b08968"))
-			rect.call(0, 15, 16, 1, Color("b08968"))
-		"X":
-			rect.call(0, 0, 16, 16, Color("f1faee"))
-			rect.call(0, 12, 16, 4, Color("a8dadc"))
-		"C":
-			rect.call(0, 0, 16, 16, Color("ddb892"))
-			rect.call(0, 3, 16, 10, Color("ff8fab"))
-			rect.call(0, 3, 16, 2, Color("ffc2d1"))
-		"M":
-			rect.call(0, 0, 16, 16, Color("e63946"))
-			rect.call(1, 1, 14, 14, Color("d62828"))
-		"R":
-			rect.call(0, 0, 16, 16, Color("d4a373"))
-			rect.call(4, 12, 8, 3, Color("f77f00"))
-			rect.call(6, 3, 4, 9, Color("f77f00"))
-			rect.call(6, 6, 4, 2, Color("ffffff"))
-		"A":
-			rect.call(0, 0, 16, 16, grass)
-			rect.call(1, 6, 14, 9, Color("bc6c25"))
-			rect.call(0, 1, 16, 5, Color("ffd166"))
-			rect.call(0, 1, 16, 1, Color("ef476f"))
-			rect.call(5, 8, 6, 3, Color("fefae0"))
+## Puts a tile, creating the atlas entry the first time it's used.
+static func _put(layer: TileMapLayer, cell: Vector2i, source_id: int, coords: Vector2i) -> void:
+	var source := layer.tile_set.get_source(source_id) as TileSetAtlasSource
+	if not source.has_tile(coords):
+		source.create_tile(coords)
+	layer.set_cell(cell, source_id, coords)
+
+
+## Builds the map's tile layers and stamps. `ground` and `overlay` are empty
+## TileMapLayers; stamps go into `entities` (the y-sorted node).
+static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, entities: Node2D) -> void:
+	if not has_pack():
+		_render_placeholder(map, ground)
+		return
+	ground.tile_set = tileset()
+	overlay.tile_set = tileset()
+	var size := map.size_cells()
+	var interior := map.rows.any(func(r): return "X" in r)
+	for y in size.y:
+		for x in size.x:
+			var c := Vector2i(x, y)
+			var ch := map.tile(c)
+			var h := absi(hash(c))
+			match ch:
+				"_":
+					_put(ground, c, 1, _edge_piece(map, c, ["_", "D", "R"], Vector2i(0, 7), true))
+				"~":
+					_put(ground, c, 3, _edge_piece(map, c, ["~"], Vector2i(0, 6), false))
+				"P":
+					_put(ground, c, 6, PLAZA)
+				"B":
+					_put(ground, c, 6, PLAZA)
+					_put(overlay, c, 4, STATUE_BOTTOM)
+					_put(overlay, c + Vector2i.UP, 4, STATUE_TOP)
+				"R":
+					_put(ground, c, 1, Vector2i(1, 8))
+					_put(overlay, c, 2, ROCK)
+				"w", "C", "X":
+					_put(ground, c, 6, WOOD)
+				"M":
+					_put(ground, c, 6, CARPET)
+				"D":
+					if interior:
+						_put(ground, c, 6, WOOD)
+					else:
+						_put(ground, c, 1, GRASS[0])
+				_:
+					_put(ground, c, 1, GRASS[h % GRASS.size()])
+			match ch:
+				",":
+					_put(overlay, c, 2, TALL_GRASS)
+				"F":
+					_put(overlay, c, 2, FLOWERS[h % FLOWERS.size()])
+				"T":
+					_put(overlay, c, 2, BUSH)
+				"S":
+					_put(overlay, c, 2, SIGN)
+				"X":
+					_put(overlay, c, 7, _wall_piece(map, c))
+				"C":
+					_put(overlay, c, 5, _counter_piece(map, c))
+	for s in map.data.get("stamps", []):
+		entities.add_child(stamp(s.sprite, Vector2i(s.at[0], s.at[1])))
+
+
+## Edge piece for a 3x3 "patch" autotile whose top-left is `origin`:
+## origin+(0..2, 0..2) are the corners/edges/center. With `thin`, the sheet
+## also has 1-wide pieces: a vertical strip at origin+(3, 0..2) and a
+## horizontal one at origin+(0..2, 3), plus a single dot at origin+(3, 3).
+static func _edge_piece(map: WorldMap, c: Vector2i, same: Array, origin: Vector2i, thin: bool) -> Vector2i:
+	var size := map.size_cells()
+	var is_same := func(p: Vector2i) -> bool:
+		# Off the map counts as more of the same, so exits run off-screen.
+		if p.x < 0 or p.y < 0 or p.x >= size.x or p.y >= size.y:
+			return true
+		return map.tile(p) in same
+	var top: bool = not is_same.call(c + Vector2i.UP)
+	var bottom: bool = not is_same.call(c + Vector2i.DOWN)
+	var left: bool = not is_same.call(c + Vector2i.LEFT)
+	var right: bool = not is_same.call(c + Vector2i.RIGHT)
+	if thin:
+		if left and right and top and bottom:
+			return origin + Vector2i(3, 3)
+		if left and right:
+			return origin + Vector2i(3, 0 if top else (2 if bottom else 1))
+		if top and bottom:
+			return origin + Vector2i(0 if left else (2 if right else 1), 3)
+	var col := 0 if left else (2 if right else 1)
+	var row := 0 if top else (2 if bottom else 1)
+	return origin + Vector2i(col, row)
+
+
+## Room walls (interior maps are rectangles framed by X).
+static func _wall_piece(map: WorldMap, c: Vector2i) -> Vector2i:
+	var size := map.size_cells()
+	var col := 0 if c.x == 0 else (4 if c.x == size.x - 1 else 1)
+	var row := 0 if c.y == 0 else (4 if c.y == size.y - 1 else 1)
+	return Vector2i(col, row)
+
+
+static func _counter_piece(map: WorldMap, c: Vector2i) -> Vector2i:
+	var left := map.tile(c + Vector2i.LEFT) == "C"
+	var right := map.tile(c + Vector2i.RIGHT) == "C"
+	if left and right:
+		return Vector2i(3, 10)
+	return Vector2i(2, 10) if right else Vector2i(4, 10)
+
+
+## A building/tree sprite whose bottom edge sits on the bottom of its cells, so
+## y-sorting puts you in front when you stand below it.
+static func stamp(id: String, at: Vector2i) -> Node2D:
+	var def: Array = STAMPS[id]
+	var size: Vector2i = def[2]
+	var holder := Node2D.new()
+	holder.position = Vector2(at.x * SIZE, (at.y + size.y) * SIZE - 1)
+	var s := Sprite2D.new()
+	s.texture = load(PACK + SOURCES[def[0]])
+	s.region_enabled = true
+	s.region_rect = Rect2(def[1] * SIZE, size * SIZE)
+	s.centered = false
+	s.position = Vector2(0, -size.y * SIZE + 1)
+	holder.add_child(s)
+	holder.name = "Stamp_" + id
+	return holder
+
+
+# ---------------------------------------------------------------- fallback
+
+const _PLACEHOLDER_COLORS := {
+	".": "6a994e", ",": "386641", "_": "d4a373", "P": "ced4da", "F": "6a994e", "~": "4fc3f7",
+	"T": "2d6a4f", "#": "e9c46a", "^": "bc4749", "D": "6f4518", "S": "b08968", "B": "adb5bd",
+	"w": "ddb892", "X": "f1faee", "C": "ff8fab", "M": "d62828", "R": "f77f00", "A": "ffd166",
+}
+
+
+static func _render_placeholder(map: WorldMap, ground: TileMapLayer) -> void:
+	if _placeholder == null:
+		var keys := _PLACEHOLDER_COLORS.keys()
+		var img := Image.create(SIZE * keys.size(), SIZE, false, Image.FORMAT_RGBA8)
+		for i in keys.size():
+			img.fill_rect(Rect2i(i * SIZE, 0, SIZE, SIZE), Color(_PLACEHOLDER_COLORS[keys[i]]))
+		var source := TileSetAtlasSource.new()
+		source.texture = ImageTexture.create_from_image(img)
+		source.texture_region_size = Vector2i(SIZE, SIZE)
+		for i in keys.size():
+			source.create_tile(Vector2i(i, 0))
+		_placeholder = TileSet.new()
+		_placeholder.tile_size = Vector2i(SIZE, SIZE)
+		_placeholder.add_source(source, 0)
+	ground.tile_set = _placeholder
+	var keys := _PLACEHOLDER_COLORS.keys()
+	for y in map.rows.size():
+		for x in map.rows[y].length():
+			ground.set_cell(Vector2i(x, y), 0, Vector2i(maxi(keys.find(map.rows[y][x]), 0), 0))

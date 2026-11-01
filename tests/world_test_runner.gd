@@ -127,7 +127,7 @@ func _run() -> void:
 	_check(GameState.position == Vector2i(14, 11), "game state tracked the position")
 
 	# Gym sign names El G8 for Pollo.
-	m = await _go("los_proceres", Vector2i(8, 7), "up")
+	m = await _go("los_proceres", Vector2i(6, 7), "up")
 	_tap("accept")
 	await _wait_idle()
 	var leader_npc: Actor = (await _go("gym_proceres", Vector2i(5, 8), "up")).npcs.get(Vector2i(5, 2))

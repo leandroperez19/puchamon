@@ -26,7 +26,7 @@ func _ready() -> void:
 	await _shot("03_town")
 
 	GameState.set_flag("intro_done")
-	WorldMap.go("los_proceres", Vector2i(6, 8), "up")
+	WorldMap.go("los_proceres", Vector2i(5, 8), "up")
 	await _wait(0.8)
 	await _shot("04_town_gym")
 
@@ -46,6 +46,10 @@ func _ready() -> void:
 	await _advance_dialogs(1)
 	await _wait(1.2)
 	await _shot("07_leader_battle")
+
+	WorldMap.go("route1", Vector2i(12, 7), "up")
+	await _wait(1.0)
+	await _shot("08_route1")
 
 	SaveManager.delete("test")
 	get_tree().quit()

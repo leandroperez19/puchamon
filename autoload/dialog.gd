@@ -129,7 +129,7 @@ func choose(options: Array, prompt := "", who := "", mood := "", cancel_index :=
 		var b := Button.new()
 		b.text = tr(options[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(func(): _picked = i; _advanced.emit())
+		b.pressed.connect(func(): _picked = i; Audio.play_sfx("select"); _advanced.emit())
 		_choices.add_child(b)
 		buttons.append(b)
 	await get_tree().process_frame

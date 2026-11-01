@@ -34,10 +34,14 @@ func _ready() -> void:
 	id = GameState.map
 	data = Data._load_json("res://data/maps/%s.json" % id)
 	rows = data.get("rows", [])
-	_build_tiles()
+	var ground := TileMapLayer.new()
+	var overlay := TileMapLayer.new()
+	add_child(ground)
+	add_child(overlay)
 	_entities = Node2D.new()
 	_entities.y_sort_enabled = true
 	add_child(_entities)
+	Tiles.render(self, ground, overlay, _entities)
 	for w in data.get("warps", []):
 		warps[Vector2i(w.at[0], w.at[1])] = w
 	for t in data.get("things", []):
@@ -65,15 +69,6 @@ func tile(c: Vector2i) -> String:
 	if c.y < 0 or c.y >= rows.size() or c.x < 0 or c.x >= rows[c.y].length():
 		return "T"
 	return rows[c.y][c.x]
-
-
-func _build_tiles() -> void:
-	var layer := TileMapLayer.new()
-	layer.tile_set = Tiles.tileset()
-	for y in rows.size():
-		for x in rows[y].length():
-			layer.set_cell(Vector2i(x, y), 0, Tiles.atlas_coords(rows[y][x]))
-	add_child(layer)
 
 
 func _spawn_npc(n: Dictionary) -> void:
@@ -122,6 +117,7 @@ func _on_stepped(c: Vector2i) -> void:
 	if warps.has(c):
 		var w: Dictionary = warps[c]
 		player.frozen = true
+		Audio.play_sfx("door")
 		WorldMap.go(w.to, Vector2i(w.spawn[0], w.spawn[1]), w.get("facing", "down"))
 		return
 	if tile(c) == "," and data.has("encounters") and rng.randf() < ENCOUNTER_CHANCE:

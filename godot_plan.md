@@ -688,3 +688,20 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 4. Route 1 wild creatures, front/back: Pelusín, Brotito, Piedrolo, Plumazo, Voltilla.
 5. Willy front/back (El G8's starter); Perro Gei's sprites are now his evolution.
 6. A tileset choice (section 6.3), then real tiles replace the generated ones.
+
+### Tiles + audio from Ninja Adventure (2026-10-31)
+- The raw pack sits in `assets/tiles/ninja_adventure/` (CC0; ignored by Godot and
+  git). Only the used files are copied into the project: 7 tileset sheets in
+  `assets/tiles/pack/` and music/sfx in `assets/audio/` (about 15 MB).
+- `scripts/world/tiles.gd` draws maps with the pack: autotiled dirt paths and
+  water, tall grass, flowers, hedges, signs, the "Prócer" statue, interior walls,
+  floors and counters. Buildings and trees are y-sorted sprites ("stamps") listed
+  in each map's JSON. `tools/build_maps_m1.py` regenerates the town and Route 1.
+- Music: title, town, route, Puchamon Center, leader's house, wild battle, trainer
+  battle, Lubinoso flirt battle, game over. To change a song, replace the file
+  in `assets/audio/music/` and keep its name.
+- Sounds: hits, super effective, faint, Puchabola, catch, level up, victory,
+  heal, blessing, money, doors, menu select, game over.
+- Still missing: a **record scratch** for Pollo's breakup (the pack has none):
+  generate one with ElevenLabs sound effects and save it as
+  `assets/audio/sfx/record_scratch.wav`.

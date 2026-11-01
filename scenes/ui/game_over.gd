@@ -7,6 +7,8 @@ var _leaving := false
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.BLACK)
+	Audio.play_sfx("game_over")
+	Audio.play_track("game_over")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK

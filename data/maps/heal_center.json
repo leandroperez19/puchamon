@@ -13,8 +13,8 @@
 		"XXXXXDDXXXXX"
 	],
 	"warps": [
-		{"at": [5, 7], "to": "los_proceres", "spawn": [23, 6], "facing": "down"},
-		{"at": [6, 7], "to": "los_proceres", "spawn": [23, 6], "facing": "down"}
+		{"at": [5, 7], "to": "los_proceres", "spawn": [22, 5], "facing": "down"},
+		{"at": [6, 7], "to": "los_proceres", "spawn": [22, 5], "facing": "down"}
 	],
 	"npcs": [
 		{"id": "lubinoso", "look": "lubinoso", "at": [5, 1], "facing": "down", "event": "nurse"}
