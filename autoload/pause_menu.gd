@@ -59,7 +59,8 @@ func _show_party() -> void:
 	var lines := []
 	for m in GameState.party:
 		var types := ", ".join(m.types().map(func(t): return tr("TYPE_" + t.to_upper())))
-		lines.append("%s  %s %d  %s %d/%d  (%s)" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), types])
+		var status := "  " + tr("STATUS_TAG_" + m.status.to_upper()) if m.status != "" else ""
+		lines.append("%s  %s %d  %s %d/%d  (%s)%s" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), types, status])
 	# Three per box so it fits on screen.
 	for start in range(0, lines.size(), 3):
 		await Dialog.say("\n".join(lines.slice(start, start + 3)))

@@ -11,6 +11,12 @@ enum Outcome { ONGOING, WON, LOST, RAN, CAUGHT }
 
 const POTION_HEAL := 30
 const BASE_CRIT := 1.0 / 16.0
+## Status effects: one at a time, kept after battle until healed.
+##   sleep: skips 1-3 turns.  burn: -1/16 HP per turn, hits 25% softer.
+##   paralysis: half speed, 25% chance to lose the turn.  poison: -1/8 HP per turn.
+const STATUSES := ["sleep", "burn", "paralysis", "poison"]
+## Types that can't get a status.
+const STATUS_IMMUNE := {"burn": "fire", "paralysis": "volt"}
 
 var rng: RandomNumberGenerator
 ## null for wild battles; otherwise {name, team, reward, ...} from trainers.json.
@@ -78,7 +84,7 @@ func _label(side: String) -> String:
 
 static func snapshot(m: Monster) -> Dictionary:
 	return {"species": m.species_id, "name": m.display_name(), "level": m.level,
-			"hp": m.hp, "max_hp": m.max_hp(), "xp": m.xp_fraction()}
+			"hp": m.hp, "max_hp": m.max_hp(), "xp": m.xp_fraction(), "status": m.status}
 
 
 func _ev(text := "", anim := "", extra := {}) -> Dictionary:
@@ -110,14 +116,15 @@ func use_move(index: int) -> Array:
 		player_move = player().moves[rng.randi_range(0, player().moves.size() - 1)]
 		ev.append(_ev(tr("TIPSY").format({"name": player().display_name()})))
 	var foe_move := _foe_choice()
-	var p_spd := player().speed() * Relics.speed_multiplier()
-	var f_spd := float(foe().speed())
+	var p_spd := player().speed() * Relics.speed_multiplier() * _status_speed(player())
+	var f_spd := foe().speed() * _status_speed(foe())
 	var player_first := p_spd > f_spd or (p_spd == f_spd and rng.randf() < 0.5)
 	var order := ["player", "foe"] if player_first else ["foe", "player"]
 	for side in order:
 		_do_move(side, player_move if side == "player" else foe_move, ev)
 		if _check_faints(ev):
-			break
+			return ev
+	_end_of_turn(ev)
 	return ev
 
 
@@ -130,6 +137,19 @@ func use_potion() -> Array:
 	var healed := mini(POTION_HEAL, player().max_hp() - player().hp)
 	player().hp += healed
 	var ev := [_sync(tr("USED_POTION").format({"name": player().display_name(), "hp": healed}))]
+	ev[0].sfx = "heal"
+	_foe_turn(ev)
+	return ev
+
+
+func use_remedy() -> Array:
+	if GameState.item_count("remedy") == 0:
+		return [_ev(tr("NO_ITEMS"))]
+	if player().status == "":
+		return [_ev(tr("NO_STATUS").format({"name": player().display_name()}))]
+	GameState.add_item("remedy", -1)
+	player().status = ""
+	var ev := [_sync(tr("USED_REMEDY").format({"name": player().display_name()}))]
 	ev[0].sfx = "heal"
 	_foe_turn(ev)
 	return ev
@@ -189,7 +209,60 @@ func switch_to(index: int) -> Array:
 
 func _foe_turn(ev: Array) -> void:
 	_do_move("foe", _foe_choice(), ev)
-	_check_faints(ev)
+	if not _check_faints(ev):
+		_end_of_turn(ev)
+
+
+## Burn and poison hurt at the end of each turn.
+func _end_of_turn(ev: Array) -> void:
+	for side in ["player", "foe"]:
+		var m := _mon(side)
+		if m.fainted() or not m.status in ["burn", "poison"]:
+			continue
+		var hurt := maxi(1, m.max_hp() / (16 if m.status == "burn" else 8))
+		m.hp = maxi(0, m.hp - hurt)
+		ev.append(_sync(tr("STATUS_HURT_" + m.status.to_upper()).format({"name": _label(side)}),
+				"player_hit" if side == "player" else "foe_hit"))
+		if _check_faints(ev):
+			return
+
+
+static func _status_speed(m: Monster) -> float:
+	return 0.5 if m.status == "paralysis" else 1.0
+
+
+## Asleep or paralyzed: may lose the turn. Returns true if it can't move.
+func _blocked_by_status(side: String, ev: Array) -> bool:
+	var m := _mon(side)
+	match m.status:
+		"sleep":
+			if m.sleep_turns <= 0:
+				m.status = ""
+				ev.append(_sync(tr("STATUS_WOKE_UP").format({"name": _label(side)})))
+				return false
+			m.sleep_turns -= 1
+			ev.append(_ev(tr("STATUS_ASLEEP").format({"name": _label(side)})))
+			return true
+		"paralysis":
+			if rng.randf() < 0.25:
+				ev.append(_ev(tr("STATUS_CANT_MOVE").format({"name": _label(side)})))
+				return true
+	return false
+
+
+## Tries to give `side` a status. With announce_fail, says so when it can't
+## (for moves whose only job is the status).
+func _inflict(side: String, status: String, ev: Array, announce_fail: bool) -> void:
+	var m := _mon(side)
+	var immune_type: String = STATUS_IMMUNE.get(status, "")
+	if m.fainted() or m.status != "" or (immune_type != "" and immune_type in m.types()):
+		if announce_fail:
+			ev.append(_ev(tr("STATUS_NO_EFFECT").format({"name": _label(side)})))
+		return
+	m.status = status
+	if status == "sleep":
+		m.sleep_turns = rng.randi_range(1, 3)
+	ev.append(_sync(tr("STATUS_GOT_" + status.to_upper()).format({"name": _label(side)})))
 
 
 func _foe_choice() -> String:
@@ -211,6 +284,8 @@ func _score(id: String) -> float:
 	match m.get("effect", ""):
 		"heal":
 			return 60.0 if foe().hp < foe().max_hp() / 2 else 0.0
+		"inflict":
+			return 35.0 if player().status == "" else 0.0
 		"raise_atk", "raise_def", "lower_foe_atk", "lower_foe_def":
 			return 25.0 if _atk_stage.foe < 2 else 0.0
 	var stab := 1.5 if m.type in foe().types() else 1.0
@@ -226,6 +301,8 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 	var attacker := _mon(side)
 	var target := _other(side)
 	var defender := _mon(target)
+	if _blocked_by_status(side, ev):
+		return
 	ev.append(_ev(tr("USED_MOVE").format({"name": _label(side), "move": tr("MOVE_" + move_id.to_upper())}),
 			"player_attack" if side == "player" else "foe_attack"))
 	if rng.randi_range(0, 99) >= int(move.accuracy):
@@ -252,6 +329,9 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 			heal_ev.sfx = "heal"
 			ev.append(heal_ev)
 			return
+		"inflict":
+			_inflict(target, move.status, ev, true)
+			return
 
 	var eff := Data.effectiveness(move.type, defender.types())
 	var crit_chance := Relics.crit_chance(BASE_CRIT) if side == "player" else BASE_CRIT
@@ -263,7 +343,8 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 	var base := float(move.power) * (atk / dfn) * (attacker.level + 8) / 120.0 + 2
 	var roll := 0.85 + rng.randf() * 0.15
 	var relic_mul := Relics.damage_multiplier(move.type) if side == "player" else 1.0
-	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul))
+	var burn_mul := 0.75 if attacker.status == "burn" else 1.0
+	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul * burn_mul))
 	defender.hp = maxi(0, defender.hp - damage)
 	var endured := false
 	if target == "player" and defender.hp == 0 and not _endured and Relics.endures_once():
@@ -280,6 +361,8 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 		ev.append(_ev(tr("NOT_VERY_EFFECTIVE")))
 	if endured:
 		ev.append(_ev(tr("TOCHE_ENDURE").format({"name": defender.display_name()})))
+	if move.has("status") and rng.randi_range(0, 99) < int(move.get("status_chance", 0)):
+		_inflict(target, move.status, ev, false)
 
 
 func _change_stage(stages: Dictionary, side: String, delta: int, stat: String) -> String:

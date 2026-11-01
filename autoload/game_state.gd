@@ -37,7 +37,7 @@ func new_game(new_player_id: String, save_slot) -> void:
 	var pet := Monster.create(Data.CHARACTERS[new_player_id].pet, 5)
 	party = [pet]
 	mark_caught(pet.species_id)
-	bag = {"potion": 3, "ball": 5}
+	bag = {"potion": 3, "ball": 5, "remedy": 1}
 	money = 300
 
 

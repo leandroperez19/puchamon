@@ -12,6 +12,7 @@ func _ready() -> void:
 	_test_catch()
 	_test_trainer_battle_and_xp()
 	_test_relics()
+	_test_status()
 	_test_save_roundtrip()
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -126,6 +127,59 @@ func _test_relics() -> void:
 	Relics.pick("arepa")
 	Relics.pick("toche")
 	_check(GameState.relics.size() == Relics.MAX_BLESSINGS, "only 3 blessings carried")
+
+
+func _test_status() -> void:
+	# Plumazo's Hora del Chinchorro puts the foe to sleep; asleep it can't hit back.
+	GameState.new_game("liandro", 1)
+	GameState.party[0] = Monster.create("plumazo", 6)
+	GameState.party[0].moves = ["chinchorro", "gust"]
+	var b := BattleEngine.wild("pelusin", 6, _rng(1))
+	b.start()
+	var tries := 0
+	while b.foe().status != "sleep" and tries < 10:
+		b.use_move(0)
+		tries += 1
+	_check(b.foe().status == "sleep" and b.foe().sleep_turns >= 0, "Chinchorro puts the foe to sleep (%d tries)" % tries)
+	var hp := GameState.party[0].hp
+	var ev := b.use_move(1)
+	_check(GameState.party[0].hp == hp or b.foe().status == "", "a sleeping foe doesn't attack")
+	_check(ev.any(func(e): return e.text != "" and (e.text.contains("dormido") or e.text.contains("asleep") or e.text.contains("despert") or e.text.contains("woke"))),
+			"sleep shows a message")
+
+	# Poison hurts at the end of the turn; Remedio cures it.
+	GameState.new_game("crispo", 1)
+	var m: Monster = GameState.party[0]
+	m.status = "poison"
+	var poisoned := BattleEngine.wild("piedrolo", 3, _rng(2))
+	poisoned.start()
+	m.moves = ["harden"]
+	var before := m.hp
+	poisoned.use_move(0)
+	_check(m.hp < before, "poison hurts at end of turn (%d -> %d)" % [before, m.hp])
+	GameState.add_item("remedy", 1)
+	poisoned.use_remedy()
+	_check(m.status == "", "Remedio cures the status")
+	_check(GameState.item_count("remedy") == 1, "Remedio used up (1 from the start bag left)")
+
+	# Immunities and one status at a time.
+	GameState.new_game("g8", 1)
+	var volt := BattleEngine.wild("voltilla", 5, _rng(3))
+	volt.start()
+	GameState.party[0].moves = ["shove"]
+	var ev2: Array = []
+	volt._inflict("foe", "paralysis", ev2, true)
+	_check(volt.foe().status == "", "Voltio types can't be paralyzed")
+	volt._inflict("foe", "burn", ev2, true)
+	volt._inflict("foe", "poison", ev2, true)
+	_check(volt.foe().status == "burn", "only one status at a time")
+	m = GameState.party[0]
+	m.status = "burn"
+	GameState.heal_party()
+	_check(m.status == "", "healing at the Center clears status")
+	m.status = "paralysis"
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(m.to_dict()))
+	_check(Monster.from_dict(saved).status == "paralysis", "status is saved")
 
 
 func _test_save_roundtrip() -> void:

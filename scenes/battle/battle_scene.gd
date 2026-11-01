@@ -9,6 +9,8 @@ signal finished(outcome: int)
 const FOE_POS := Vector2(322, 32)
 const PLAYER_POS := Vector2(72, 100)
 const CHARS_PER_SEC := 70.0
+const STATUS_COLORS := {"sleep": Color("6c757d"), "burn": Color("e76f51"),
+		"paralysis": Color("c9a227"), "poison": Color("8e44ad")}
 
 var engine: BattleEngine
 ## Trainer id for the trainer picture (e.g. "pollo", "lubinoso"), "" for wild.
@@ -120,6 +122,18 @@ func _info_box(pos: Vector2, is_player: bool) -> Dictionary:
 	var lv := Label.new()
 	lv.position = Vector2(130, 2)
 	p.add_child(lv)
+	# Status badge (DOR, QUE, ELE, ENV) left of the level.
+	var status := Label.new()
+	status.position = Vector2(100, 4)
+	status.size = Vector2(26, 11)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status.add_theme_font_size_override("font_size", 8)
+	var badge := StyleBoxFlat.new()
+	badge.set_corner_radius_all(2)
+	status.add_theme_stylebox_override("normal", badge)
+	status.hide()
+	p.add_child(status)
 	var hp_label := Label.new()
 	hp_label.text = tr("HP")
 	hp_label.position = Vector2(6, 17)
@@ -127,7 +141,7 @@ func _info_box(pos: Vector2, is_player: bool) -> Dictionary:
 	hp_label.add_theme_color_override("font_color", Color("ffd166"))
 	p.add_child(hp_label)
 	var hp := _bar(p, Rect2(24, 21, 144, 4), Color("57cc99"))
-	var box := {"panel": p, "name": name_label, "lv": lv, "hp": hp}
+	var box := {"panel": p, "name": name_label, "lv": lv, "hp": hp, "status": status}
 	if is_player:
 		var nums := Label.new()
 		nums.position = Vector2(100, 26)
@@ -197,11 +211,14 @@ func _loop() -> void:
 					events = engine.use_move(mi)
 			1:
 				var bi: int = await _menu_choice([tr("ITEM_POTION").format({"n": GameState.item_count("potion")}),
-						tr("ITEM_BALL").format({"n": GameState.item_count("ball")}), tr("BACK")], "", [], 2)
+						tr("ITEM_BALL").format({"n": GameState.item_count("ball")}),
+						tr("ITEM_REMEDY").format({"n": GameState.item_count("remedy")}), tr("BACK")], "", [], 3)
 				if bi == 0:
 					events = engine.use_potion()
 				elif bi == 1:
 					events = engine.throw_ball()
+				elif bi == 2:
+					events = engine.use_remedy()
 			2:
 				var pi: int = await _pick_party(false)
 				if pi >= 0:
@@ -267,6 +284,11 @@ func _update_box(box: Dictionary, snap: Dictionary) -> void:
 	box.panel.show()
 	box.name.text = snap.name
 	box.lv.text = "%s %d" % [tr("LV"), snap.level]
+	var status: String = snap.get("status", "")
+	box.status.visible = status != ""
+	if status != "":
+		box.status.text = tr("STATUS_TAG_" + status.to_upper())
+		(box.status.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = STATUS_COLORS[status]
 	var bar: ColorRect = box.hp
 	var ratio := float(snap.hp) / maxf(snap.max_hp, 1)
 	bar.color = Color("57cc99") if ratio > 0.5 else (Color("ffd166") if ratio > 0.2 else Color("ef476f"))
@@ -476,6 +498,8 @@ func _pick_party(forced: bool) -> int:
 		var m: Monster = GameState.party[i]
 		var b := Button.new()
 		b.text = "%s   %s %d   %s %d/%d" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp()]
+		if m.status != "":
+			b.text += "   " + tr("STATUS_TAG_" + m.status.to_upper())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = m.fainted()
 		b.pressed.connect(func(): _choice = i; _chosen.emit())

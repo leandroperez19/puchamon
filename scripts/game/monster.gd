@@ -14,6 +14,9 @@ var level := 1
 var xp := 0
 var hp := 0
 var moves: Array = []
+## "" or one of BattleEngine.STATUSES (sleep, burn, paralysis, poison).
+var status := ""
+var sleep_turns := 0
 
 
 static func create(id: String, lv: int) -> Monster:
@@ -74,6 +77,8 @@ func xp_fraction() -> float:
 
 func heal() -> void:
 	hp = max_hp()
+	status = ""
+	sleep_turns = 0
 
 
 ## The last four moves known by a given level.
@@ -112,7 +117,8 @@ func evolve_into(id: String) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"species": species_id, "level": level, "xp": xp, "hp": hp, "moves": moves}
+	return {"species": species_id, "level": level, "xp": xp, "hp": hp, "moves": moves,
+			"status": status, "sleep_turns": sleep_turns}
 
 
 static func from_dict(d: Dictionary) -> Monster:
@@ -124,4 +130,6 @@ static func from_dict(d: Dictionary) -> Monster:
 	var swaps: Dictionary = MOVE_SWAPS.get(m.species_id, {})
 	m.moves = m.moves.map(func(mv): return swaps.get(mv, mv))
 	m.hp = int(d.get("hp", m.max_hp()))
+	m.status = d.get("status", "")
+	m.sleep_turns = int(d.get("sleep_turns", 0))
 	return m
