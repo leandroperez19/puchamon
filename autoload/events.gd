@@ -8,6 +8,12 @@ extends Node
 const STAND_POOL := ["pumagas", "cachicamo", "crispo_phone", "arepa", "toche"]
 
 
+## True while the map an event started on is still the live one. Events
+## check it after anything slow, since a blackout can swap the map mid-event.
+static func alive(map: WorldMap) -> bool:
+	return is_instance_valid(map) and map.is_inside_tree() and not SceneRouter.is_busy()
+
+
 func run(event_id: String, map: WorldMap, npc: Actor = null) -> void:
 	if event_id == "" or not has_method(event_id):
 		push_warning("Unknown event: " + event_id)
@@ -75,6 +81,8 @@ func route1_kid(map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("KID_INTRO", "kid")
 	var trainer: Dictionary = Data.trainers.trainers.route1_kid.duplicate()
 	trainer.name = tr("NAME_KID")
+	if not alive(map):
+		return
 	var outcome: int = await map.trainer_battle(trainer, "kid")
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_route1_kid")
@@ -117,9 +125,6 @@ func heal_center_enter(_map: WorldMap, _npc: Actor) -> void:
 	# Pollo's breakup game over sends you back here.
 	GameState.respawn = {"map": "heal_center", "position": [5, 4]}
 	SaveManager.autosave()
-	if GameState.flag("_woke_up_after_blackout"):
-		GameState.set_flag("_woke_up_after_blackout", false)
-		await Dialog.say("BLACKOUT_WAKE")
 
 
 func nurse(map: WorldMap, _npc: Actor) -> void:
@@ -142,6 +147,8 @@ func _flirt(map: WorldMap) -> void:
 	await Dialog.say("NURSE_FLIRT_REPLY", "lubinoso", "flirty")
 	var trainer: Dictionary = Data.trainers.trainers.lubinoso.duplicate()
 	trainer.name = tr("NAME_LUBINOSO")
+	if not alive(map):
+		return
 	var outcome: int = await map.trainer_battle(trainer, "lubinoso")
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_lubinoso")
@@ -178,6 +185,8 @@ func gym_leader(map: WorldMap, npc: Actor) -> void:
 		"team": Data.leader_team(leader, GameState.leader_tier(leader)),
 		"reward": int(Data.trainers.leaders[leader].reward),
 	}
+	if not alive(map):
+		return
 	var outcome: int = await map.trainer_battle(trainer, leader)
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("badge_proceres")

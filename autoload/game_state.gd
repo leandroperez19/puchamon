@@ -9,8 +9,9 @@ var player_id := "crispo"
 var map := START_MAP
 var position := Vector2i(12, 14)
 var facing := "down"
-## Where you go back to after losing every battle (set by heal centers).
-var respawn := {"map": START_MAP, "position": [12, 14]}
+## Where you wake up after losing every battle (updated by each heal center).
+const DEFAULT_RESPAWN := {"map": "heal_center", "position": [5, 4]}
+var respawn := DEFAULT_RESPAWN.duplicate(true)
 var party: Array[Monster] = []
 var box: Array[Monster] = []
 var bag := {}
@@ -110,7 +111,7 @@ func from_dict(d: Dictionary) -> void:
 	var pos: Array = d.get("position", [12, 14])
 	position = Vector2i(int(pos[0]), int(pos[1]))
 	facing = d.get("facing", "down")
-	respawn = d.get("respawn", {"map": START_MAP, "position": [12, 14]})
+	respawn = d.get("respawn", DEFAULT_RESPAWN.duplicate(true))
 	party.clear()
 	for m in d.get("party", []):
 		party.append(Monster.from_dict(m))

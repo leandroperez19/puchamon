@@ -16,7 +16,7 @@ var frozen := false
 
 
 func _process(_delta: float) -> void:
-	if moving or frozen or Dialog.active:
+	if not can_act():
 		return
 	var dir := Controls.move_vector()
 	if dir == Vector2i.ZERO:
@@ -31,8 +31,14 @@ func _process(_delta: float) -> void:
 	stepped.emit(cell)
 
 
+## False while walking, frozen, in a dialog, or while the screen fades to
+## another area (pressing A then would start an event on a map that's leaving).
+func can_act() -> bool:
+	return not (moving or frozen or Dialog.active or SceneRouter.is_busy())
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if moving or frozen or Dialog.active:
+	if not can_act():
 		return
 	if event.is_action_pressed("accept"):
 		get_viewport().set_input_as_handled()

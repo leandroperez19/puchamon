@@ -9,7 +9,8 @@ func open(_map: Node) -> void:
 	while true:
 		var prompt := "%s   ·   %s" % [tr("MONEY").format({"money": GameState.money}), _badges()]
 		var i: int = await Dialog.choose(
-				["MENU_PARTY", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE", "MENU_CLOSE"], prompt)
+				["MENU_PARTY", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE", "MENU_CLOSE"],
+				prompt, "", "", 5)
 		match i:
 			0:
 				await _show_party()
@@ -18,6 +19,7 @@ func open(_map: Node) -> void:
 			2:
 				SaveManager.save(GameState.slot)
 				await Dialog.say("SAVED")
+				return
 			3:
 				Settings.set_locale("en" if Settings.locale == "es" else "es")
 			4:

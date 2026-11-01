@@ -39,19 +39,20 @@ func _ready() -> void:
 		s.hframes = 3
 		s.vframes = 4
 		s.frame = 1
-		s.scale = Vector2(2, 2)
-		s.position = Vector2(150 + i * 60, 114)
+		s.scale = Vector2(1.25, 1.25)
+		s.position = Vector2(180 + i * 40, 98)
 		add_child(s)
 	_desc = Label.new()
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_desc.position = Vector2(0, 246)
+	# Above the buttons, so up to 5 buttons fit below it.
+	_desc.position = Vector2(0, 120)
 	_desc.size = Vector2(480, 14)
 	_desc.add_theme_color_override("font_color", Color("adb5bd"))
 	add_child(_desc)
 	_box = VBoxContainer.new()
-	_box.position = Vector2(160, 152)
-	_box.size = Vector2(160, 96)
-	_box.add_theme_constant_override("separation", 3)
+	_box.position = Vector2(150, 142)
+	_box.size = Vector2(180, 118)
+	_box.add_theme_constant_override("separation", 2)
 	add_child(_box)
 	Audio.play_music("res://assets/audio/music/title.ogg")
 	_main_menu()
@@ -67,6 +68,7 @@ func _clear() -> void:
 func _button(text: String, action: Callable, enabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.custom_minimum_size = Vector2(0, 20)
 	b.disabled = not enabled
 	b.pressed.connect(action)
 	_box.add_child(b)
@@ -101,7 +103,7 @@ func _slots(new_game: bool) -> void:
 			var lead: Dictionary = info.party[0] if info.get("party", []).size() else {"level": 1}
 			var mins := int(info.get("play_time", 0)) / 60
 			text = tr("SLOT_INFO").format({"n": slot, "name": tr(Data.CHARACTERS[info.player_id].name_key),
-					"level": lead.level, "time": "%dh%02d" % [mins / 60, mins % 60]})
+					"level": int(lead.level), "time": "%dh%02d" % [mins / 60, mins % 60]})
 		var enabled := new_game or not info.is_empty()
 		_button(text, _on_slot.bind(slot, new_game, not info.is_empty()), enabled)
 	_button(tr("BACK"), _main_menu)

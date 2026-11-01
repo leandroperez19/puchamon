@@ -10,6 +10,13 @@ func _ready() -> void:
 	SceneRouter.go_to("res://scenes/title/title.tscn")
 	await _wait(1.0)
 	await _shot("01_title")
+	var title := get_tree().current_scene
+	(title._box.get_child(1) as Button).pressed.emit()
+	await _wait(0.3)
+	await _shot("01b_slots")
+	(title._box.get_child(0) as Button).pressed.emit()
+	await _wait(0.3)
+	await _shot("01c_characters")
 
 	GameState.new_game("liandro", "test")
 	WorldMap.go("los_proceres", Vector2i(14, 14), "up")

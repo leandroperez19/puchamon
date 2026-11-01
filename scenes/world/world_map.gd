@@ -47,11 +47,14 @@ func _ready() -> void:
 	_spawn_player()
 	add_child(load("res://scenes/ui/touch_controls.gd").new())
 	Audio.play_music(data.get("music", ""))
+	player.frozen = true
+	await get_tree().process_frame
 	if data.has("on_enter"):
-		player.frozen = true
-		await get_tree().process_frame
 		await Events.run(data.on_enter, self)
-		player.frozen = false
+	if GameState.flag("_woke_up_after_blackout"):
+		GameState.set_flag("_woke_up_after_blackout", false)
+		await Dialog.say("BLACKOUT_WAKE")
+	player.frozen = false
 
 
 func size_cells() -> Vector2i:
@@ -146,7 +149,7 @@ func run_event(event_id: String, npc: Actor = null) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("menu") and not player.frozen and not player.moving and not Dialog.active:
+	if event.is_action_pressed("menu") and player.can_act():
 		get_viewport().set_input_as_handled()
 		player.frozen = true
 		await PauseMenu.open(self)
@@ -179,7 +182,8 @@ func _after_battle(outcome: int) -> int:
 	return outcome
 
 
-## Lost every battle: pay half your money, wake up healed at the last center.
+## Lost every battle: pay half your money, wake up healed at the last center
+## you visited (the Los Próceres one if you haven't been to any yet).
 func blackout() -> void:
 	GameState.money /= 2
 	GameState.heal_party()

@@ -26,6 +26,8 @@ var _arrow: Label
 var _choices: VBoxContainer
 var _typing := false
 var _last_press_ms := 0
+var _picked := -1
+var _cancel_index := -1
 
 
 func _ready() -> void:
@@ -108,8 +110,11 @@ func say_all(keys: Array, who := "", mood := "") -> void:
 
 ## Shows a menu of options (translation keys or ready text). Returns the index.
 ## With a prompt key, the prompt stays on screen above the box.
-func choose(options: Array, prompt := "", who := "", mood := "") -> int:
+## cancel_index: the option picked by B/Esc or a tap outside the buttons
+## (-1 means you must pick one).
+func choose(options: Array, prompt := "", who := "", mood := "", cancel_index := -1) -> int:
 	active = true
+	_cancel_index = cancel_index
 	if prompt != "":
 		_show_speaker(who, mood)
 		_text.text = line(prompt)
@@ -118,13 +123,13 @@ func choose(options: Array, prompt := "", who := "", mood := "") -> int:
 		_panel.show()
 	for c in _choices.get_children():
 		c.queue_free()
-	var picked := [-1]
+	_picked = -1
 	var buttons := []
 	for i in options.size():
 		var b := Button.new()
 		b.text = tr(options[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(func(): picked[0] = i; _advanced.emit())
+		b.pressed.connect(func(): _picked = i; _advanced.emit())
 		_choices.add_child(b)
 		buttons.append(b)
 	await get_tree().process_frame
@@ -132,12 +137,13 @@ func choose(options: Array, prompt := "", who := "", mood := "") -> int:
 	_choices.position = Vector2(BOX.end.x - _choices.size.x, BOX.position.y - _choices.size.y - 2)
 	_choices.show()
 	buttons[0].grab_focus()
-	while picked[0] < 0:
+	while _picked < 0:
 		await _advanced
 	_choices.hide()
 	_panel.hide()
 	active = false
-	return picked[0]
+	_cancel_index = -1
+	return _picked
 
 
 func _show_speaker(who: String, mood: String) -> void:
@@ -164,7 +170,10 @@ static func portrait(who: String, mood := "") -> Texture2D:
 
 
 func _input(event: InputEvent) -> void:
-	if not active or _choices.visible:
+	if not active:
+		return
+	if _choices.visible:
+		_choice_input(event)
 		return
 	# Taps arrive as mouse clicks (Godot emulates mouse from touch by default).
 	var pressed: bool = event.is_action_pressed("accept") \
@@ -180,4 +189,15 @@ func _input(event: InputEvent) -> void:
 	if _typing:
 		_typing = false
 	else:
+		_advanced.emit()
+
+
+## While a menu is open: B/Esc or a tap outside the buttons cancels it.
+func _choice_input(event: InputEvent) -> void:
+	if _cancel_index < 0:
+		return
+	var tapped_outside: bool = event is InputEventMouseButton and event.pressed 			and event.button_index == MOUSE_BUTTON_LEFT 			and not _choices.get_global_rect().has_point(event.position)
+	if event.is_action_pressed("cancel") or tapped_outside:
+		get_viewport().set_input_as_handled()
+		_picked = _cancel_index
 		_advanced.emit()

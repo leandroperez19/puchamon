@@ -40,6 +40,11 @@ window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 window/handheld/orientation=4
 
+[gui]
+
+theme/default_font_antialiasing=0
+theme/default_font_size=10
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://data/translations.es.translation", "res://data/translations.en.translation")
@@ -52,8 +57,3 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 2d/snap/snap_2d_transforms_to_pixel=true
-
-[gui]
-
-theme/default_font_size=10
-theme/default_font_antialiasing=0

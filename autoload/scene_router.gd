@@ -7,6 +7,11 @@ var _fade: ColorRect
 var _busy := false
 
 
+## True while fading to another scene; the world ignores input meanwhile.
+func is_busy() -> bool:
+	return _busy
+
+
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS

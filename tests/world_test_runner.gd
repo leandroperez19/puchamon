@@ -6,6 +6,8 @@ const SLOT := "test"
 var _failures := 0
 ## Which option to pick the next time a dialog menu appears (0 = first).
 var next_choice := 0
+## Mash A all the time, even during fades (like an impatient player).
+var mash := false
 var _press_clock := 0.0
 
 
@@ -43,7 +45,7 @@ func _process(delta: float) -> void:
 	if focus is Button and focus.is_visible_in_tree():
 		(focus as Button).pressed.emit()
 		return
-	if Dialog.active or not get_tree().get_nodes_in_group("battle").is_empty():
+	if mash or Dialog.active or not get_tree().get_nodes_in_group("battle").is_empty():
 		_tap("accept")
 
 
@@ -198,3 +200,42 @@ func _run() -> void:
 	m.wild_battle("leondrax", 30)
 	m = await _wait_for_map("heal_center", m)
 	_check(m.id == "heal_center" and GameState.party[0].hp == GameState.party[0].max_hp(), "blackout wakes you healed at the center")
+
+	# Regression: losing to the leader twice while mashing A used to start a new
+	# talk during the fade and crash when the map was gone.
+	GameState.new_game("liandro", SLOT)
+	GameState.party[0] = Monster.create("gigi", 2)
+	for attempt in 2:
+		m = await _go("gym_proceres", Vector2i(5, 3), "up")
+		mash = true
+		_tap("accept")
+		m = await _wait_for_map("heal_center", m)
+		mash = false
+		await _wait_idle()
+		_check(m.id == "heal_center" and not GameState.flag("_woke_up_after_blackout"),
+				"lost to the leader (try %d): woke up at the center" % (attempt + 1))
+		_check(not GameState.flag("badge_proceres"), "no chapa after losing (try %d)" % (attempt + 1))
+
+	# The actual crash guard: while the screen fades to another map, the old
+	# map's player can't start anything.
+	m = await _go("gym_proceres", Vector2i(5, 3), "up")
+	WorldMap.go("heal_center", Vector2i(5, 4), "up")
+	await get_tree().process_frame
+	_check(SceneRouter.is_busy() and not m.player.can_act(), "player can't act during a fade")
+	m = await _wait_for_map("heal_center", m)
+
+	# Menu: saving closes it; B closes it too.
+	SaveManager.delete(SLOT)
+	m = await _go("los_proceres", Vector2i(14, 14), "up")
+	next_choice = 2
+	_tap("menu")
+	await _wait_idle()
+	_check(SaveManager.exists(SLOT) and not Dialog.active, "menu: save writes the slot and closes the menu")
+	next_choice = 99  # don't auto-pick anything
+	_tap("menu")
+	await get_tree().create_timer(0.3).timeout
+	_check(Dialog._choices.visible, "menu: opens")
+	_tap("cancel")
+	await get_tree().create_timer(0.3).timeout
+	_check(not Dialog.active, "menu: B closes it")
+	next_choice = 0
