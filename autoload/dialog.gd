@@ -83,23 +83,58 @@ func line(key: String, args := {}) -> String:
 func say(key: String, who := "", mood := "", args := {}) -> void:
 	active = true
 	_show_speaker(who, mood)
-	_text.text = line(key, args)
-	_text.visible_characters = 0
 	_panel.show()
-	_arrow.hide()
-	_typing = true
-	var total := _text.get_total_character_count()
-	var shown := 0.0
-	while _typing and shown < total:
-		shown += get_process_delta_time() * CHARS_PER_SEC * Settings.text_speed
-		_text.visible_characters = int(shown)
-		await get_tree().process_frame
-	_typing = false
-	_text.visible_characters = -1
-	_arrow.show()
-	await _advanced
+	# Text longer than the box is shown in several pages, one press each.
+	for page in paginate(_text, line(key, args)):
+		_text.text = page
+		_text.visible_characters = 0
+		_arrow.hide()
+		_typing = true
+		var total := _text.get_total_character_count()
+		var shown := 0.0
+		while _typing and shown < total:
+			shown += get_process_delta_time() * CHARS_PER_SEC * Settings.text_speed
+			_text.visible_characters = int(shown)
+			await get_tree().process_frame
+		_typing = false
+		_text.visible_characters = -1
+		_arrow.show()
+		await _advanced
 	_panel.hide()
 	active = false
+
+
+## Splits text into pages that fit the label's box (by whole words; line
+## breaks are kept). Used by dialogs and battle messages.
+static func paginate(label: Label, text: String) -> Array:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var line_h := font.get_height(font_size)
+	var max_lines := maxi(1, floori((label.size.y + 1) / (line_h + label.get_theme_constant("line_spacing"))))
+	var width := label.size.x
+	var fits := func(t: String) -> bool:
+		var h := font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
+		return roundi(h / line_h) <= max_lines
+	if fits.call(text):
+		return [text]
+	var pages := []
+	var current := ""
+	for word in text.replace("\n", " \n ").split(" ", false):
+		var candidate: String
+		if word == "\n":
+			candidate = current + "\n"
+		elif current == "" or current.ends_with("\n"):
+			candidate = current + word
+		else:
+			candidate = current + " " + word
+		if current == "" or fits.call(candidate):
+			current = candidate
+		else:
+			pages.append(current.strip_edges())
+			current = "" if word == "\n" else word
+	if current.strip_edges() != "":
+		pages.append(current.strip_edges())
+	return pages
 
 
 ## Several lines in a row from the same speaker.

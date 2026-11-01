@@ -25,6 +25,9 @@ var _party_panel: Panel
 var _typing := false
 var _last_press_ms := 0
 var _choice := -1
+var _back_index := -1
+var _party_can_cancel := false
+var _back_button: Button
 
 signal _advanced
 signal _chosen
@@ -82,7 +85,7 @@ func _build() -> void:
 	bottom.add_child(_msg)
 	_menu = GridContainer.new()
 	_menu.columns = 2
-	_menu.position = Vector2(266, 206)
+	_menu.position = Vector2(196, 206)
 	_menu.add_theme_constant_override("h_separation", 2)
 	_menu.add_theme_constant_override("v_separation", 2)
 	add_child(_menu)
@@ -188,12 +191,13 @@ func _loop() -> void:
 				var labels := moves.map(func(m): return tr("MOVE_" + m.to_upper()))
 				labels.append(tr("BACK"))
 				var colors := moves.map(func(m): return Data.type_color(Data.move(m).type))
-				var mi: int = await _menu_choice(labels, tr("WHAT_WILL").format({"name": engine.player().display_name()}), colors)
+				var mi: int = await _menu_choice(labels, tr("WHAT_WILL").format({"name": engine.player().display_name()}),
+						colors, labels.size() - 1)
 				if mi < moves.size():
 					events = engine.use_move(mi)
 			1:
 				var bi: int = await _menu_choice([tr("ITEM_POTION").format({"n": GameState.item_count("potion")}),
-						tr("ITEM_BALL").format({"n": GameState.item_count("ball")}), tr("BACK")], "")
+						tr("ITEM_BALL").format({"n": GameState.item_count("ball")}), tr("BACK")], "", [], 2)
 				if bi == 0:
 					events = engine.use_potion()
 				elif bi == 1:
@@ -350,22 +354,24 @@ func _faint(rect: Control, home: Vector2) -> void:
 
 func _message(text: String) -> void:
 	_clear_menu()
-	_msg.text = text
-	_msg.visible_characters = 0
-	_typing = true
-	var total := _msg.get_total_character_count()
-	var shown := 0.0
-	while _typing and shown < total:
-		shown += get_process_delta_time() * CHARS_PER_SEC * Settings.text_speed
-		_msg.visible_characters = int(shown)
-		await get_tree().process_frame
-	_typing = false
-	_msg.visible_characters = -1
-	await _advanced
+	for page in Dialog.paginate(_msg, text):
+		_msg.text = page
+		_msg.visible_characters = 0
+		_typing = true
+		var total := _msg.get_total_character_count()
+		var shown := 0.0
+		while _typing and shown < total:
+			shown += get_process_delta_time() * CHARS_PER_SEC * Settings.text_speed
+			_msg.visible_characters = int(shown)
+			await get_tree().process_frame
+		_typing = false
+		_msg.visible_characters = -1
+		await _advanced
 
 
 func _input(event: InputEvent) -> void:
 	if _menu.get_child_count() > 0 or _party_panel.visible:
+		_menu_input(event)
 		return
 	var pressed: bool = event.is_action_pressed("accept") \
 			or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
@@ -382,33 +388,71 @@ func _input(event: InputEvent) -> void:
 		_advanced.emit()
 
 
+## B/Esc, or a tap outside the buttons, means "Atrás" in menus that have one.
+func _menu_input(event: InputEvent) -> void:
+	var tapped_outside: bool = event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and not _menu.get_global_rect().has_point(event.position) \
+			and not (is_instance_valid(_back_button) and _back_button.get_global_rect().has_point(event.position)) \
+			and not (_party_panel.visible and _party_panel.get_global_rect().has_point(event.position))
+	if not (event.is_action_pressed("cancel") or tapped_outside):
+		return
+	if _party_panel.visible and _party_can_cancel:
+		get_viewport().set_input_as_handled()
+		_choice = -1
+		_chosen.emit()
+	elif not _party_panel.visible and _back_index >= 0:
+		get_viewport().set_input_as_handled()
+		_choice = _back_index
+		_chosen.emit()
+
+
 func _clear_menu() -> void:
 	for c in _menu.get_children():
 		_menu.remove_child(c)
 		c.queue_free()
+	if is_instance_valid(_back_button):
+		_back_button.queue_free()
+	_back_button = null
 
 
-func _menu_choice(labels: Array, prompt: String, colors := []) -> int:
+## back_index: the option B/Esc or a tap outside picks (-1: none, must choose).
+func _menu_choice(labels: Array, prompt: String, colors := [], back_index := -1) -> int:
 	_msg.text = prompt
 	_msg.visible_characters = -1
 	_clear_menu()
 	_choice = -1
+	_back_index = back_index
 	for i in labels.size():
 		var b := Button.new()
 		b.text = labels[i]
-		b.custom_minimum_size = Vector2(102, 28)
 		b.clip_text = true
-		if i < colors.size():
-			var s := StyleBoxFlat.new()
-			s.bg_color = colors[i].darkened(0.35)
-			s.set_corner_radius_all(3)
-			b.add_theme_stylebox_override("normal", s)
 		b.pressed.connect(func(): _choice = i; Audio.play_sfx("select"); _chosen.emit())
+		# "Atrás" sits on its own at the bottom-left of the text box, so the
+		# 2x2 grid of moves always fits on screen.
+		if i == back_index:
+			b.position = Vector2(8, 242)
+			b.size = Vector2(80, 22)
+			add_child(b)
+			_back_button = b
+			continue
+		b.custom_minimum_size = Vector2(138, 28)
+		# Slim side padding so "Venirse Arriba" or "Puchabola ×5" fit in half
+		# the width. Moves are tinted with their type's color.
+		var base: Color = colors[i].darkened(0.35) if i < colors.size() else Color("3a3f4b")
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var s := StyleBoxFlat.new()
+			s.bg_color = base.lightened(0.15) if state == "hover" else (base.darkened(0.2) if state == "pressed" else base)
+			s.set_corner_radius_all(3)
+			s.content_margin_left = 3
+			s.content_margin_right = 3
+			b.add_theme_stylebox_override(state, s)
 		_menu.add_child(b)
 	await get_tree().process_frame
 	(_menu.get_child(0) as Button).grab_focus()
 	await _chosen
 	var picked := _choice
+	_back_index = -1
 	_clear_menu()
 	# Let the press that picked this finish before the next screen listens.
 	await get_tree().process_frame
@@ -438,6 +482,7 @@ func _pick_party(forced: bool) -> int:
 		list.add_child(b)
 		if first == null and not b.disabled:
 			first = b
+	_party_can_cancel = not forced
 	if not forced:
 		var back := Button.new()
 		back.text = tr("BACK")

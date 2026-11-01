@@ -63,7 +63,9 @@ const WOOD := Vector2i(12, 1)       # interior floor sheet: parquet
 const CARPET := Vector2i(5, 1)      # interior floor sheet: patterned
 const TALL_GRASS := Vector2i(7, 11)
 const BUSH := Vector2i(1, 10)
-const SIGN := Vector2i(5, 8)
+## Element sheet: a notice board on a post, two tiles tall.
+const SIGN := Vector2i(6, 4)
+const SIGN_TOP := Vector2i(6, 3)
 const ROCK := Vector2i(6, 12)
 const STATUE_TOP := Vector2i(7, 15)
 const STATUE_BOTTOM := Vector2i(7, 16)
@@ -149,7 +151,8 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 				"T":
 					_put(overlay, c, 2, BUSH)
 				"S":
-					_put(overlay, c, 2, SIGN)
+					_put(overlay, c, 5, SIGN)
+					_put(overlay, c + Vector2i.UP, 5, SIGN_TOP)
 				"X":
 					_put(overlay, c, 7, _wall_piece(map, c))
 				"C":
