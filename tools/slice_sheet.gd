@@ -10,6 +10,8 @@ extends SceneTree
 ## Optional last arg mirror_rows, e.g. "0,3": in those rows the last column is
 ## replaced by a mirrored copy of the first, for when the AI drew both front/back
 ## steps with the same leg.
+## Add --strict anywhere to key out only near-pure magenta, for sprites with
+## purple/violet parts (ghost wisps) that the normal key would erase.
 ##
 ## Steps: key out the magenta background, find each frame, detect the size of the
 ## AI's "big pixels", sample one color per big pixel, then place every frame in a
@@ -18,9 +20,13 @@ extends SceneTree
 
 const ALPHA_CUTOFF := 0.5
 
+static var strict := false
+
 
 func _init() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
+	strict = "--strict" in args
+	args.erase("--strict")
 	if args.size() < 2:
 		printerr("usage: -- <input> <output.png> [cols rows cell_w cell_h max_h]")
 		quit(1)
@@ -91,6 +97,8 @@ func _init() -> void:
 
 
 static func _is_bg(c: Color) -> bool:
+	if strict:
+		return c.r > 0.85 and c.b > 0.85 and c.g < 0.2
 	# Magenta and the pinkish anti-aliased fringe around it.
 	return c.r > 0.55 and c.b > 0.55 and c.g < 0.45
 

@@ -11,7 +11,10 @@
 		"learnset": [[1, "shove"], [1, "spook"], [5, "glare"], [9, "harden"], [13, "night_howl"]],
 		"evolves": {"into": "perro_gei", "level": 16}},
 	"perro_gei": {"name": "Perro Gei", "types": ["spooky"], "base": [70, 80, 64, 72], "exp": 140, "catch_rate": 0.2,
-		"learnset": [[1, "shove"], [1, "spook"], [1, "glare"], [1, "night_howl"], [18, "swipe"]]},
+		"learnset": [[1, "shove"], [1, "spook"], [1, "glare"], [1, "night_howl"], [18, "swipe"], [32, "alpha_howl"]],
+		"evolves": {"into": "alpha", "level": 32}},
+	"alpha": {"name": "Alpha", "types": ["spooky"], "base": [92, 108, 80, 90], "exp": 220, "catch_rate": 0.05,
+		"learnset": [[1, "swipe"], [1, "glare"], [1, "night_howl"], [1, "alpha_howl"]]},
 
 	"crisportuga": {"name": "Crisportuga", "types": ["earth"], "base": [58, 50, 70, 32], "exp": 64, "catch_rate": 0.45,
 		"learnset": [[1, "shove"], [1, "pebble_throw"], [5, "harden"], [9, "shell_bash"], [13, "quake_stomp"]],

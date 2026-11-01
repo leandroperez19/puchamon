@@ -26,6 +26,7 @@
 	"quake_stomp": {"type": "earth", "power": 70, "accuracy": 90},
 	"spook": {"type": "spooky", "power": 40, "accuracy": 100},
 	"night_howl": {"type": "spooky", "power": 65, "accuracy": 90},
+	"alpha_howl": {"type": "spooky", "power": 90, "accuracy": 85},
 	"gust": {"type": "wind", "power": 40, "accuracy": 100},
 	"peck": {"type": "wind", "power": 55, "accuracy": 95}
 }
