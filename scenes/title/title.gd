@@ -50,8 +50,10 @@ func _ready() -> void:
 	_desc.add_theme_color_override("font_color", Color("adb5bd"))
 	add_child(_desc)
 	_box = VBoxContainer.new()
-	_box.position = Vector2(150, 142)
-	_box.size = Vector2(180, 118)
+	# Fixed width, centered: every button gets the same width, so a long
+	# "Espacio 1: Liandro · Nv 8 · 0h09" doesn't push the list off-center.
+	_box.position = Vector2(110, 142)
+	_box.size = Vector2(260, 118)
 	_box.add_theme_constant_override("separation", 2)
 	add_child(_box)
 	Audio.play_music("res://assets/audio/music/title.ogg")
@@ -69,6 +71,7 @@ func _button(text: String, action: Callable, enabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 20)
+	b.clip_text = true
 	b.disabled = not enabled
 	b.pressed.connect(action)
 	_box.add_child(b)
