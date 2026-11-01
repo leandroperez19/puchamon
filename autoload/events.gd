@@ -94,6 +94,27 @@ func route1_kid(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say("KID_AFTER", "kid")
 
 
+## Bonaldes, "cabeza e' bloque", and his Piedrolo. You tease him; he asks for
+## respect and offers a gentlemanly battle, which you can skip.
+func bonaldes(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("beat_bonaldes"):
+		await Dialog.say("BONALDES_AFTER", "bonaldes")
+		return
+	await Dialog.say("BONALDES_TEASE", GameState.player_id)
+	await Dialog.say("BONALDES_RESPECT", "bonaldes")
+	var choice: int = await Dialog.choose(["BONALDES_FIGHT", "BONALDES_PASS"], "BONALDES_OFFER", "bonaldes", "", 1)
+	if choice == 1:
+		await Dialog.say("BONALDES_DECLINE", "bonaldes")
+		return
+	var trainer: Dictionary = Data.trainers.trainers.bonaldes.duplicate()
+	if not alive(map):
+		return
+	var outcome: int = await map.trainer_battle(trainer, "bonaldes")
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_bonaldes")
+		await Dialog.say("BONALDES_WIN", "bonaldes")
+
+
 ## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.
 func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 	if GameState.flag("stand_route1"):

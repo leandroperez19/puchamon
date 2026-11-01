@@ -14,7 +14,7 @@ const PORTRAIT_SIZE := 56
 ## Speakers with a portrait set: <id>_portrait.png, <id>_portrait_<mood>.png.
 const NAME_KEYS := {
 	"crispo": "CHAR_CRISPO", "pollo": "CHAR_POLLO", "g8": "CHAR_G8", "liandro": "CHAR_LIANDRO",
-	"lubinoso": "NAME_LUBINOSO", "polla": "NAME_POLLA", "kid": "NAME_KID",
+	"lubinoso": "NAME_LUBINOSO", "polla": "NAME_POLLA", "kid": "NAME_KID", "bonaldes": "NAME_BONALDES",
 }
 
 var active := false

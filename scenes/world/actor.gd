@@ -14,6 +14,7 @@ const LOOKS := {
 	"oldman": ["8d99ae", "dee2e6"],
 	"kid": ["4361ee", "212529"],
 	"lubinoso": ["ff8fab", "3d2c2e"],
+	"bonaldes": ["2a9d8f", "1b1b1b"],
 }
 
 var cell := Vector2i.ZERO

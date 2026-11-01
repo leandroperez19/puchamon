@@ -108,6 +108,16 @@
 			],
 			"facing": "left",
 			"event": "arepa_stand"
+		},
+		{
+			"id": "bonaldes",
+			"look": "bonaldes",
+			"at": [
+				8,
+				12
+			],
+			"facing": "right",
+			"event": "bonaldes"
 		}
 	],
 	"things": [
