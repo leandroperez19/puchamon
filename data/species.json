@@ -20,10 +20,10 @@
 		"learnset": [[1, "shove"], [1, "pebble_throw"], [1, "harden"], [1, "shell_bash"], [16, "quake_stomp"]]},
 
 	"cleo": {"name": "Cleo", "types": ["water"], "base": [46, 54, 44, 66], "exp": 64, "catch_rate": 0.45,
-		"learnset": [[1, "scratch"], [1, "splash_shot"], [5, "glare"], [9, "pump_up"], [12, "tidal_slam"]],
+		"learnset": [[1, "scratch"], [1, "nile_paw"], [5, "meow"], [9, "pump_up"], [12, "tidal_slam"]],
 		"evolves": {"into": "cleopatra", "level": 16}},
 	"cleopatra": {"name": "Cleopatra", "types": ["water", "earth"], "base": [70, 82, 62, 88], "exp": 140, "catch_rate": 0.2,
-		"learnset": [[1, "scratch"], [1, "splash_shot"], [1, "pump_up"], [1, "tidal_slam"], [16, "pebble_throw"]]},
+		"learnset": [[1, "scratch"], [1, "nile_paw"], [1, "meow"], [1, "tidal_slam"], [16, "pebble_throw"]]},
 
 	"conocan": {"name": "Conocán", "types": ["normal"], "base": [72, 52, 70, 40], "exp": 90, "catch_rate": 0,
 		"learnset": [[1, "shove"], [1, "lick_heal"], [1, "harden"], [1, "injection"]]},

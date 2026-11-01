@@ -3,6 +3,12 @@ extends RefCounted
 ## One Puchamon you own or fight. Stats come from its species (data/species.json)
 ## and level, with the same formulas as the Flutter demo.
 
+## Moves a species no longer learns, swapped when an old save is loaded.
+const MOVE_SWAPS := {
+	"cleo": {"splash_shot": "nile_paw", "glare": "meow"},
+	"cleopatra": {"splash_shot": "nile_paw", "glare": "meow"},
+}
+
 var species_id := ""
 var level := 1
 var xp := 0
@@ -115,5 +121,7 @@ static func from_dict(d: Dictionary) -> Monster:
 	m.level = int(d.get("level", 1))
 	m.xp = int(d.get("xp", xp_for_level(m.level)))
 	m.moves = d.get("moves", m.moves_at(m.level))
+	var swaps: Dictionary = MOVE_SWAPS.get(m.species_id, {})
+	m.moves = m.moves.map(func(mv): return swaps.get(mv, mv))
 	m.hp = int(d.get("hp", m.max_hp()))
 	return m

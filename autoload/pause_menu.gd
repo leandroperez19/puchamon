@@ -8,9 +8,16 @@ const TITLE_SCENE := "res://scenes/title/title.tscn"
 func open(_map: Node) -> void:
 	while true:
 		var prompt := "%s   ·   %s" % [tr("MONEY").format({"money": GameState.money}), _badges()]
-		var i: int = await Dialog.choose(
-				["MENU_PARTY", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE", "MENU_CLOSE"],
-				prompt, "", "", 5)
+		var items := ["MENU_PARTY", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE"]
+		# Test builds (the debug APK, running from the editor) get a shortcut
+		# for trying evolutions.
+		if OS.is_debug_build():
+			items.append("MENU_DEBUG_LEVEL")
+		items.append("MENU_CLOSE")
+		var i: int = await Dialog.choose(items, prompt, "", "", items.size() - 1)
+		if items[i] == "MENU_DEBUG_LEVEL":
+			await _debug_almost_evolve()
+			continue
 		match i:
 			0:
 				await _show_party()
@@ -32,6 +39,20 @@ func open(_map: Node) -> void:
 
 func _badges() -> String:
 	return "★" if GameState.flag("badge_proceres") else "☆"
+
+
+## Puts the lead creature one XP point before the level it evolves at (or +5
+## levels if it doesn't evolve), so the next win plays the real evolution.
+func _debug_almost_evolve() -> void:
+	var m: Monster = GameState.party[0]
+	var evo := m.evolution()
+	var target: int = int(evo.level) - 1 if not evo.is_empty() and m.level < int(evo.level) else m.level + 5
+	while m.level < target:
+		m.level_up()
+	m.xp = Monster.xp_for_level(m.level + 1) - 1
+	m.moves = m.moves_at(m.level)
+	m.heal()
+	await Dialog.say("DEBUG_LEVELED", "", "", {"name": m.display_name(), "level": m.level})
 
 
 func _show_party() -> void:
