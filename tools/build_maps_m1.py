@@ -95,7 +95,7 @@ save("data/maps/los_proceres.json", {
         {"at": [6, 6], "event": "sign_gym"},
         {"at": [20, 6], "event": "sign_center"},
         {"at": [14, 10], "event": "sign_bust"},
-        {"at": list(home_door), "event": "door_locked"},
+        {"at": list(home_door), "event": "door_cuatro"},
     ],
 })
 

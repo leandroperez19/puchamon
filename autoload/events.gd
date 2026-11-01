@@ -64,6 +64,11 @@ func door_locked(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("DOOR_LOCKED")
 
 
+## The house by the start: a nod to a friend who plays cuatro in the orchestra.
+func door_cuatro(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("DOOR_CUATRO")
+
+
 # ---------------------------------------------------------------- Route 1
 
 func sign_route1(_map: WorldMap, _npc: Actor) -> void:
