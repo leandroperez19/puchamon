@@ -1,0 +1,24 @@
+{
+	"name": "Casa del jefe",
+	"music": "res://assets/audio/music/gym.ogg",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{"at": [5, 9], "to": "los_proceres", "spawn": [6, 6], "facing": "down"},
+		{"at": [6, 9], "to": "los_proceres", "spawn": [6, 6], "facing": "down"}
+	],
+	"npcs": [
+		{"id": "leader", "look": "leader:0", "at": [5, 2], "facing": "down", "event": "gym_leader"}
+	],
+	"things": []
+}

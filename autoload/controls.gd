@@ -26,7 +26,20 @@ const PAD_BUTTONS := {
 }
 
 
+## Game actions that also drive Godot's built-in menu focus (ui_*), so menus
+## work with WASD/Z/X, a gamepad and the touch D-pad, not only arrows/Enter.
+const UI_MIRROR := {
+	"move_up": "ui_up",
+	"move_down": "ui_down",
+	"move_left": "ui_left",
+	"move_right": "ui_right",
+	"accept": "ui_accept",
+	"cancel": "ui_cancel",
+}
+
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for action in ACTIONS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.3)
@@ -34,9 +47,21 @@ func _ready() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
+			if UI_MIRROR.has(action):
+				InputMap.action_add_event(UI_MIRROR[action], ev.duplicate())
 		var pad := InputEventJoypadButton.new()
 		pad.button_index = PAD_BUTTONS[action]
 		InputMap.action_add_event(action, pad)
+
+
+## Touch buttons send InputEventAction("move_up"), which menus ignore; re-send
+## them as the matching ui_* action.
+func _input(event: InputEvent) -> void:
+	if event is InputEventAction and UI_MIRROR.has(event.action):
+		var mirrored := InputEventAction.new()
+		mirrored.action = UI_MIRROR[event.action]
+		mirrored.pressed = event.pressed
+		Input.parse_input_event(mirrored)
 
 
 ## Direction currently held, as a unit grid vector (no diagonals).

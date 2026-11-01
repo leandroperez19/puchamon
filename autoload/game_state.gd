@@ -1,13 +1,18 @@
 extends Node
 ## Everything that belongs in a save file. SaveManager serializes to_dict()/from_dict().
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+const MAX_PARTY := 6
+const START_MAP := "los_proceres"
 
 var player_id := "crispo"
-var map := "res://scenes/main.tscn"
-var position := Vector2i.ZERO
-var party: Array = []
-var box: Array = []
+var map := START_MAP
+var position := Vector2i(12, 14)
+var facing := "down"
+## Where you go back to after losing every battle (set by heal centers).
+var respawn := {"map": START_MAP, "position": [12, 14]}
+var party: Array[Monster] = []
+var box: Array[Monster] = []
 var bag := {}
 var money := 0
 var flags := {}
@@ -17,14 +22,22 @@ var dex_seen := {}
 var dex_caught := {}
 var play_time := 0.0
 var pollo_breakups := 0
+var slot = 1
 
 
 func _process(delta: float) -> void:
 	play_time += delta
 
 
-func reset(new_player_id: String) -> void:
+## Fresh game for a playable character: their pet as the starter, a few items.
+func new_game(new_player_id: String, save_slot) -> void:
 	from_dict({"player_id": new_player_id})
+	slot = save_slot
+	var pet := Monster.create(Data.CHARACTERS[new_player_id].pet, 5)
+	party = [pet]
+	mark_caught(pet.species_id)
+	bag = {"potion": 3, "ball": 5}
+	money = 300
 
 
 func flag(name: String) -> bool:
@@ -35,14 +48,47 @@ func set_flag(name: String, value := true) -> void:
 	flags[name] = value
 
 
+func mark_seen(species_id: String) -> void:
+	dex_seen[species_id] = true
+
+
+func mark_caught(species_id: String) -> void:
+	dex_seen[species_id] = true
+	dex_caught[species_id] = true
+
+
+func has_usable_monster() -> bool:
+	return party.any(func(m): return not m.fainted())
+
+
+func heal_party() -> void:
+	for m in party:
+		m.heal()
+
+
+func item_count(id: String) -> int:
+	return int(bag.get(id, 0))
+
+
+func add_item(id: String, amount := 1) -> void:
+	bag[id] = maxi(item_count(id) + amount, 0)
+
+
+## Which town slot (0-2) a friend leads in this playthrough, or -1 if it's you.
+func leader_tier(friend_id: String) -> int:
+	return Data.leaders_for(player_id).find(friend_id)
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"player_id": player_id,
 		"map": map,
 		"position": [position.x, position.y],
-		"party": party,
-		"box": box,
+		"facing": facing,
+		"respawn": respawn,
+		"party": party.map(func(m): return m.to_dict()),
+		"box": box.map(func(m): return m.to_dict()),
 		"bag": bag,
 		"money": money,
 		"flags": flags,
@@ -57,11 +103,20 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	player_id = d.get("player_id", "crispo")
-	map = d.get("map", "res://scenes/main.tscn")
-	var pos: Array = d.get("position", [0, 0])
+	map = d.get("map", START_MAP)
+	# Saves from the M0 test room stored a scene path here.
+	if map.begins_with("res://"):
+		map = START_MAP
+	var pos: Array = d.get("position", [12, 14])
 	position = Vector2i(int(pos[0]), int(pos[1]))
-	party = d.get("party", [])
-	box = d.get("box", [])
+	facing = d.get("facing", "down")
+	respawn = d.get("respawn", {"map": START_MAP, "position": [12, 14]})
+	party.clear()
+	for m in d.get("party", []):
+		party.append(Monster.from_dict(m))
+	box.clear()
+	for m in d.get("box", []):
+		box.append(Monster.from_dict(m))
 	bag = d.get("bag", {})
 	money = int(d.get("money", 0))
 	flags = d.get("flags", {})

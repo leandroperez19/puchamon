@@ -1,8 +1,8 @@
 extends Node
-## 3 manual slots + 1 autosave, as JSON in user:// (same code on Android and PC).
+## 3 save slots as JSON in user:// (same code on Android and PC). The game
+## also autosaves into your current slot on every map change, heal and battle.
 
 const SLOT_COUNT := 3
-const AUTOSAVE := "auto"
 
 
 func _path(slot) -> String:
@@ -21,7 +21,9 @@ func save(slot) -> bool:
 
 
 func autosave() -> void:
-	save(AUTOSAVE)
+	if GameState.party.is_empty():
+		return
+	save(GameState.slot)
 
 
 func exists(slot) -> bool:
@@ -41,6 +43,7 @@ func load_slot(slot) -> bool:
 	if data.is_empty():
 		return false
 	GameState.from_dict(data)
+	GameState.slot = slot
 	return true
 
 

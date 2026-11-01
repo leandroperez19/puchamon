@@ -1,0 +1,186 @@
+extends Node
+## Story and NPC logic. Maps name an event ("nurse", "gym_leader"...) and the
+## map runs it here as a function: func <event>(map: WorldMap, npc: Actor).
+## Lines come from data/translations.csv through Dialog.line(), so a key like
+## "NURSE_FLIRT_REPLY.crispo" automatically replaces "NURSE_FLIRT_REPLY" when
+## you play Crispo.
+
+const STAND_POOL := ["pumagas", "cachicamo", "crispo_phone", "arepa", "toche"]
+
+
+func run(event_id: String, map: WorldMap, npc: Actor = null) -> void:
+	if event_id == "" or not has_method(event_id):
+		push_warning("Unknown event: " + event_id)
+		return
+	await call(event_id, map, npc)
+
+
+# ---------------------------------------------------------------- Los Próceres
+
+func town_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("intro_done"):
+		return
+	GameState.set_flag("intro_done")
+	var pet: Monster = GameState.party[0]
+	await Dialog.say("INTRO_1")
+	await Dialog.say("INTRO_2", GameState.player_id, "happy")
+	await Dialog.say("PET_JOINS", "", "", {"pet": pet.display_name()})
+	await Dialog.say("INTRO_3")
+	SaveManager.autosave()
+
+
+func npc_lady(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("NPC_LADY")
+
+
+func npc_oldman(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("NPC_OLDMAN")
+
+
+func sign_town(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_TOWN")
+
+
+func sign_bust(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_BUST")
+
+
+func sign_center(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_CENTER")
+
+
+func sign_gym(_map: WorldMap, _npc: Actor) -> void:
+	var leader: String = Data.leaders_for(GameState.player_id)[0]
+	await Dialog.say("SIGN_GYM", "", "", {"leader": tr(Data.CHARACTERS[leader].name_key)})
+
+
+func door_locked(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("DOOR_LOCKED")
+
+
+# ---------------------------------------------------------------- Route 1
+
+func sign_route1(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_ROUTE1")
+
+
+func roadblock(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("ROADBLOCK")
+
+
+func route1_kid(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("beat_route1_kid"):
+		await Dialog.say("KID_AFTER", "kid")
+		return
+	await Dialog.say("KID_INTRO", "kid")
+	var trainer: Dictionary = Data.trainers.trainers.route1_kid.duplicate()
+	trainer.name = tr("NAME_KID")
+	var outcome: int = await map.trainer_battle(trainer, "kid")
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_route1_kid")
+		await Dialog.say("KID_AFTER", "kid")
+
+
+## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.
+func arepa_stand(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("stand_route1"):
+		await Dialog.say("STAND_DONE")
+		return
+	await Dialog.say("STAND_HELLO")
+	var offer := Relics.offer(STAND_POOL, 3, map.rng)
+	var labels := offer.map(func(id): return tr("RELIC_" + id.to_upper()))
+	var i: int = await _pick_relic(offer)
+	var id: String = offer[i]
+	var dropped: String = GameState.relics[0] if GameState.relics.size() >= Relics.MAX_BLESSINGS else ""
+	var lines := Relics.pick(id)
+	GameState.set_flag("stand_route1")
+	await Dialog.say("RELIC_GOT", "", "", {"name": labels[i]})
+	for l in lines:
+		await Dialog.say(l)
+	if dropped != "" and not Data.relics[id].get("instant", false):
+		await Dialog.say("RELIC_REPLACED", "", "", {"name": tr("RELIC_" + dropped.to_upper())})
+	await Dialog.say("STAND_TAKE")
+	SaveManager.autosave()
+
+
+## Shows each blessing with its description, then asks which one.
+func _pick_relic(offer: Array) -> int:
+	for id in offer:
+		await Dialog.say("%s: %s" % [tr("RELIC_" + id.to_upper()), Dialog.line("RELIC_%s_DESC" % id.to_upper())])
+	return await Dialog.choose(offer.map(func(id): return "RELIC_" + id.to_upper()))
+
+
+# ---------------------------------------------------------------- Puchamon Center
+
+func heal_center_enter(_map: WorldMap, _npc: Actor) -> void:
+	# Last place you wake up after losing everything, and an autosave so
+	# Pollo's breakup game over sends you back here.
+	GameState.respawn = {"map": "heal_center", "position": [5, 4]}
+	SaveManager.autosave()
+	if GameState.flag("_woke_up_after_blackout"):
+		GameState.set_flag("_woke_up_after_blackout", false)
+		await Dialog.say("BLACKOUT_WAKE")
+
+
+func nurse(map: WorldMap, _npc: Actor) -> void:
+	var choice: int = await Dialog.choose(["NURSE_HEAL", "NURSE_FLIRT", "NURSE_LEAVE"], "NURSE_HELLO", "lubinoso", "happy")
+	match choice:
+		0:
+			GameState.heal_party()
+			await Dialog.say("NURSE_HEALED", "lubinoso", "happy")
+			SaveManager.autosave()
+		1:
+			await _flirt(map)
+		_:
+			await Dialog.say("NURSE_BYE", "lubinoso")
+
+
+func _flirt(map: WorldMap) -> void:
+	if GameState.player_id == "pollo":
+		await _pollo_breakup()
+		return
+	await Dialog.say("NURSE_FLIRT_REPLY", "lubinoso", "flirty")
+	var trainer: Dictionary = Data.trainers.trainers.lubinoso.duplicate()
+	trainer.name = tr("NAME_LUBINOSO")
+	var outcome: int = await map.trainer_battle(trainer, "lubinoso")
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_lubinoso")
+		await Dialog.say("NURSE_WIN", "lubinoso", "happy")
+		GameState.heal_party()
+	elif outcome == BattleEngine.Outcome.LOST:
+		pass  # blackout() already heals you here and Lubinoso comments
+
+
+## Plan 2.3: Pollo flirts, his girlfriend shows up and dumps him. Game over.
+func _pollo_breakup() -> void:
+	await Dialog.say("POLLO_FLIRT", "pollo", "happy")
+	Audio.stop_music_scratch()
+	await Dialog.say("POLLA_WHO", "polla", "angry")
+	await Dialog.say("POLLA_1", "polla", "angry")
+	await Dialog.say("POLLA_2", "polla", "breakup")
+	await Dialog.say("POLLO_SAD", "pollo", "surprised")
+	GameState.pollo_breakups += 1
+	SceneRouter.go_to("res://scenes/ui/game_over.tscn", 0.6)
+
+
+# ---------------------------------------------------------------- Gym
+
+func gym_leader(map: WorldMap, npc: Actor) -> void:
+	var leader: String = npc.get_meta("look")
+	var me := GameState.player_id
+	if GameState.flag("badge_proceres"):
+		await Dialog.say("GYM_AFTER." + leader, leader)
+		return
+	var intro := "GYM_INTRO.%s.%s" % [leader, me]
+	await Dialog.say(intro if tr(intro) != intro else "GYM_INTRO." + leader, leader, "serious")
+	var trainer := {
+		"name": tr(Data.CHARACTERS[leader].name_key),
+		"team": Data.leader_team(leader, GameState.leader_tier(leader)),
+		"reward": int(Data.trainers.leaders[leader].reward),
+	}
+	var outcome: int = await map.trainer_battle(trainer, leader)
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("badge_proceres")
+		await Dialog.say("GYM_LOSE." + leader, leader, "surprised")
+		await Dialog.say("GOT_CHAPA")
+		SaveManager.autosave()

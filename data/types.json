@@ -1,0 +1,32 @@
+{
+	"order": ["normal", "fire", "water", "leaf", "volt", "earth", "spooky", "wind"],
+	"colors": {
+		"normal": "#a8a29e",
+		"fire": "#f2994a",
+		"water": "#4fc3f7",
+		"leaf": "#81c784",
+		"volt": "#fdd835",
+		"earth": "#a1887f",
+		"spooky": "#9575cd",
+		"wind": "#90caf9"
+	},
+	"super_effective": {
+		"fire": ["leaf"],
+		"water": ["fire", "earth"],
+		"leaf": ["water", "earth"],
+		"volt": ["water", "wind"],
+		"earth": ["fire", "volt"],
+		"spooky": ["spooky"],
+		"wind": ["leaf"]
+	},
+	"not_very_effective": {
+		"normal": ["spooky"],
+		"fire": ["water", "earth", "fire"],
+		"water": ["leaf", "water"],
+		"leaf": ["fire", "leaf", "wind"],
+		"volt": ["earth", "leaf", "volt"],
+		"earth": ["water", "leaf", "wind"],
+		"spooky": ["normal"],
+		"wind": ["volt", "earth"]
+	}
+}

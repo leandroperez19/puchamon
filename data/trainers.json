@@ -1,0 +1,25 @@
+{
+	"_comment": "Town leaders have one team per town slot (tier 1-3); the slot depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
+
+	"leaders": {
+		"pollo":   {"tiers": [[["pelusin", 7], ["cleo", 9]]], "reward": 400},
+		"g8":      {"tiers": [[["voltilla", 7], ["willy", 9]]], "reward": 400},
+		"crispo":  {"tiers": [[["piedrolo", 7], ["crisportuga", 9]]], "reward": 400},
+		"liandro": {"tiers": [[["plumazo", 7], ["gigi", 9]]], "reward": 400}
+	},
+
+	"trainers": {
+		"lubinoso": {"name": "Enfermero Lubinoso", "team": [["conocan", 8]], "reward": 250, "music": "flirt"},
+		"route1_kid": {"name": "Chamo del Barrio", "team": [["pelusin", 5], ["brotito", 5]], "reward": 120}
+	},
+
+	"encounters": {
+		"route1": [
+			{"species": "pelusin", "min": 3, "max": 5, "weight": 35},
+			{"species": "brotito", "min": 3, "max": 5, "weight": 20},
+			{"species": "piedrolo", "min": 3, "max": 5, "weight": 20},
+			{"species": "plumazo", "min": 4, "max": 6, "weight": 15},
+			{"species": "voltilla", "min": 4, "max": 5, "weight": 10}
+		]
+	}
+}

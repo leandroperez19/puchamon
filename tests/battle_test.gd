@@ -1,0 +1,140 @@
+extends Node
+## Headless tests for data + battle rules. Run:
+##   godot --headless --path . res://tests/battle_test.tscn
+
+var _failures := 0
+
+
+func _ready() -> void:
+	_test_data()
+	_test_types()
+	_test_wild_battle()
+	_test_catch()
+	_test_trainer_battle_and_xp()
+	_test_relics()
+	_test_save_roundtrip()
+	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
+	get_tree().quit(1 if _failures else 0)
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("  ok   " if ok else "  FAIL ") + what)
+	if not ok:
+		_failures += 1
+
+
+func _rng(seed_: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_
+	return r
+
+
+func _test_data() -> void:
+	var missing := []
+	for id in Data.species_db:
+		for entry in Data.species(id).learnset:
+			if Data.move(entry[1]).is_empty():
+				missing.append("%s:%s" % [id, entry[1]])
+		var evo: Dictionary = Data.species(id).get("evolves", {})
+		if not evo.is_empty() and Data.species(evo.into).is_empty():
+			missing.append("%s evolves into %s" % [id, evo.into])
+	_check(missing.is_empty(), "every learnset move and evolution exists %s" % [missing])
+	for c in Data.CHARACTERS:
+		_check(not Data.species(Data.CHARACTERS[c].pet).is_empty(), "pet of %s exists" % c)
+		for tier in Data.trainers.leaders[c].tiers:
+			for entry in tier:
+				_check(not Data.species(entry[0]).is_empty(), "leader %s species %s exists" % [c, entry[0]])
+	var m := Monster.create("gigi", 5)
+	_check(m.moves == ["shove", "glare", "zoomies"], "Gigi lv5 moves %s" % [m.moves])
+	_check(m.hp == m.max_hp() and m.max_hp() > 0, "fresh monster has full HP")
+
+
+func _test_types() -> void:
+	_check(Data.effectiveness("water", ["fire"]) == 2.0, "water > fire")
+	_check(Data.effectiveness("fire", ["water"]) == 0.5, "fire < water")
+	_check(Data.effectiveness("volt", ["water", "wind"]) == 4.0, "volt vs water/wind = 4x")
+	_check(Data.effectiveness("earth", ["water", "earth"]) == 0.5, "earth vs Cleopatra = 0.5x")
+
+
+func _test_wild_battle() -> void:
+	GameState.new_game("liandro", 1)
+	var b := BattleEngine.wild("pelusin", 3, _rng(1))
+	var ev := b.start()
+	_check(ev.size() == 2 and ev[0].anim == "foe_enter", "wild start events")
+	var turns := 0
+	while b.outcome == BattleEngine.Outcome.ONGOING and turns < 30:
+		b.use_move(0)
+		turns += 1
+	_check(b.outcome == BattleEngine.Outcome.WON, "Gigi lv5 beats Pelusín lv3 (%d turns)" % turns)
+	_check(GameState.party[0].xp > Monster.xp_for_level(5), "XP gained")
+	_check(GameState.dex_seen.has("pelusin"), "Pelusín marked seen")
+	var ran := BattleEngine.wild("pelusin", 3, _rng(2))
+	ran.run()
+	_check(ran.outcome == BattleEngine.Outcome.RAN, "can run from wild")
+
+
+func _test_catch() -> void:
+	GameState.new_game("pollo", 1)
+	GameState.party[0] = Monster.create("cleo", 30)
+	GameState.bag.ball = 50
+	var b := BattleEngine.wild("pelusin", 3, _rng(3))
+	b.start()
+	var tries := 0
+	while b.outcome == BattleEngine.Outcome.ONGOING and tries < 40:
+		b.throw_ball()
+		tries += 1
+	_check(b.outcome == BattleEngine.Outcome.CAUGHT, "caught Pelusín in %d throws (outcome %d)" % [tries, b.outcome])
+	_check(GameState.party.size() == 2 and GameState.party[1].species_id == "pelusin", "Pelusín joined the party")
+	var t := BattleEngine.against({"name": "X", "team": [["conocan", 5]], "reward": 10}, _rng(4))
+	var ev := t.throw_ball()
+	_check(t.outcome == BattleEngine.Outcome.ONGOING and ev.size() == 1, "can't catch a trainer's Puchamon")
+
+
+func _test_trainer_battle_and_xp() -> void:
+	GameState.new_game("crispo", 1)
+	GameState.party[0] = Monster.create("crisportuga", 15)
+	GameState.party[0].xp = Monster.xp_for_level(16) - 10
+	var money := GameState.money
+	var leader: String = Data.leaders_for("crispo")[0]
+	var b := BattleEngine.against({"name": "Pollo", "team": Data.leader_team(leader, 0), "reward": 400}, _rng(5))
+	b.start()
+	var turns := 0
+	while b.outcome == BattleEngine.Outcome.ONGOING and turns < 60:
+		if b.needs_switch:
+			break
+		b.use_move(GameState.party[0].moves.size() - 1)
+		turns += 1
+	_check(b.outcome == BattleEngine.Outcome.WON, "lv15 Crisportuga beats leader %s (%d turns)" % [leader, turns])
+	_check(GameState.money == money + 400, "leader reward paid")
+	_check(GameState.party[0].species_id == "crisportanque", "Crisportuga evolved at 16 (now %s lv%d)"
+			% [GameState.party[0].species_id, GameState.party[0].level])
+
+
+func _test_relics() -> void:
+	GameState.new_game("crispo", 1)
+	var before := Relics.speed_multiplier()
+	Relics.pick("crispo_phone")
+	_check(is_equal_approx(Relics.speed_multiplier(), before * 0.8), "Crispo's phone slows you")
+	_check(is_equal_approx(Relics.damage_multiplier("volt"), 1.2), "Crispo's phone boosts volt")
+	Relics.pick("cachicamo")
+	_check(is_equal_approx(Relics.crit_chance(0.0625), 0.3625), "cachicamo adds 30% crit")
+	_check(Relics.crit_multiplier(1.5) == 2.0, "cachicamo crits do 2x")
+	var lv := GameState.party[0].level
+	var lines := Relics.pick("pumagas")
+	_check(GameState.party[0].level == lv + 1 and lines.size() == 1, "Pumagás levels up")
+	_check(not Relics.has("pumagas"), "Pumagás is instant, not carried")
+	Relics.pick("arepa")
+	Relics.pick("toche")
+	_check(GameState.relics.size() == Relics.MAX_BLESSINGS, "only 3 blessings carried")
+
+
+func _test_save_roundtrip() -> void:
+	GameState.new_game("g8", 1)
+	GameState.party[0].hp = 3
+	GameState.set_flag("test", true)
+	var d := GameState.to_dict()
+	var json: Dictionary = JSON.parse_string(JSON.stringify(d))
+	GameState.new_game("pollo", 1)
+	GameState.from_dict(json)
+	_check(GameState.player_id == "g8" and GameState.party[0].species_id == "willy", "save keeps player and party")
+	_check(GameState.party[0].hp == 3 and GameState.flag("test"), "save keeps HP and flags")

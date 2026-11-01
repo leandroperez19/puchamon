@@ -1,16 +1,40 @@
 extends Node
-## Static game data: species, moves, items, trainers, relics.
-## M0: only the playable characters. Species/moves arrive as .tres in M1.
+## Static game data loaded from data/*.json: types, moves, species, trainers,
+## encounter tables and blessings/curses. Read-only at runtime.
 
 const CHARACTERS := {
 	"crispo": {"name_key": "CHAR_CRISPO", "sprite": "res://assets/trainers/crispo_%s.png", "pet": "crisportuga"},
 	"pollo": {"name_key": "CHAR_POLLO", "sprite": "res://assets/trainers/pollo_%s.png", "pet": "cleo"},
-	"g8": {"name_key": "CHAR_G8", "sprite": "res://assets/trainers/g8_%s.png", "pet": "perro_gei"},
+	"g8": {"name_key": "CHAR_G8", "sprite": "res://assets/trainers/g8_%s.png", "pet": "willy"},
 	"liandro": {"name_key": "CHAR_LIANDRO", "sprite": "res://assets/trainers/liandro_%s.png", "pet": "gigi"},
 }
 
 ## Town leader order, easiest to hardest. The player's own character is skipped.
 const LEADER_ORDER := ["pollo", "g8", "crispo", "liandro"]
+
+var types := {}
+var moves := {}
+var species_db := {}
+var trainers := {}
+var relics := {}
+
+
+func _ready() -> void:
+	types = _load_json("res://data/types.json")
+	moves = _load_json("res://data/moves.json")
+	species_db = _load_json("res://data/species.json")
+	species_db.erase("_comment")
+	trainers = _load_json("res://data/trainers.json")
+	relics = _load_json("res://data/relics.json")
+	relics.erase("_comment")
+
+
+static func _load_json(path: String) -> Dictionary:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary:
+		return parsed
+	push_error("Bad or missing data file: " + path)
+	return {}
 
 
 func leaders_for(player_id: String) -> Array:
@@ -26,3 +50,52 @@ func character_texture(id: String, facing: String) -> Texture2D:
 func walk_sheet(id: String) -> Texture2D:
 	var path := "res://assets/trainers/%s_walk.png" % id
 	return load(path) if ResourceLoader.exists(path) else null
+
+
+func species(id: String) -> Dictionary:
+	return species_db.get(id, {})
+
+
+func move(id: String) -> Dictionary:
+	return moves.get(id, {})
+
+
+## Damage multiplier of an attack type against a (possibly dual-type) defender.
+func effectiveness(attack: String, defender_types: Array) -> float:
+	var mult := 1.0
+	for t in defender_types:
+		if t in types.super_effective.get(attack, []):
+			mult *= 2.0
+		elif t in types.not_very_effective.get(attack, []):
+			mult *= 0.5
+	return mult
+
+
+func type_color(type: String) -> Color:
+	return Color(types.colors.get(type, "#888888"))
+
+
+## Battle sprite for a species ("front" or "back"), or a generated placeholder.
+func creature_texture(id: String, side: String) -> Texture2D:
+	var path := "res://assets/creatures/%s_%s.png" % [id, side]
+	if ResourceLoader.exists(path):
+		return load(path)
+	return Placeholders.creature(id, species(id).get("types", ["normal"])[0], side == "back")
+
+
+func leader_team(friend_id: String, tier: int) -> Array:
+	var tiers: Array = trainers.leaders[friend_id].tiers
+	return tiers[mini(tier, tiers.size() - 1)]
+
+
+func random_encounter(table_id: String, rng: RandomNumberGenerator) -> Array:
+	var table: Array = trainers.encounters.get(table_id, [])
+	var total := 0
+	for e in table:
+		total += int(e.weight)
+	var roll := rng.randi_range(1, maxi(total, 1))
+	for e in table:
+		roll -= int(e.weight)
+		if roll <= 0:
+			return [e.species, rng.randi_range(int(e.min), int(e.max))]
+	return ["pelusin", 3]

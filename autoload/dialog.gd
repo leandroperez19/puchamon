@@ -1,0 +1,183 @@
+extends CanvasLayer
+## The dialog box: portrait + name + typewriter text, and choice menus.
+## Usage from any script:
+##   await Dialog.say("NURSE_HELLO", "lubinoso", "happy")
+##   var i := await Dialog.choose(["NURSE_HEAL", "NURSE_FLIRT", "NURSE_LEAVE"])
+## Text keys go through line(), which prefers a version for the character
+## you're playing ("KEY.pollo") and falls back to the plain key.
+
+signal _advanced
+
+const CHARS_PER_SEC := 60.0
+const BOX := Rect2(6, 198, 468, 66)
+const PORTRAIT_SIZE := 56
+## Speakers with a portrait set: <id>_portrait.png, <id>_portrait_<mood>.png.
+const NAME_KEYS := {
+	"crispo": "CHAR_CRISPO", "pollo": "CHAR_POLLO", "g8": "CHAR_G8", "liandro": "CHAR_LIANDRO",
+	"lubinoso": "NAME_LUBINOSO", "polla": "NAME_POLLA", "kid": "NAME_KID",
+}
+
+var active := false
+var _panel: Panel
+var _portrait: TextureRect
+var _name: Label
+var _text: Label
+var _arrow: Label
+var _choices: VBoxContainer
+var _typing := false
+var _last_press_ms := 0
+
+
+func _ready() -> void:
+	layer = 60
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_panel = Panel.new()
+	_panel.position = BOX.position
+	_panel.size = BOX.size
+	_panel.add_theme_stylebox_override("panel", box_style())
+	add_child(_panel)
+	_portrait = TextureRect.new()
+	_portrait.position = Vector2(6, 5)
+	_portrait.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_panel.add_child(_portrait)
+	_name = Label.new()
+	_name.add_theme_color_override("font_color", Color("ffd166"))
+	_panel.add_child(_name)
+	_text = Label.new()
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel.add_child(_text)
+	_arrow = Label.new()
+	_arrow.text = "▼"
+	_arrow.position = BOX.size - Vector2(14, 16)
+	_panel.add_child(_arrow)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 1)
+	add_child(_choices)
+	_choices.hide()
+	_panel.hide()
+
+
+static func box_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("1d2333ee")
+	s.border_color = Color("e9ecef")
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(3)
+	return s
+
+
+## Text for a key, preferring the version for the character you're playing.
+func line(key: String, args := {}) -> String:
+	var specific := "%s.%s" % [key, GameState.player_id]
+	var text := tr(specific)
+	if text == specific:
+		text = tr(key)
+	return text.format(args) if not args.is_empty() else text
+
+
+func say(key: String, who := "", mood := "", args := {}) -> void:
+	active = true
+	_show_speaker(who, mood)
+	_text.text = line(key, args)
+	_text.visible_characters = 0
+	_panel.show()
+	_arrow.hide()
+	_typing = true
+	var total := _text.get_total_character_count()
+	var shown := 0.0
+	while _typing and shown < total:
+		shown += get_process_delta_time() * CHARS_PER_SEC * Settings.text_speed
+		_text.visible_characters = int(shown)
+		await get_tree().process_frame
+	_typing = false
+	_text.visible_characters = -1
+	_arrow.show()
+	await _advanced
+	_panel.hide()
+	active = false
+
+
+## Several lines in a row from the same speaker.
+func say_all(keys: Array, who := "", mood := "") -> void:
+	for k in keys:
+		await say(k, who, mood)
+
+
+## Shows a menu of options (translation keys or ready text). Returns the index.
+## With a prompt key, the prompt stays on screen above the box.
+func choose(options: Array, prompt := "", who := "", mood := "") -> int:
+	active = true
+	if prompt != "":
+		_show_speaker(who, mood)
+		_text.text = line(prompt)
+		_text.visible_characters = -1
+		_arrow.hide()
+		_panel.show()
+	for c in _choices.get_children():
+		c.queue_free()
+	var picked := [-1]
+	var buttons := []
+	for i in options.size():
+		var b := Button.new()
+		b.text = tr(options[i])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func(): picked[0] = i; _advanced.emit())
+		_choices.add_child(b)
+		buttons.append(b)
+	await get_tree().process_frame
+	_choices.reset_size()
+	_choices.position = Vector2(BOX.end.x - _choices.size.x, BOX.position.y - _choices.size.y - 2)
+	_choices.show()
+	buttons[0].grab_focus()
+	while picked[0] < 0:
+		await _advanced
+	_choices.hide()
+	_panel.hide()
+	active = false
+	return picked[0]
+
+
+func _show_speaker(who: String, mood: String) -> void:
+	var tex := portrait(who, mood)
+	_portrait.texture = tex
+	_portrait.visible = tex != null
+	var left := 6.0 + (PORTRAIT_SIZE + 6.0 if tex else 0.0)
+	_name.text = tr(NAME_KEYS[who]) if NAME_KEYS.has(who) else ""
+	_name.position = Vector2(left, 3)
+	var top := 17.0 if _name.text != "" else 6.0
+	_text.position = Vector2(left, top)
+	_text.size = Vector2(BOX.size.x - left - 16, BOX.size.y - top - 4)
+
+
+static func portrait(who: String, mood := "") -> Texture2D:
+	if who == "":
+		return null
+	for path in ["res://assets/trainers/%s_portrait_%s.png" % [who, mood], "res://assets/trainers/%s_portrait.png" % who]:
+		if mood == "" and path.ends_with("_.png"):
+			continue
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+func _input(event: InputEvent) -> void:
+	if not active or _choices.visible:
+		return
+	# Taps arrive as mouse clicks (Godot emulates mouse from touch by default).
+	var pressed: bool = event.is_action_pressed("accept") \
+			or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+	if not pressed:
+		return
+	get_viewport().set_input_as_handled()
+	# Tapping the on-screen A button sends both an "accept" and a click; count it once.
+	var now := Time.get_ticks_msec()
+	if now - _last_press_ms < 150:
+		return
+	_last_press_ms = now
+	if _typing:
+		_typing = false
+	else:
+		_advanced.emit()

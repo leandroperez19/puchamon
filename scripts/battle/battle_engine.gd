@@ -1,0 +1,361 @@
+class_name BattleEngine
+extends RefCounted
+## Turn-based battle rules, no nodes: ported from the Flutter demo's battle.dart.
+## Every action returns a list of events (dictionaries) that the battle scene
+## plays back one by one:
+##   {text, player, foe, anim, hide_player, hide_foe, show_trainer}
+## where player/foe are snapshots taken at that moment, so HP bars move in step
+## with the messages.
+
+enum Outcome { ONGOING, WON, LOST, RAN, CAUGHT }
+
+const POTION_HEAL := 30
+const BASE_CRIT := 1.0 / 16.0
+
+var rng: RandomNumberGenerator
+## null for wild battles; otherwise {name, team, reward, ...} from trainers.json.
+var trainer = null
+var foe_team: Array[Monster] = []
+var player_index := 0
+var foe_index := 0
+var outcome := Outcome.ONGOING
+## True when the active Puchamon fainted and the player must pick another.
+var needs_switch := false
+
+var _atk_stage := {"player": 0, "foe": 0}
+var _def_stage := {"player": 0, "foe": 0}
+var _endured := false
+
+
+static func wild(species_id: String, level: int, rng_: RandomNumberGenerator = null) -> BattleEngine:
+	var b := BattleEngine.new()
+	b._setup(null, [Monster.create(species_id, level)], rng_)
+	return b
+
+
+static func against(trainer_data: Dictionary, rng_: RandomNumberGenerator = null) -> BattleEngine:
+	var team: Array[Monster] = []
+	for entry in trainer_data.team:
+		team.append(Monster.create(entry[0], int(entry[1])))
+	var b := BattleEngine.new()
+	b._setup(trainer_data, team, rng_)
+	return b
+
+
+func _setup(trainer_data, team: Array[Monster], rng_: RandomNumberGenerator) -> void:
+	trainer = trainer_data
+	foe_team = team
+	rng = rng_ if rng_ else RandomNumberGenerator.new()
+	player_index = maxi(GameState.party.find_custom(func(m): return not m.fainted()), 0)
+	GameState.mark_seen(foe().species_id)
+
+
+func player() -> Monster:
+	return GameState.party[player_index]
+
+
+func foe() -> Monster:
+	return foe_team[foe_index]
+
+
+func is_wild() -> bool:
+	return trainer == null
+
+
+func _mon(side: String) -> Monster:
+	return player() if side == "player" else foe()
+
+
+func _other(side: String) -> String:
+	return "foe" if side == "player" else "player"
+
+
+func _label(side: String) -> String:
+	if side == "player":
+		return player().display_name()
+	return tr("FOE_PREFIX").format({"name": foe().display_name()})
+
+
+static func snapshot(m: Monster) -> Dictionary:
+	return {"species": m.species_id, "name": m.display_name(), "level": m.level,
+			"hp": m.hp, "max_hp": m.max_hp(), "xp": m.xp_fraction()}
+
+
+func _ev(text := "", anim := "", extra := {}) -> Dictionary:
+	var e := {"text": text, "anim": anim}
+	e.merge(extra)
+	return e
+
+
+func _sync(text := "", anim := "") -> Dictionary:
+	return _ev(text, anim, {"player": snapshot(player()), "foe": snapshot(foe())})
+
+
+func start() -> Array:
+	var ev := []
+	if is_wild():
+		ev.append(_ev(tr("BATTLE_WILD").format({"name": foe().display_name()}), "foe_enter", {"foe": snapshot(foe())}))
+	else:
+		ev.append(_ev(tr("BATTLE_TRAINER").format({"trainer": trainer.name}), "", {"show_trainer": true}))
+		ev.append(_ev(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}),
+				"foe_enter", {"foe": snapshot(foe())}))
+	ev.append(_ev(tr("GO_MON").format({"name": player().display_name()}), "player_enter", {"player": snapshot(player())}))
+	return ev
+
+
+func use_move(index: int) -> Array:
+	var ev := []
+	var player_move: String = player().moves[index]
+	if rng.randf() < Relics.tipsy_chance():
+		player_move = player().moves[rng.randi_range(0, player().moves.size() - 1)]
+		ev.append(_ev(tr("TIPSY").format({"name": player().display_name()})))
+	var foe_move := _foe_choice()
+	var p_spd := player().speed() * Relics.speed_multiplier()
+	var f_spd := float(foe().speed())
+	var player_first := p_spd > f_spd or (p_spd == f_spd and rng.randf() < 0.5)
+	var order := ["player", "foe"] if player_first else ["foe", "player"]
+	for side in order:
+		_do_move(side, player_move if side == "player" else foe_move, ev)
+		if _check_faints(ev):
+			break
+	return ev
+
+
+func use_potion() -> Array:
+	if GameState.item_count("potion") == 0:
+		return [_ev(tr("NO_ITEMS"))]
+	if player().hp == player().max_hp():
+		return [_ev(tr("ALREADY_FULL_HP"))]
+	GameState.add_item("potion", -1)
+	var healed := mini(POTION_HEAL, player().max_hp() - player().hp)
+	player().hp += healed
+	var ev := [_sync(tr("USED_POTION").format({"name": player().display_name(), "hp": healed}))]
+	_foe_turn(ev)
+	return ev
+
+
+func throw_ball() -> Array:
+	if not is_wild():
+		return [_ev(tr("CANT_CATCH_TRAINER"))]
+	if GameState.item_count("ball") == 0:
+		return [_ev(tr("NO_ITEMS"))]
+	var rate := float(foe().data().get("catch_rate", 0.3))
+	if rate <= 0.0:
+		return [_ev(tr("CANT_CATCH"))]
+	GameState.add_item("ball", -1)
+	var ev := [_ev(tr("THROW_BALL"), "ball"), _ev(tr("BALL_SHAKE"), "ball")]
+	var chance := clampf(rate * (1.6 - float(foe().hp) / foe().max_hp()), 0.05, 0.95)
+	if rng.randf() < chance:
+		if GameState.party.size() < GameState.MAX_PARTY:
+			GameState.party.append(foe())
+		else:
+			GameState.box.append(foe())
+		GameState.mark_caught(foe().species_id)
+		outcome = Outcome.CAUGHT
+		ev.append(_ev(tr("CAUGHT").format({"name": foe().display_name()}), "", {"hide_foe": true}))
+	else:
+		ev.append(_sync(tr("BROKE_FREE").format({"name": foe().display_name()}), "foe_enter"))
+		_foe_turn(ev)
+	return ev
+
+
+func run() -> Array:
+	if not is_wild():
+		return [_ev(tr("CANT_RUN_TRAINER"))]
+	outcome = Outcome.RAN
+	return [_ev(tr("GOT_AWAY"), "", {"hide_player": true})]
+
+
+func switch_to(index: int) -> Array:
+	var next: Monster = GameState.party[index]
+	if index == player_index and not needs_switch:
+		return [_ev(tr("ALREADY_OUT").format({"name": next.display_name()}))]
+	if next.fainted():
+		return [_ev(tr("IS_FAINTED").format({"name": next.display_name()}))]
+	var ev := []
+	var forced := needs_switch
+	if not forced:
+		ev.append(_ev(tr("COME_BACK").format({"name": player().display_name()}), "", {"hide_player": true}))
+	player_index = index
+	needs_switch = false
+	_atk_stage.player = 0
+	_def_stage.player = 0
+	ev.append(_sync(tr("GO_MON").format({"name": player().display_name()}), "player_enter"))
+	if not forced:
+		_foe_turn(ev)
+	return ev
+
+
+func _foe_turn(ev: Array) -> void:
+	_do_move("foe", _foe_choice(), ev)
+	_check_faints(ev)
+
+
+func _foe_choice() -> String:
+	var moves: Array = foe().moves
+	if rng.randf() < 0.25:
+		return moves[rng.randi_range(0, moves.size() - 1)]
+	var best: String = moves[0]
+	var best_score := -1.0
+	for id in moves:
+		var s := _score(id)
+		if s > best_score:
+			best_score = s
+			best = id
+	return best
+
+
+func _score(id: String) -> float:
+	var m := Data.move(id)
+	match m.get("effect", ""):
+		"heal":
+			return 60.0 if foe().hp < foe().max_hp() / 2 else 0.0
+		"raise_atk", "raise_def", "lower_foe_atk", "lower_foe_def":
+			return 25.0 if _atk_stage.foe < 2 else 0.0
+	var stab := 1.5 if m.type in foe().types() else 1.0
+	return m.power * stab * Data.effectiveness(m.type, player().types())
+
+
+static func _stage_mul(stage: int) -> float:
+	return (2.0 + stage) / 2.0 if stage >= 0 else 2.0 / (2.0 - stage)
+
+
+func _do_move(side: String, move_id: String, ev: Array) -> void:
+	var move := Data.move(move_id)
+	var attacker := _mon(side)
+	var target := _other(side)
+	var defender := _mon(target)
+	ev.append(_ev(tr("USED_MOVE").format({"name": _label(side), "move": tr("MOVE_" + move_id.to_upper())}),
+			"player_attack" if side == "player" else "foe_attack"))
+	if rng.randi_range(0, 99) >= int(move.accuracy):
+		ev.append(_ev(tr("MISSED")))
+		return
+
+	match move.get("effect", ""):
+		"raise_atk":
+			ev.append(_ev(_change_stage(_atk_stage, side, 1, tr("STAT_ATTACK"))))
+			return
+		"raise_def":
+			ev.append(_ev(_change_stage(_def_stage, side, 1, tr("STAT_DEFENSE"))))
+			return
+		"lower_foe_atk":
+			ev.append(_ev(_change_stage(_atk_stage, target, -1, tr("STAT_ATTACK"))))
+			return
+		"lower_foe_def":
+			ev.append(_ev(_change_stage(_def_stage, target, -1, tr("STAT_DEFENSE"))))
+			return
+		"heal":
+			var healed := mini(attacker.max_hp() / 2, attacker.max_hp() - attacker.hp)
+			attacker.hp += healed
+			ev.append(_sync(tr("HEALED").format({"name": _label(side), "hp": healed})))
+			return
+
+	var eff := Data.effectiveness(move.type, defender.types())
+	var crit_chance := Relics.crit_chance(BASE_CRIT) if side == "player" else BASE_CRIT
+	var crit := rng.randf() < crit_chance
+	var crit_mul := Relics.crit_multiplier(1.5) if side == "player" else 1.5
+	var stab := 1.5 if move.type in attacker.types() else 1.0
+	var atk := attacker.attack() * _stage_mul(_atk_stage[side])
+	var dfn := defender.defense() * _stage_mul(_def_stage[target])
+	var base := float(move.power) * (atk / dfn) * (attacker.level + 8) / 120.0 + 2
+	var roll := 0.85 + rng.randf() * 0.15
+	var relic_mul := Relics.damage_multiplier(move.type) if side == "player" else 1.0
+	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul))
+	defender.hp = maxi(0, defender.hp - damage)
+	var endured := false
+	if target == "player" and defender.hp == 0 and not _endured and Relics.endures_once():
+		defender.hp = 1
+		_endured = true
+		endured = true
+
+	ev.append(_sync("", "player_hit" if target == "player" else "foe_hit"))
+	if crit:
+		ev.append(_ev(tr("CRITICAL_HIT")))
+	if eff > 1:
+		ev.append(_ev(tr("SUPER_EFFECTIVE")))
+	elif eff < 1:
+		ev.append(_ev(tr("NOT_VERY_EFFECTIVE")))
+	if endured:
+		ev.append(_ev(tr("TOCHE_ENDURE").format({"name": defender.display_name()})))
+
+
+func _change_stage(stages: Dictionary, side: String, delta: int, stat: String) -> String:
+	var current: int = stages[side]
+	var next := clampi(current + delta, -4, 4)
+	if next == current:
+		return tr("STAT_NO_CHANGE")
+	stages[side] = next
+	return tr("STAT_UP" if delta > 0 else "STAT_DOWN").format({"name": _label(side), "stat": stat})
+
+
+## Handles fainting after an attack. Returns true if the turn should end.
+func _check_faints(ev: Array) -> bool:
+	if foe().fainted():
+		ev.append(_ev(tr("FAINTED").format({"name": _label("foe")}), "foe_faint"))
+		_award_xp(ev)
+		if foe_index < foe_team.size() - 1:
+			foe_index += 1
+			_atk_stage.foe = 0
+			_def_stage.foe = 0
+			GameState.mark_seen(foe().species_id)
+			ev.append(_sync(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}), "foe_enter"))
+		else:
+			outcome = Outcome.WON
+			_on_win(ev)
+		return true
+	if player().fainted():
+		ev.append(_ev(tr("FAINTED").format({"name": player().display_name()}), "player_faint"))
+		if GameState.has_usable_monster():
+			needs_switch = true
+		else:
+			outcome = Outcome.LOST
+			ev.append(_ev(tr("BLACKED_OUT"), "", {"hide_player": true}))
+		return true
+	return false
+
+
+func _on_win(ev: Array) -> void:
+	var heal := Relics.heal_after_win()
+	if heal > 0.0:
+		for m in GameState.party:
+			if not m.fainted():
+				m.hp = mini(m.max_hp(), m.hp + ceili(m.max_hp() * heal))
+		ev.append(_sync(tr("AREPA_HEAL")))
+	if not is_wild():
+		var reward := int(trainer.get("reward", 100))
+		GameState.money += reward
+		ev.append(_ev(tr("PLAYER_WINS").format({"trainer": trainer.name}), "", {"hide_foe": true, "show_trainer": true}))
+		ev.append(_ev(tr("GOT_MONEY").format({"money": reward}), "", {"hide_foe": true, "show_trainer": true}))
+
+
+func _award_xp(ev: Array) -> void:
+	var mon := player()
+	var gained := int(floor(float(foe().data().get("exp", 50)) * foe().level / 5.0 * (1.0 if is_wild() else 1.5)))
+	mon.xp += gained
+	ev.append(_ev(tr("GAINED_XP").format({"name": mon.display_name(), "xp": gained}), "", {"player": snapshot(mon)}))
+	while mon.xp >= Monster.xp_for_level(mon.level + 1):
+		mon.level_up()
+		ev.append(_ev(tr("LEVEL_UP").format({"name": mon.display_name(), "level": mon.level}), "", {"player": snapshot(mon)}))
+		for move_id in mon.moves_learned_at(mon.level):
+			if move_id in mon.moves:
+				continue
+			var move_name := tr("MOVE_" + move_id.to_upper())
+			if mon.moves.size() < 4:
+				mon.moves.append(move_id)
+				ev.append(_ev(tr("LEARNED_MOVE").format({"name": mon.display_name(), "move": move_name})))
+			else:
+				var weakest: String = mon.moves[0]
+				for m in mon.moves:
+					if int(Data.move(m).power) < int(Data.move(weakest).power):
+						weakest = m
+				mon.moves[mon.moves.find(weakest)] = move_id
+				ev.append(_ev(tr("FORGOT_MOVE").format({"name": mon.display_name(),
+						"old": tr("MOVE_" + weakest.to_upper()), "move": move_name})))
+		var evo := mon.evolution()
+		if not evo.is_empty() and mon.level >= int(evo.level):
+			var old_name := mon.display_name()
+			ev.append(_ev(tr("EVOLVING").format({"name": old_name})))
+			mon.evolve_into(evo.into)
+			GameState.mark_caught(evo.into)
+			ev.append(_ev(tr("EVOLVED").format({"name": old_name, "species": mon.display_name()}), "evolve",
+					{"player": snapshot(mon)}))

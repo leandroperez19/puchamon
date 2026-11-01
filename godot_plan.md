@@ -153,15 +153,15 @@ teams when you fight them as town leaders, so every playthrough meets all four.
 | Owner | Starter -> evolution | Proposed type (balance in M2) |
 |---|---|---|
 | Liandro | **Gigi** (poodle) -> **Nala** (poodle, Gigi's mom) at lv 16 | normal; Nala adds wind (a flying poodle vs the bird lady) |
-| El G8 | **Perro Gei** -> **Willy** (his other, similar dog) at lv 16 | spooky; Willy adds leaf |
+| El G8 | **Willy** -> **Perro Gei** (lv 16) -> exaggerated final form, name TBD (lv 32); the only 3-stage pet line, the user makes the art | spooky; the final form adds leaf |
 | Crispo | **Crisportuga** (morrocoy) -> **Crisportanque** (grown-up armored war-morrocoy) at lv 16 | earth |
 | Pollo | **Cleo** (cat) -> **Cleopatra** (grown-up diva cat) at lv 16 | water; Cleopatra adds earth to resist the CADAFE volt team |
 
 The two dog lines use the user's real dogs as each stage: the evolution is the
 other real dog. It's a joke ("Gigi grew up into her own mom") the Puchadex text
 can play with. Crisportuga and Cleo evolve into grown-up versions of
-themselves; the evolution names are my placeholders. **No third stages for now**:
-every pet line has 2 stages.
+themselves; the evolution names are my placeholders. El G8's line is the only one
+with 3 stages (Willy -> Perro Gei -> exaggerated form); the others have 2.
 
 Gigi/Nala, Perro Gei/Willy and the nurse's Conocán are all dogs, and Gigi and
 Nala are both poodles, so every one needs a clearly different silhouette, color or
@@ -302,12 +302,14 @@ puchamon_godot/
 | `Audio` | Music per map with crossfade, battle/low-HP transitions, stingers, record-scratch "music stop", voice barks with ducking, text blips. |
 | `Settings` | Language, volume, text speed, touch-control size. |
 
-### 3.3 Data as Resources
+### 3.3 Data as JSON files
 
-Custom Resource classes (`SpeciesData`, `MoveData`, `ItemData`, `TrainerData`,
-`EncounterTable`, `TypeChart`) saved as `.tres` text files. Why Resources instead of
-JSON: you can open and edit them in the Godot inspector with dropdowns and texture
-pickers, and Claude can still write them as text. Saves are JSON.
+**Changed during M1:** the game data lives in plain JSON files in `data/`
+(`species.json`, `moves.json`, `types.json`, `trainers.json`, `relics.json`,
+`maps/*.json`) instead of Godot `.tres` Resources. They're easier to write, review
+and diff, any text editor opens them, and one file holds a whole table (all ~30
+creatures) instead of 30 separate files. The `Data` autoload loads them at startup.
+Saves are JSON too. Text lives in `data/translations.csv` (`keys,es,en`).
 
 `SpeciesData` fields (ported from `species.dart`): id, type(s), base stats
 (hp/atk/def/spd), catch rate, XP yield, learnset `[(level, move)]`, evolution
@@ -634,3 +636,55 @@ Android icon/splash, performance check on a low-end phone.
 - Final type chart for spooky and wind.
 - Whether Liandro's playthrough gets extra fourth-wall breaking (fake crash
   screens, "editing" the game) on top of the bird-lady boss.
+
+---
+
+## 9. Progress log
+
+### M0: done (2026-10-31)
+Godot 4.7.2 installed, APK and Windows `.exe` export working, tested on Liandro's
+phone (Galaxy S22+) and PC.
+
+### M1 vertical slice: first version done (2026-10-31)
+What's playable (`builds/puchamon.apk`, `builds/windows/Puchamon.exe`):
+- Title → 3 save slots → pick any of the 4 friends → intro with a line per
+  character → your pet joins (Gigi / Willy / Crisportuga / Cleo, lv 5).
+- **Los Próceres**: plaza with the "Prócer Desconocido" bust, signs, 2 NPCs with
+  character-specific lines, a locked house, the gym house and the Puchamon Center.
+- **Puchamon Center**: Lubinoso with Curar / Coquetear / Irse. Flirting means a
+  battle against Conocán, with different lines per character. **Pollo flirting
+  gets him dumped by Polla → special GAME OVER screen** → continue from the
+  center, and the breakup counter is kept.
+- **Gym (Casa del jefe)**: the leader is picked by the rule in 2.1 (Pollo, or El G8
+  if you are Pollo), with their sprite, portrait, per-character intro line,
+  defeat line and the Los Próceres chapa.
+- **Route 1 (La Sabana)**: tall grass with 5 wild species, a kid trainer, the
+  **arepa stand blessing spot** (pick 1 of 3 from Pumagás, cachicamo, Crispo's
+  phone, arepa reina pepiada, "Toche"), and a roadblock: "end of the M1 demo".
+- Battles: 4 moves, 8 types incl. dual types, stat moves, healing moves, potions,
+  Puchabolas (catching), switching, XP, level up, learning moves, evolution at
+  lv 16, trainer AI, money. Blessings actually change battles (speed, crits,
+  volt damage, tipsy attacks, heal after wins, survive with 1 HP).
+- Losing everything: half your money, wake up healed at the Puchamon Center.
+- Menu (C/Tab or ≡ on the phone): team, blessings, save, language, quit to title.
+- Spanish/English everywhere, touch controls on phones.
+
+Still placeholder in M1:
+- Tiles: generated in code (`scripts/world/tiles.gd`).
+- Generic NPC sprites, and Lubinoso's sprite and portrait.
+- Creatures without art (they show as colored blobs).
+- No music or sound files yet: the audio code is ready and stays silent until
+  files exist.
+
+Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
+(plays the whole slice with fake button presses) both pass headless. Screenshots:
+`godot --path . res://tests/screenshots.tscn -- <folder>`.
+
+**Art wanted next (in this order):**
+1. Lubinoso: portraits (neutral, happy, serious, surprised, **flirty**) and a full-body
+   image, saved as `lubinoso_portrait*.png` and `lubinoso.png`.
+2. Polla: portraits (`polla_portrait.png`, `_angry`, `_breakup`).
+3. Conocán front/back (the cone dog with the syringe).
+4. Route 1 wild creatures, front/back: Pelusín, Brotito, Piedrolo, Plumazo, Voltilla.
+5. Willy front/back (El G8's starter); Perro Gei's sprites are now his evolution.
+6. A tileset choice (section 6.3), then real tiles replace the generated ones.

@@ -1,0 +1,41 @@
+{
+	"name": "Ruta 1: La Sabana",
+	"music": "res://assets/audio/music/route.ogg",
+	"encounters": "route1",
+	"rows": [
+		"TTTTTTTTTTRRTTTTTTTTTTTT",
+		"T.........__...........T",
+		"T..,,,,,..__..,,,,,,...T",
+		"T..,,,,,..__..,,,,,,...T",
+		"T..,,,,,..__..,,,,,,...T",
+		"T.........__...........T",
+		"T....TT...__....A......T",
+		"T....TT...__...........T",
+		"T.........__...........T",
+		"T.,,,,,,,.__.,,,,,,,,..T",
+		"T.,,,,,,,.__.,,,,,,,,..T",
+		"T.,,,,,,,.__.,,,,,,,,..T",
+		"T.........__...........T",
+		"T~~~~.....__.....~~~~~.T",
+		"T~~~~.....__.....~~~~~.T",
+		"T.........__...........T",
+		"T...,,,,,.__.,,,,,.....T",
+		"T...,,,,,.__.,,,,,.....T",
+		"T........S__...........T",
+		"TTTTTTTTTT__TTTTTTTTTTTT"
+	],
+	"warps": [
+		{"at": [10, 19], "to": "los_proceres", "spawn": [14, 1], "facing": "down"},
+		{"at": [11, 19], "to": "los_proceres", "spawn": [15, 1], "facing": "down"}
+	],
+	"npcs": [
+		{"id": "kid", "look": "kid", "at": [12, 8], "facing": "left", "event": "route1_kid"},
+		{"id": "arepa_lady", "look": "lady", "at": [17, 6], "facing": "left", "event": "arepa_stand"}
+	],
+	"things": [
+		{"at": [16, 6], "event": "arepa_stand"},
+		{"at": [9, 18], "event": "sign_route1"},
+		{"at": [10, 0], "event": "roadblock"},
+		{"at": [11, 0], "event": "roadblock"}
+	]
+}

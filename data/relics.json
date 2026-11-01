@@ -1,0 +1,9 @@
+{
+	"_comment": "Blessings/curses (plan 2.4). Effects are read by autoload/relics.gd. Names/descriptions: RELIC_<ID> and RELIC_<ID>_DESC in translations.csv.",
+
+	"pumagas": {"kind": "blessing", "instant": true, "on_pick": {"level_up": 1, "targets": 2}},
+	"cachicamo": {"kind": "blessing", "crit_chance_add": 0.3, "crit_multiplier": 2.0, "tipsy_chance": 0.1},
+	"crispo_phone": {"kind": "blessing", "speed_multiplier": 0.8, "type_damage": {"volt": 1.2}},
+	"arepa": {"kind": "blessing", "heal_after_win": 0.15},
+	"toche": {"kind": "blessing", "endure_once": true}
+}

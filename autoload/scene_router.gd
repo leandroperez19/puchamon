@@ -19,8 +19,9 @@ func _ready() -> void:
 
 
 func go_to(path: String, duration := 0.25) -> void:
-	if _busy:
-		return
+	# A change requested mid-fade waits for the current one to finish.
+	while _busy:
+		await get_tree().process_frame
 	_busy = true
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0, duration)

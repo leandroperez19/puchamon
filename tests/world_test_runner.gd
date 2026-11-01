@@ -1,0 +1,200 @@
+extends Node
+## See tests/world_test.gd.
+
+const SLOT := "test"
+
+var _failures := 0
+## Which option to pick the next time a dialog menu appears (0 = first).
+var next_choice := 0
+var _press_clock := 0.0
+
+
+func _ready() -> void:
+	Engine.time_scale = 4.0
+	Settings.text_speed = 20.0
+	await _run()
+	SaveManager.delete(SLOT)
+	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
+	get_tree().quit(1 if _failures else 0)
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("  ok   " if ok else "  FAIL ") + what)
+	if not ok:
+		_failures += 1
+
+
+# ---------------------------------------------------------------- auto input
+
+## Keeps any dialog, menu or battle moving: picks next_choice in dialog menus,
+## the focused button elsewhere, and advances text.
+func _process(delta: float) -> void:
+	_press_clock += delta
+	if _press_clock < 0.1:
+		return
+	_press_clock = 0.0
+	if Dialog._choices.visible:
+		var buttons := Dialog._choices.get_children()
+		if next_choice < buttons.size():
+			(buttons[next_choice] as Button).pressed.emit()
+			next_choice = 0
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is Button and focus.is_visible_in_tree():
+		(focus as Button).pressed.emit()
+		return
+	if Dialog.active or not get_tree().get_nodes_in_group("battle").is_empty():
+		_tap("accept")
+
+
+func _tap(action: String) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	Input.parse_input_event(e)
+	var r := InputEventAction.new()
+	r.action = action
+	r.pressed = false
+	Input.parse_input_event.call_deferred(r)
+
+
+func _map() -> WorldMap:
+	return get_tree().current_scene as WorldMap
+
+
+## Goes to a map and waits until it's loaded and its on_enter event is done.
+func _go(map_id: String, at: Vector2i, facing: String) -> WorldMap:
+	var old := get_tree().current_scene
+	WorldMap.go(map_id, at, facing)
+	return await _wait_for_map(map_id, old)
+
+
+## Waits for a freshly loaded map (not `old`, the scene we're leaving).
+func _wait_for_map(map_id: String, old: Node = null) -> WorldMap:
+	var limit := Time.get_ticks_msec() + 15000
+	while Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+		var m := _map()
+		if m and m != old and m.id == map_id and is_instance_valid(m.player) and not m.player.frozen 				and not Dialog.active and not SceneRouter._busy:
+			return m
+	var m := _map()
+	_check(false, "map %s loaded (scene %s, frozen %s, dialog %s)" % [map_id,
+			get_tree().current_scene.name if get_tree().current_scene else "none",
+			m.player.frozen if m and is_instance_valid(m.player) else "-", Dialog.active])
+	return m
+
+
+func _busy() -> bool:
+	var m := _map()
+	return not (m and is_instance_valid(m.player) and not m.player.frozen and not Dialog.active
+			and get_tree().get_nodes_in_group("battle").is_empty())
+
+
+## Waits for whatever the last press started (talk, battle...) to finish.
+func _wait_idle(seconds := 30.0) -> void:
+	var start_limit := Time.get_ticks_msec() + 1500
+	while not _busy() and Time.get_ticks_msec() < start_limit:
+		await get_tree().process_frame
+	var limit := Time.get_ticks_msec() + int(seconds * 1000 / Engine.time_scale) + 4000
+	while _busy() and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	# Let any scene change it triggered (blackout) settle.
+	await get_tree().create_timer(0.2).timeout
+
+
+func _hold(action: String, seconds: float) -> void:
+	Input.action_press(action)
+	await get_tree().create_timer(seconds).timeout
+	Input.action_release(action)
+	await get_tree().create_timer(0.3).timeout
+
+
+# ---------------------------------------------------------------- the run
+
+func _run() -> void:
+	# New game as Pollo: intro plays, his pet is Cleo, leader is El G8.
+	GameState.new_game("pollo", SLOT)
+	var m := await _go("los_proceres", Vector2i(14, 14), "up")
+	_check(GameState.flag("intro_done"), "intro played")
+	_check(GameState.party[0].species_id == "cleo", "Pollo starts with Cleo")
+	_check(m.tile(Vector2i(14, 10)) == "B", "town map loaded (bust in the plaza)")
+
+	# Walk north: stops in front of the bust.
+	await _hold("move_up", 1.6)
+	_check(m.player.cell == Vector2i(14, 11), "walked up to the bust (at %s)" % m.player.cell)
+	_check(GameState.position == Vector2i(14, 11), "game state tracked the position")
+
+	# Gym sign names El G8 for Pollo.
+	m = await _go("los_proceres", Vector2i(8, 7), "up")
+	_tap("accept")
+	await _wait_idle()
+	var leader_npc: Actor = (await _go("gym_proceres", Vector2i(5, 8), "up")).npcs.get(Vector2i(5, 2))
+	_check(leader_npc != null and leader_npc.get_meta("look") == "g8", "Pollo's town 1 leader is El G8")
+
+	# Heal center: autosave + respawn, nurse heals.
+	m = await _go("heal_center", Vector2i(5, 3), "up")
+	_check(GameState.respawn.map == "heal_center", "heal center sets the respawn point")
+	GameState.party[0].hp = 1
+	next_choice = 0
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.party[0].hp == GameState.party[0].max_hp(), "Lubinoso heals the party")
+
+	# Pollo flirts: girlfriend, breakup, game over, continue.
+	next_choice = 1
+	_tap("accept")
+	var limit := Time.get_ticks_msec() + 15000
+	while Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+		if get_tree().current_scene and get_tree().current_scene.name == "GameOver":
+			break
+	_check(get_tree().current_scene.name == "GameOver", "Pollo flirting ends in game over")
+	_check(GameState.pollo_breakups == 1, "breakup counted")
+	m = await _wait_for_map("heal_center", get_tree().current_scene)
+	_check(m.id == "heal_center" and GameState.pollo_breakups == 1, "continue goes back to the heal center, count kept")
+
+	# Liandro flirts: battle against Lubinoso and Conocán.
+	GameState.new_game("liandro", SLOT)
+	GameState.party[0] = Monster.create("gigi", 20)
+	# The auto-presser always picks the first move, so make it an attack.
+	GameState.party[0].moves = ["swipe", "zoomies", "glare", "pump_up"]
+	m = await _go("heal_center", Vector2i(5, 3), "up")
+	next_choice = 1
+	_tap("accept")
+	await _wait_idle(60)
+	_check(GameState.flag("beat_lubinoso"), "Liandro beats Lubinoso in a flirt battle")
+
+	# Gym as Crispo: leader is Pollo, win the chapa.
+	GameState.new_game("crispo", SLOT)
+	GameState.party[0] = Monster.create("crisportuga", 20)
+	m = await _go("gym_proceres", Vector2i(5, 3), "up")
+	_tap("accept")
+	await _wait_idle(90)
+	_check(GameState.flag("badge_proceres"), "Crispo beats Pollo and gets the chapa")
+	_check(GameState.money > 300, "leader paid money (%d)" % GameState.money)
+
+	# Arepa stand on Route 1: pick a blessing.
+	m = await _go("route1", Vector2i(16, 7), "up")
+	_tap("accept")
+	await _wait_idle(60)
+	_check(GameState.flag("stand_route1"), "arepa stand used")
+	_check(GameState.relics.size() == 1 or GameState.party[0].level == 21, "got a blessing (%s)" % [GameState.relics])
+
+	# Tall grass: walk back and forth until a wild Puchamon shows up.
+	m = await _go("route1", Vector2i(3, 2), "right")
+	var seen_before := GameState.dex_seen.size()
+	for i in 12:
+		await _hold("move_right" if i % 2 == 0 else "move_left", 0.7)
+		await _wait_idle(60)
+		if GameState.dex_seen.size() > seen_before:
+			break
+	_check(GameState.dex_seen.size() > seen_before, "wild encounter in tall grass")
+
+	# Blackout: lose with a weak team, wake up in the heal center.
+	GameState.party[0] = Monster.create("gigi", 2)
+	GameState.party.resize(1)
+	GameState.respawn = {"map": "heal_center", "position": [5, 4]}
+	m = await _go("route1", Vector2i(3, 2), "right")
+	m.wild_battle("leondrax", 30)
+	m = await _wait_for_map("heal_center", m)
+	_check(m.id == "heal_center" and GameState.party[0].hp == GameState.party[0].max_hp(), "blackout wakes you healed at the center")
