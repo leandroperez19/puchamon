@@ -101,10 +101,10 @@ func bonaldes(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say("BONALDES_AFTER", "bonaldes")
 		return
 	await Dialog.say("BONALDES_TEASE", GameState.player_id)
-	await Dialog.say("BONALDES_RESPECT", "bonaldes")
+	await Dialog.say("BONALDES_RESPECT", "bonaldes", "serious")
 	var choice: int = await Dialog.choose(["BONALDES_FIGHT", "BONALDES_PASS"], "BONALDES_OFFER", "bonaldes", "", 1)
 	if choice == 1:
-		await Dialog.say("BONALDES_DECLINE", "bonaldes")
+		await Dialog.say("BONALDES_DECLINE", "bonaldes", "happy")
 		return
 	var trainer: Dictionary = Data.trainers.trainers.bonaldes.duplicate()
 	if not alive(map):
@@ -112,7 +112,7 @@ func bonaldes(map: WorldMap, _npc: Actor) -> void:
 	var outcome: int = await map.trainer_battle(trainer, "bonaldes")
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_bonaldes")
-		await Dialog.say("BONALDES_WIN", "bonaldes")
+		await Dialog.say("BONALDES_WIN", "bonaldes", "happy")
 
 
 ## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.

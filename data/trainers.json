@@ -10,7 +10,7 @@
 
 	"trainers": {
 		"lubinoso": {"name": "Enfermero Lubinoso", "team": [["conocan", 8]], "reward": 250, "music": "flirt"},
-		"route1_kid": {"name": "Chamo del Barrio", "team": [["pelusin", 5], ["brotito", 5]], "reward": 120},
+		"route1_kid": {"name": "Danielito", "team": [["pelusin", 5], ["brotito", 5]], "reward": 120},
 		"bonaldes": {"name": "Bonaldes", "team": [["piedrolo", 7]], "reward": 150}
 	},
 
