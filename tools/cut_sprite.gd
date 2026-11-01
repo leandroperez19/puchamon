@@ -6,10 +6,13 @@ extends SceneTree
 ## Usage (from the project folder):
 ##   godot --headless --script tools/cut_sprite.gd -- <sheet> <out.png> <x> <y> <w> <h>
 ## The rectangle is a rough area in the sheet that holds just that picture.
+## Add --strict to key out only near-pure magenta (for pink/violet details).
 
 
 func _init() -> void:
-	var a := OS.get_cmdline_user_args()
+	var a := Array(OS.get_cmdline_user_args())
+	var strict := "--strict" in a
+	a.erase("--strict")
 	if a.size() < 6:
 		printerr("usage: -- <sheet> <out.png> <x> <y> <w> <h>")
 		quit(1)
@@ -23,7 +26,8 @@ func _init() -> void:
 	for y in img.get_height():
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
-			if c.r > 0.55 and c.b > 0.55 and c.g < 0.45:
+			var bg := (c.r > 0.85 and c.b > 0.85 and c.g < 0.2) if strict else (c.r > 0.55 and c.b > 0.55 and c.g < 0.45)
+			if bg:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 			else:
 				lo = Vector2i(mini(lo.x, x), mini(lo.y, y))

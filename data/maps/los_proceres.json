@@ -138,7 +138,7 @@
 	"npcs": [
 		{
 			"id": "lady",
-			"look": "lady",
+			"look": "neighbor",
 			"at": [
 				9,
 				9

@@ -87,7 +87,7 @@ save("data/maps/los_proceres.json", {
         {"at": [15, 0], "to": "route1", "spawn": [11, 18], "facing": "up"},
     ],
     "npcs": [
-        {"id": "lady", "look": "lady", "at": [9, 9], "facing": "down", "event": "npc_lady"},
+        {"id": "lady", "look": "neighbor", "at": [9, 9], "facing": "down", "event": "npc_lady"},
         {"id": "oldman", "look": "oldman", "at": [20, 14], "facing": "left", "event": "npc_oldman"},
     ],
     "things": [
