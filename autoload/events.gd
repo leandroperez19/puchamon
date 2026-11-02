@@ -166,13 +166,13 @@ func chalana(map: WorldMap, _npc: Actor) -> void:
 	var i: int = await Dialog.choose(["CHALANA_PAY", "CHALANA_JOKE", "CHALANA_NO"], "CHALANA_HELLO", "boatman", "", 2)
 	if i == 2:
 		return
-	if i == 0:
-		if GameState.money < CHALANA_FARE:
-			await Dialog.say("CHALANA_BROKE", "boatman")
-			return
+	if i == 0 and GameState.money >= CHALANA_FARE:
 		GameState.money -= CHALANA_FARE
 		Audio.play_sfx("coin")
 	else:
+		# No money: he tells you the joke anyway.
+		if i == 0:
+			await Dialog.say("CHALANA_BROKE", "boatman")
 		await Dialog.say("CHALANA_JOKE_TELL", "boatman")
 		await Dialog.say("CHALANA_JOKE_END", "boatman")
 	await _chalana_go(map, south)
