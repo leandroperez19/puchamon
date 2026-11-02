@@ -1,0 +1,24 @@
+{
+	"name": "Bodega El Portu",
+	"music": "res://assets/audio/music/center.ogg",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwwSX",
+		"XwwwCCCCwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{"at": [5, 7], "to": "los_proceres", "spawn": [21, 13], "facing": "down"},
+		{"at": [6, 7], "to": "los_proceres", "spawn": [21, 13], "facing": "down"}
+	],
+	"npcs": [
+		{"id": "portu", "look": "portu", "at": [5, 1], "facing": "down", "event": "shop"}
+	],
+	"things": [
+		{"at": [10, 1], "event": "sign_fiado"}
+	]
+}

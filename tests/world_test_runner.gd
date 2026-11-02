@@ -6,6 +6,8 @@ const SLOT := "test"
 var _failures := 0
 ## Which option to pick the next time a dialog menu appears (0 = first).
 var next_choice := 0
+## Several picks in a row (used first, front to back), for menus that loop.
+var choice_queue: Array = []
 ## Mash A all the time, even during fades (like an impatient player).
 var mash := false
 var _press_clock := 0.0
@@ -37,8 +39,9 @@ func _process(delta: float) -> void:
 	_press_clock = 0.0
 	if Dialog._choices.visible:
 		var buttons := Dialog._choices.get_children()
-		if next_choice < buttons.size():
-			(buttons[next_choice] as Button).pressed.emit()
+		var pick: int = choice_queue.pop_front() if not choice_queue.is_empty() else next_choice
+		if pick < buttons.size():
+			(buttons[pick] as Button).pressed.emit()
 			next_choice = 0
 		return
 	var focus := get_viewport().gui_get_focus_owner()
@@ -184,13 +187,17 @@ func _run() -> void:
 
 	# Tall grass: walk back and forth until a wild Puchamon shows up.
 	m = await _go("route1", Vector2i(3, 2), "right")
-	var seen_before := GameState.dex_seen.size()
+	# Start from an empty Puchadex so meeting an already-seen species still counts.
+	var seen := GameState.dex_seen.duplicate()
+	GameState.dex_seen.clear()
+	var seen_before := 0
 	for i in 12:
 		await _hold("move_right" if i % 2 == 0 else "move_left", 0.7)
 		await _wait_idle(60)
 		if GameState.dex_seen.size() > seen_before:
 			break
 	_check(GameState.dex_seen.size() > seen_before, "wild encounter in tall grass")
+	GameState.dex_seen.merge(seen)
 
 	# Blackout: lose with a weak team, wake up in the heal center.
 	GameState.party[0] = Monster.create("gigi", 2)
@@ -239,3 +246,19 @@ func _run() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(not Dialog.active, "menu: B closes it")
 	next_choice = 0
+
+	# Bodega: walk in from town, buy two Puchabolas, ask for credit (no luck), leave.
+	GameState.new_game("pollo", SLOT)
+	m = await _go("los_proceres", Vector2i(21, 13), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("bodega_proceres")
+	_check(m.id == "bodega_proceres", "walked into the bodega")
+	m = await _go("bodega_proceres", Vector2i(5, 3), "up")
+	var money := GameState.money
+	var balls := GameState.item_count("ball")
+	choice_queue = [1, 1, 3, 4]
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.money == money - 2 * Events.SHOP_ITEMS.ball and GameState.item_count("ball") == balls + 2,
+			"bodega: bought 2 Puchabolas (Bs. %d -> %d)" % [money, GameState.money])
+	_check(choice_queue.is_empty() and not Dialog.active, "bodega: credit refused, then left")

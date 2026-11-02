@@ -66,6 +66,9 @@ g[10][14] = "B"
 rect(g, 22, 15, 4, 3, "~")
 for x, y in [(11, 3), (18, 3), (5, 10), (24, 10), (7, 18), (20, 12), (9, 5), (19, 5)]:
     g[y][x] = "F"
+# Bodega east of the plaza, with a path to the avenue.
+shop_door = house(g, stamps, "shop_blue", 20, 10)
+rect(g, 16, 13, shop_door[0] - 15, 1, "_")
 # Trees.
 for sprite, x, y in [("tree", 1, 11), ("tree", 26, 8), ("pine", 9, 15), ("tree", 18, 17), ("pine", 26, 18)]:
     stamp(g, stamps, sprite, x, y, 2, 2)
@@ -83,6 +86,7 @@ save("data/maps/los_proceres.json", {
     "warps": [
         {"at": list(gym_door), "to": "gym_proceres", "spawn": [5, 8], "facing": "up"},
         {"at": list(center_door), "to": "heal_center", "spawn": [5, 6], "facing": "up"},
+        {"at": list(shop_door), "to": "bodega_proceres", "spawn": [5, 6], "facing": "up"},
         {"at": [14, 0], "to": "route1", "spawn": [10, 18], "facing": "up"},
         {"at": [15, 0], "to": "route1", "spawn": [11, 18], "facing": "up"},
     ],

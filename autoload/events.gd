@@ -145,6 +145,42 @@ func _pick_relic(offer: Array) -> int:
 	return await Dialog.choose(offer.map(func(id): return "RELIC_" + id.to_upper()))
 
 
+# ---------------------------------------------------------------- Bodega
+
+## What El Portu sells: item id -> price in Bs.
+const SHOP_ITEMS := {"potion": 60, "ball": 50, "remedy": 80}
+
+
+func shop(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SHOP_HELLO", "portu")
+	var ids := SHOP_ITEMS.keys()
+	while true:
+		var labels := ids.map(func(id): return tr("SHOP_LINE").format({
+				"item": tr("ITEM_NAME_" + id.to_upper()), "price": SHOP_ITEMS[id], "n": GameState.item_count(id)}))
+		labels.append("SHOP_CREDIT")
+		labels.append("SHOP_LEAVE")
+		var prompt := tr("SHOP_PROMPT").format({"money": GameState.money})
+		var i: int = await Dialog.choose(labels, prompt, "portu", "", labels.size() - 1)
+		if i == labels.size() - 1:
+			break
+		if i == ids.size():
+			await Dialog.say("SHOP_NO_CREDIT", "portu", "serious")
+			continue
+		var id: String = ids[i]
+		var price: int = SHOP_ITEMS[id]
+		if GameState.money < price:
+			await Dialog.say("SHOP_BROKE", "portu")
+			continue
+		GameState.money -= price
+		GameState.add_item(id)
+		Audio.play_sfx("coin")
+	await Dialog.say("SHOP_BYE", "portu", "happy")
+
+
+func sign_fiado(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_FIADO")
+
+
 # ---------------------------------------------------------------- Puchamon Center
 
 func heal_center_enter(_map: WorldMap, _npc: Actor) -> void:
