@@ -88,7 +88,7 @@ func _show_party() -> void:
 
 func _party_label(m: Monster) -> String:
 	var status := "  " + tr("STATUS_TAG_" + m.status.to_upper()) if m.status != "" else ""
-	return "%s  %s %d  %s %d/%d%s" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), status]
+	return "%s%s  %s %d  %s %d/%d%s" % [m.display_name(), " ✦" if m.rare else "", tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), status]
 
 
 func _show_info(m: Monster) -> void:

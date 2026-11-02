@@ -22,6 +22,9 @@ var sleep_turns := 0
 var hidden := false
 
 const HIDDEN_CHANCE := 0.05
+## Rare color (a different palette and a sparkle when it shows up).
+var rare := false
+const RARE_CHANCE := 0.02
 
 
 static func create(id: String, lv: int) -> Monster:
@@ -133,7 +136,7 @@ func evolve_into(id: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"species": species_id, "level": level, "xp": xp, "hp": hp, "moves": moves,
-			"status": status, "sleep_turns": sleep_turns, "hidden": hidden}
+			"status": status, "sleep_turns": sleep_turns, "hidden": hidden, "rare": rare}
 
 
 static func from_dict(d: Dictionary) -> Monster:
@@ -148,4 +151,5 @@ static func from_dict(d: Dictionary) -> Monster:
 	m.status = d.get("status", "")
 	m.sleep_turns = int(d.get("sleep_turns", 0))
 	m.hidden = d.get("hidden", false)
+	m.rare = d.get("rare", false)
 	return m

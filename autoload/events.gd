@@ -242,7 +242,7 @@ func pc(_map: WorldMap, _npc: Actor) -> void:
 
 
 func mon_label(m: Monster) -> String:
-	return "%s  %s %d" % [m.display_name(), tr("LV"), m.level]
+	return "%s%s  %s %d" % [m.display_name(), " ✦" if m.rare else "", tr("LV"), m.level]
 
 
 func _pc_deposit() -> void:

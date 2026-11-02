@@ -42,6 +42,7 @@ static func wild(species_id: String, level: int, rng_: RandomNumberGenerator = n
 	var b := BattleEngine.new()
 	b._setup(null, [Monster.create(species_id, level)], rng_)
 	b.foe().hidden = b.rng.randf() < Monster.HIDDEN_CHANCE
+	b.foe().rare = b.rng.randf() < Monster.RARE_CHANCE
 	return b
 
 
@@ -90,7 +91,7 @@ func _label(side: String) -> String:
 
 static func snapshot(m: Monster) -> Dictionary:
 	return {"species": m.species_id, "name": m.display_name(), "level": m.level,
-			"hp": m.hp, "max_hp": m.max_hp(), "xp": m.xp_fraction(), "status": m.status}
+			"hp": m.hp, "max_hp": m.max_hp(), "xp": m.xp_fraction(), "status": m.status, "rare": m.rare}
 
 
 func _ev(text := "", anim := "", extra := {}) -> Dictionary:
@@ -107,6 +108,8 @@ func start() -> Array:
 	var ev := []
 	if is_wild():
 		ev.append(_ev(tr("BATTLE_WILD").format({"name": foe().display_name()}), "foe_enter", {"foe": snapshot(foe())}))
+		if foe().rare:
+			ev.append(_ev(tr("RARE_APPEARED").format({"name": foe().display_name()}), "rare_sparkle", {"sfx": "blessing"}))
 	else:
 		ev.append(_ev(tr("BATTLE_TRAINER").format({"trainer": trainer.name}), "", {"show_trainer": true}))
 		ev.append(_ev(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}),

@@ -380,6 +380,8 @@
 "PARTY_ALREADY_FIRST","{name} ya es el primero.","{name} is already first."
 "PARTY_NOW_FIRST","{name} ahora sale primero a pelear.","{name} will now go out first."
 "SENT_TO_PC","Tu equipo está lleno: {name} se fue a la PC del Centro Puchamon.","Your team is full: {name} went to the Puchamon Center PC."
+"RARE_APPEARED","¡Este {name} brilla diferente! Es de un color raro.","This {name} shines differently! It's a rare color."
+"RARE_TAG","✦","✦"
 "MOVES","Ataques","Moves"
 "MENU_CLOSE","Cerrar","Close"
 "SAVED","Partida guardada.","Game saved."

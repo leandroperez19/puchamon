@@ -337,6 +337,22 @@ func _test_traits() -> void:
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(GameState.party[0].to_dict()))
 	_check(Monster.from_dict(saved).hidden, "the hidden trait is saved")
 
+	# Rare colors: some wild ones are rare and announce it with a sparkle.
+	var rare_b: BattleEngine = null
+	for seed_ in 2000:
+		var test_b := BattleEngine.wild("pelusin", 3, _rng(seed_))
+		if test_b.foe().rare:
+			rare_b = test_b
+			break
+	_check(rare_b != null, "some wild Puchamon are rare")
+	if rare_b:
+		var start_ev := rare_b.start()
+		_check(start_ev.any(func(e): return e.anim == "rare_sparkle"), "a rare one sparkles when it shows up")
+		_check(Data.rare_texture("pelusin", "front") != Data.creature_texture("pelusin", "front"), "rare sprite is a different texture")
+	var r := Monster.create("gigi", 5)
+	r.rare = true
+	_check(Monster.from_dict(JSON.parse_string(JSON.stringify(r.to_dict()))).rare, "rare color is saved")
+
 
 func _test_save_roundtrip() -> void:
 	GameState.new_game("g8", 1)

@@ -18,6 +18,7 @@ var species_db := {}
 var trainers := {}
 var relics := {}
 var traits := {}
+var _rare_cache := {}
 
 
 func _ready() -> void:
@@ -84,6 +85,27 @@ func type_color(type: String) -> Color:
 
 
 ## Battle sprite for a species ("front" or "back"), or a generated placeholder.
+## Rare-color version of a creature sprite: the same picture with its hue
+## turned by an amount that depends on the species. Cached.
+func rare_texture(id: String, side: String) -> Texture2D:
+	var key := id + "_" + side
+	if _rare_cache.has(key):
+		return _rare_cache[key]
+	var img := creature_texture(id, side).get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var shift := 0.3 + float(absi(hash(id)) % 40) / 100.0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0 and c.s > 0.12:
+				img.set_pixel(x, y, Color.from_hsv(fposmod(c.h + shift, 1.0), c.s, c.v, c.a))
+	var tex := ImageTexture.create_from_image(img)
+	_rare_cache[key] = tex
+	return tex
+
+
 func creature_texture(id: String, side: String) -> Texture2D:
 	var path := "res://assets/creatures/%s_%s.png" % [id, side]
 	if ResourceLoader.exists(path):

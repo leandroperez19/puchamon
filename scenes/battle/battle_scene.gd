@@ -238,10 +238,10 @@ func _play(events: Array) -> void:
 	for e in events:
 		if e.has("foe"):
 			_update_box(_foe_box, e.foe)
-			_set_species(_foe_sprite, e.foe.species, "front")
+			_set_species(_foe_sprite, e.foe.species, "front", e.foe.get("rare", false))
 		if e.has("player"):
 			_update_box(_player_box, e.player)
-			_set_species(_player_sprite, e.player.species, "back")
+			_set_species(_player_sprite, e.player.species, "back", e.player.get("rare", false))
 		if e.get("show_trainer", false):
 			_show_trainer()
 		if e.get("hide_foe", false):
@@ -274,15 +274,16 @@ static func _trainer_texture(id: String) -> Texture2D:
 	return Dialog.portrait(id)
 
 
-func _set_species(rect: TextureRect, species_id: String, side: String) -> void:
-	if rect.get_meta("species", "") != species_id:
-		rect.texture = Data.creature_texture(species_id, side)
-		rect.set_meta("species", species_id)
+func _set_species(rect: TextureRect, species_id: String, side: String, rare := false) -> void:
+	var key := species_id + ("*" if rare else "")
+	if rect.get_meta("species", "") != key:
+		rect.texture = Data.rare_texture(species_id, side) if rare else Data.creature_texture(species_id, side)
+		rect.set_meta("species", key)
 
 
 func _update_box(box: Dictionary, snap: Dictionary) -> void:
 	box.panel.show()
-	box.name.text = snap.name
+	box.name.text = snap.name + (" ✦" if snap.get("rare", false) else "")
 	box.lv.text = "%s %d" % [tr("LV"), snap.level]
 	var status: String = snap.get("status", "")
 	box.status.visible = status != ""
@@ -304,6 +305,8 @@ func _fade(rect: CanvasItem, alpha: float, t := 0.2) -> void:
 
 func _animate(anim: String) -> void:
 	match anim:
+		"rare_sparkle":
+			await _sparkle(_foe_sprite)
 		"foe_enter":
 			_trainer.hide()
 			_foe_sprite.position = FOE_POS + Vector2(60, 0)
@@ -347,6 +350,25 @@ func _animate(anim: String) -> void:
 				t.tween_property(_player_sprite, "modulate", Color(4, 4, 4, 1), 0.15)
 				t.tween_property(_player_sprite, "modulate", Color.WHITE, 0.15)
 			await t.finished
+
+
+## Rare color: a few stars pop around the sprite while it flashes.
+func _sparkle(rect: Control) -> void:
+	var center := rect.position + rect.size / 2
+	for i in 6:
+		var star := Label.new()
+		star.text = "✦"
+		star.add_theme_color_override("font_color", Color("ffd166"))
+		var angle := TAU * i / 6.0
+		star.position = center + Vector2(cos(angle), sin(angle)) * 30 - Vector2(5, 8)
+		add_child(star)
+		var t := create_tween().set_parallel()
+		t.tween_property(star, "position", star.position + Vector2(cos(angle), sin(angle)) * 18, 0.6)
+		t.tween_property(star, "modulate:a", 0.0, 0.6)
+		t.chain().tween_callback(star.queue_free)
+	for i in 3:
+		await create_tween().tween_property(rect, "modulate", Color(2, 2, 2), 0.1).finished
+		await create_tween().tween_property(rect, "modulate", Color.WHITE, 0.1).finished
 
 
 func _lunge(rect: Control, home: Vector2, delta: Vector2) -> void:

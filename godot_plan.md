@@ -725,5 +725,12 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   gasolina, El Silbón and La Sayona. Curses count down per battle. The Silbón,
   the Sayona and the gas line still need their places in the world (M3: night
   route, gas station); test builds have "[Debug] Maldíceme" to try them.
-- Still to do for M2: species traits + hidden traits (needed by Mango verde con
-  adobo), party/PC box management, rare colors, type balance pass.
+- **PC box** in the Centro Puchamon (store/take out, stored ones heal) and
+  **team order** in "Equipo" (put one first, see its moves and trait).
+- **Traits:** every species has a trait and a rare hidden one (data/traits.json,
+  8 shared effects with per-species names). 5% of wild ones carry the hidden
+  trait; the **Mango verde con adobo** blessing wakes it up.
+- **Rare colors:** 1 in 50 wild ones, hue-shifted per species at runtime
+  (no extra art), with a sparkle and a ✦ next to the name.
+- El Portu has his art and lines in the style of a Venezuelan comedy bodeguero.
+- Left for M3: the type balance pass (once there are more creatures).
