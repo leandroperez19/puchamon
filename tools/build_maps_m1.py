@@ -31,8 +31,8 @@ def stamp(g, stamps, sprite, x, y, w, h, ch="#"):
     stamps.append({"sprite": sprite, "at": [x, y]})
 
 
-def house(g, stamps, sprite, x, y):
-    stamp(g, stamps, sprite, x, y, 4, 3)
+def house(g, stamps, sprite, x, y, w=4):
+    stamp(g, stamps, sprite, x, y, w, 3)
     g[y + 2][x + 1] = "D"
     return (x + 1, y + 2)
 
@@ -67,7 +67,7 @@ rect(g, 22, 15, 4, 3, "~")
 for x, y in [(11, 3), (18, 3), (5, 10), (24, 10), (7, 18), (20, 12), (9, 5), (19, 5)]:
     g[y][x] = "F"
 # Bodega east of the plaza, with a path to the avenue.
-shop_door = house(g, stamps, "shop_blue", 20, 10)
+shop_door = house(g, stamps, "shop_blue", 20, 10, w=3)
 rect(g, 16, 13, shop_door[0] - 15, 1, "_")
 # Trees.
 for sprite, x, y in [("tree", 1, 11), ("tree", 26, 8), ("pine", 9, 15), ("tree", 18, 17), ("pine", 26, 18)]:

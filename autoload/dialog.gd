@@ -11,6 +11,8 @@ signal _advanced
 const CHARS_PER_SEC := 60.0
 const BOX := Rect2(6, 198, 468, 66)
 const PORTRAIT_SIZE := 56
+## Menus with more options than this use two columns.
+const MAX_ROWS := 5
 ## Speakers with a portrait set: <id>_portrait.png, <id>_portrait_<mood>.png.
 const NAME_KEYS := {
 	"crispo": "CHAR_CRISPO", "pollo": "CHAR_POLLO", "g8": "CHAR_G8", "liandro": "CHAR_LIANDRO",
@@ -24,7 +26,7 @@ var _portrait: TextureRect
 var _name: Label
 var _text: Label
 var _arrow: Label
-var _choices: VBoxContainer
+var _choices: GridContainer
 var _typing := false
 var _last_press_ms := 0
 var _picked := -1
@@ -56,8 +58,9 @@ func _ready() -> void:
 	_arrow.text = "▼"
 	_arrow.position = BOX.size - Vector2(14, 16)
 	_panel.add_child(_arrow)
-	_choices = VBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 1)
+	_choices = GridContainer.new()
+	_choices.add_theme_constant_override("h_separation", 2)
+	_choices.add_theme_constant_override("v_separation", 1)
 	add_child(_choices)
 	_choices.hide()
 	_panel.hide()
@@ -160,11 +163,15 @@ func choose(options: Array, prompt := "", who := "", mood := "", cancel_index :=
 	for c in _choices.get_children():
 		c.queue_free()
 	_picked = -1
+	# Long menus go in two columns so they fit above the box.
+	_choices.columns = 2 if options.size() > MAX_ROWS else 1
 	var buttons := []
 	for i in options.size():
 		var b := Button.new()
 		b.text = tr(options[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if _choices.columns > 1:
+			b.custom_minimum_size.x = 150
 		b.pressed.connect(func(): _picked = i; Audio.play_sfx("select"); _advanced.emit())
 		_choices.add_child(b)
 		buttons.append(b)

@@ -3,7 +3,7 @@
 	"music": "res://assets/audio/music/center.ogg",
 	"rows": [
 		"XXXXXXXXXXXX",
-		"XwwwwwwwwwSX",
+		"XwwwwwwwwwwX",
 		"XwwwCCCCwwwX",
 		"XwwwwwwwwwwX",
 		"XwwwwwwwwwwX",
@@ -18,7 +18,13 @@
 	"npcs": [
 		{"id": "portu", "look": "portu", "at": [5, 1], "facing": "down", "event": "shop"}
 	],
+	"stamps": [
+		{"sprite": "wall_board", "at": [7, 0]}
+	],
 	"things": [
-		{"at": [10, 1], "event": "sign_fiado"}
+		{"at": [7, 0], "event": "sign_fiado"},
+		{"at": [8, 0], "event": "sign_fiado"},
+		{"at": [9, 0], "event": "sign_fiado"},
+		{"at": [10, 0], "event": "sign_fiado"}
 	]
 }

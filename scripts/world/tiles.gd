@@ -49,10 +49,12 @@ const STAMPS := {
 	"house_orange": [4, Vector2i(0, 0), Vector2i(4, 3)],
 	"house_beige": [4, Vector2i(4, 0), Vector2i(4, 3)],
 	"house_red": [4, Vector2i(12, 0), Vector2i(4, 3)],
-	"shop_blue": [4, Vector2i(16, 0), Vector2i(4, 3)],
+	"shop_blue": [4, Vector2i(16, 0), Vector2i(3, 3)],
 	"tree": [2, Vector2i(0, 0), Vector2i(2, 2)],
 	"pine": [2, Vector2i(2, 0), Vector2i(2, 2)],
 	"cart": [5, Vector2i(0, 3), Vector2i(2, 2)],
+	# A long board with papers on it, hung on an interior wall.
+	"wall_board": [5, Vector2i(11, 1), Vector2i(4, 1)],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
