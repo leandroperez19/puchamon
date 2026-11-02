@@ -109,6 +109,10 @@ func route1_kid(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say("KID_AFTER", "kid", "crying")
 
 
+## Puchabolas Bonaldes gives you when you beat him.
+const BONALDES_BALLS := 3
+
+
 ## Bonaldes, "cabeza e' bloque", and his Piedrolo. You tease him; he asks for
 ## respect and offers a gentlemanly battle, which you can skip.
 func bonaldes(map: WorldMap, _npc: Actor) -> void:
@@ -128,6 +132,11 @@ func bonaldes(map: WorldMap, _npc: Actor) -> void:
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_bonaldes")
 		await Dialog.say("BONALDES_WIN", "bonaldes", "happy")
+		# A gift, and a word with the boatman (the chalana is free from now on).
+		await Dialog.say("BONALDES_GIFT", "bonaldes", "happy")
+		GameState.add_item("ball", BONALDES_BALLS)
+		Audio.play_sfx("level_up")
+		await Dialog.say("GOT_ITEMS", "", "", {"n": BONALDES_BALLS, "item": tr("ITEM_NAME_BALL")})
 
 
 # ---------------------------------------------------------------- Route 2
@@ -148,6 +157,12 @@ func sign_bridge(_map: WorldMap, _npc: Actor) -> void:
 ## The chalana (river ferry): pay the fare or sit through a joke.
 func chalana(map: WorldMap, _npc: Actor) -> void:
 	var south := map.player.cell.y >= 13
+	# Friends of Bonaldes ride on credit (which he never collects).
+	if GameState.flag("beat_bonaldes"):
+		if await Dialog.choose(["CHALANA_CROSS", "CHALANA_NO"], "CHALANA_BONALDES", "boatman", "", 1) == 1:
+			return
+		await _chalana_go(map, south)
+		return
 	var i: int = await Dialog.choose(["CHALANA_PAY", "CHALANA_JOKE", "CHALANA_NO"], "CHALANA_HELLO", "boatman", "", 2)
 	if i == 2:
 		return
@@ -160,6 +175,10 @@ func chalana(map: WorldMap, _npc: Actor) -> void:
 	else:
 		await Dialog.say("CHALANA_JOKE_TELL", "boatman")
 		await Dialog.say("CHALANA_JOKE_END", "boatman")
+	await _chalana_go(map, south)
+
+
+func _chalana_go(map: WorldMap, south: bool) -> void:
 	if not GameState.flag("chalana_bridge"):
 		GameState.set_flag("chalana_bridge")
 		await Dialog.say("CHALANA_BRIDGE", "boatman")

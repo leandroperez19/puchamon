@@ -340,6 +340,17 @@ func _run() -> void:
 			"chalana: crossed the river for Bs. %d (at %s)" % [Events.CHALANA_FARE, m.player.cell])
 	choice_queue.clear()
 
+	# Friends of Bonaldes ride on credit: back across for free.
+	GameState.set_flag("beat_bonaldes")
+	m = await _go("route2", Vector2i(11, 8), "down")
+	cash = GameState.money
+	choice_queue = [0]
+	_tap("accept")
+	m = await _wait_for_map("route2", m)
+	_check(m.player.cell == Vector2i(13, 14) and GameState.money == cash,
+			"chalana: free ride after beating Bonaldes (at %s, paid %d)" % [m.player.cell, cash - GameState.money])
+	choice_queue.clear()
+
 	# Bello Monte: its Centro becomes the respawn point, its leader is tier 2.
 	m = await _go("bello_monte", Vector2i(14, 23), "up")
 	_check(GameState.flag("visited_bellomonte"), "Bello Monte: first-visit intro played")
