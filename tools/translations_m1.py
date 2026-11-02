@@ -27,7 +27,7 @@ T = [
     ("CHAR_DESC_G8", "Gocho, otaku, dramático. ¡Toche!", "Gocho, otaku, dramatic. Toche!"),
     ("CHAR_DESC_LIANDRO", "Programador. Sabe que esto es un juego.", "Programmer. Knows this is a game."),
     # Intro
-    ("INTRO_1", "Llanandes. Guanare, urbanización Los Próceres.", "Llanandes. Guanare, the Los Próceres neighborhood."),
+    ("INTRO_1", "Llanandes. Guanare, Avenida Unda, donde empieza todo.", "Llanandes. Guanare, Avenida Unda, where it all begins."),
     ("INTRO_2", "Hoy empieza tu aventura.", "Today your adventure begins."),
     ("INTRO_2.crispo", "Otro día sin escribirle a mi ex. Vamos bien. ¡Vamos, Crisportuga!",
      "Another day without texting my ex. So far so good. Let's go, Crisportuga!"),

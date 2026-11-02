@@ -9,7 +9,7 @@ const CHARACTERS := {
 	"liandro": {"name_key": "CHAR_LIANDRO", "sprite": "res://assets/trainers/liandro_%s.png", "pet": "gigi"},
 }
 
-## Who leads each town, in order: Los Próceres, Bello Monte, El Progreso, G8
+## Who leads each town, in order: Avenida Unda, Bello Monte, El Progreso, G8
 ## Land. When you play a town's friend, their stand-in leads it instead.
 const TOWN_LEADERS := ["ziuling", "pollo", "crispo", "g8"]
 const STAND_INS := {"pollo": "ruben", "crispo": "manuel"}

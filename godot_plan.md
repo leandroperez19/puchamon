@@ -777,3 +777,9 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   on white): Bonifacio (wild on Route 2) evolves at 16 into La Misu (spooky);
   León (big dog, lv 16+, for Route 3/4 when they exist); Tuktuk is
   Crisportanque's evolution at 32.
+
+### Los Próceres is now Avenida Unda (2026-11-02)
+- The first town shows as "Avenida Unda" (Guanare's main street going north;
+  it meets la Carrera 5ta at la Concha Acústica, a future legendary spot).
+  Internal ids stay los_proceres / gym_proceres / badge_proceres so saves keep
+  working. "Los Próceres" is free for Liandro's gym later.

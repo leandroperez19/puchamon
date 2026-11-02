@@ -23,7 +23,7 @@ func run(event_id: String, map: WorldMap, npc: Actor = null) -> void:
 	await call(event_id, map, npc)
 
 
-# ---------------------------------------------------------------- Los Próceres
+# ---------------------------------------------------------------- Avenida Unda
 
 func town_enter(_map: WorldMap, _npc: Actor) -> void:
 	if GameState.flag("intro_done"):

@@ -200,7 +200,7 @@ func _after_battle(outcome: int) -> int:
 
 
 ## Lost every battle: pay half your money, wake up healed at the last center
-## you visited (the Los Próceres one if you haven't been to any yet).
+## you visited (the Avenida Unda one if you haven't been to any yet).
 func blackout() -> void:
 	GameState.money /= 2
 	GameState.heal_party()
