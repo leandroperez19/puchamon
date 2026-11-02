@@ -234,7 +234,7 @@ func _run() -> void:
 	# Menu: saving closes it; B closes it too.
 	SaveManager.delete(SLOT)
 	m = await _go("los_proceres", Vector2i(14, 14), "up")
-	next_choice = 2
+	next_choice = 3  # Guardar
 	_tap("menu")
 	await _wait_idle()
 	_check(SaveManager.exists(SLOT) and not Dialog.active, "menu: save writes the slot and closes the menu")
@@ -246,6 +246,18 @@ func _run() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(not Dialog.active, "menu: B closes it")
 	next_choice = 0
+
+	# Puchadex: open it from the menu, B closes it, then close the menu.
+	var close_index := 7 if OS.is_debug_build() else 6
+	choice_queue = [1, close_index]
+	_tap("menu")
+	await get_tree().create_timer(0.5).timeout
+	var dex := get_tree().root.get_children().filter(func(n): return n is Puchadex)
+	_check(dex.size() == 1, "menu: Puchadex opens")
+	_tap("cancel")
+	await _wait_idle()
+	_check(get_tree().root.get_children().all(func(n): return not n is Puchadex) and not Dialog.active,
+			"Puchadex: B closes it, back to the map")
 
 	# Bodega: walk in from town, buy two Puchabolas, ask for credit (no luck), leave.
 	GameState.new_game("pollo", SLOT)

@@ -1,6 +1,6 @@
 extends Node
-## The in-game menu (C/Tab on PC, ≡ button on the phone): team, blessings,
-## save, language, quit to title. Built on Dialog so it works with touch too.
+## The in-game menu (C/Tab on PC, ≡ button on the phone): team, Puchadex,
+## blessings, save, language, quit to title. Built on Dialog so it works with touch too.
 
 const TITLE_SCENE := "res://scenes/title/title.tscn"
 
@@ -8,31 +8,32 @@ const TITLE_SCENE := "res://scenes/title/title.tscn"
 func open(_map: Node) -> void:
 	while true:
 		var prompt := "%s   ·   %s" % [tr("MONEY").format({"money": GameState.money}), _badges()]
-		var items := ["MENU_PARTY", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE"]
+		var items := ["MENU_PARTY", "MENU_DEX", "MENU_BLESSINGS", "MENU_SAVE", "MENU_LANGUAGE", "MENU_TITLE"]
 		# Test builds (the debug APK, running from the editor) get a shortcut
 		# for trying evolutions.
 		if OS.is_debug_build():
 			items.append("MENU_DEBUG_LEVEL")
 		items.append("MENU_CLOSE")
 		var i: int = await Dialog.choose(items, prompt, "", "", items.size() - 1)
-		if items[i] == "MENU_DEBUG_LEVEL":
-			await _debug_almost_evolve()
-			continue
-		match i:
-			0:
+		match items[i]:
+			"MENU_PARTY":
 				await _show_party()
-			1:
+			"MENU_DEX":
+				await Puchadex.open(self)
+			"MENU_BLESSINGS":
 				await _show_blessings()
-			2:
+			"MENU_SAVE":
 				SaveManager.save(GameState.slot)
 				await Dialog.say("SAVED")
 				return
-			3:
+			"MENU_LANGUAGE":
 				Settings.set_locale("en" if Settings.locale == "es" else "es")
-			4:
+			"MENU_TITLE":
 				SaveManager.save(GameState.slot)
 				SceneRouter.go_to(TITLE_SCENE)
 				return
+			"MENU_DEBUG_LEVEL":
+				await _debug_almost_evolve()
 			_:
 				return
 
