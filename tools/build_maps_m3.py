@@ -63,7 +63,10 @@ stamps = []
 gym_door = house(g, stamps, "house_orange", 13, 2)
 center_door = house(g, stamps, "house_red", 4, 16)
 # El Portu's branch here is a licorería: La Perra que Llora.
-shop_door = house(g, stamps, "licoreria", 22, 16, w=3)
+# Its art is 4x4 tiles with the door in the third column.
+stamp(g, stamps, "licoreria", 21, 15, 4, 4)
+g[18][23] = "D"
+shop_door = (23, 18)
 left_house = house(g, stamps, "house_beige", 4, 8)
 right_house = house(g, stamps, "house_beige", 21, 8)
 # Main street straight up the hill to the leader's house, with side alleys.

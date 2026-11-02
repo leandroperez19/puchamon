@@ -62,7 +62,7 @@ const STAMPS := {
 ## Buildings drawn just for this game: [image, size in tiles, pack stamp to use
 ## until the image exists].
 const CUSTOM_STAMPS := {
-	"licoreria": ["res://assets/buildings/licoreria.png", Vector2i(3, 3), "shop_blue"],
+	"licoreria": ["res://assets/buildings/licoreria.png", Vector2i(4, 4), "shop_blue"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
