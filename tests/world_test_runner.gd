@@ -346,6 +346,20 @@ func _run() -> void:
 	m = await _go("bodega_bellomonte", Vector2i(5, 6), "up")
 	_check(m.data.get("shop_style", "") == "licor" and m.npcs.has(Vector2i(9, 5)),
 			"Bello Monte's shop is the licorería, with its crying dog")
+	# Its sign out front reads (it used to sit half under the building).
+	m = await _go("bello_monte", Vector2i(20, 20), "up")
+	_tap("accept")
+	for i in 30:
+		await get_tree().process_frame
+	_check("Perra" in Dialog._text.text, "the licorería sign reads (%s)" % Dialog._text.text.left(30))
+	await _wait_idle()
+	# So does what's left of Primitivo's bridge on Route 2.
+	m = await _go("route2", Vector2i(4, 10), "up")
+	_tap("accept")
+	for i in 30:
+		await get_tree().process_frame
+	_check(Dialog._text.text.begins_with("«Puente") or Dialog._text.text.begins_with("Alguien"), "the bridge sign reads (%s)" % Dialog._text.text.left(30))
+	await _wait_idle()
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")

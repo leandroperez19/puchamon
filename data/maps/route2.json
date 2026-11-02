@@ -167,6 +167,13 @@
 				23
 			],
 			"event": "sign_route2"
+		},
+		{
+			"at": [
+				4,
+				9
+			],
+			"event": "sign_bridge"
 		}
 	]
 }
