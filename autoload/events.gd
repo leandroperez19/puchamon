@@ -166,8 +166,10 @@ const SHOP_ITEMS := {"potion": 60, "ball": 50, "remedy": 80}
 
 
 func shop(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("SHOP_HELLO", "portu")
+	await Dialog.say("SHOP_HELLO", "portu", "happy")
 	var ids := SHOP_ITEMS.keys()
+	# El Portu explains each item once per visit, taking everything literally.
+	var explained := {}
 	while true:
 		var labels := ids.map(func(id): return tr("SHOP_LINE").format({
 				"item": tr("ITEM_NAME_" + id.to_upper()), "price": SHOP_ITEMS[id], "n": GameState.item_count(id)}))
@@ -182,6 +184,9 @@ func shop(_map: WorldMap, _npc: Actor) -> void:
 			continue
 		var id: String = ids[i]
 		var price: int = SHOP_ITEMS[id]
+		if not explained.has(id):
+			explained[id] = true
+			await Dialog.say("SHOP_ABOUT_" + id.to_upper(), "portu")
 		if GameState.money < price:
 			await Dialog.say("SHOP_BROKE", "portu")
 			continue
