@@ -170,7 +170,7 @@ func chalana(map: WorldMap, _npc: Actor) -> void:
 
 
 func route2_fisher(map: WorldMap, _npc: Actor) -> void:
-	await _route_trainer(map, "route2_fisher", "fisher")
+	await _route_trainer(map, "route2_fisher", "fisher") 
 
 
 func route2_girl(map: WorldMap, _npc: Actor) -> void:
