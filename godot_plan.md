@@ -783,3 +783,8 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   it meets la Carrera 5ta at la Concha Acústica, a future legendary spot).
   Internal ids stay los_proceres / gym_proceres / badge_proceres so saves keep
   working. "Los Próceres" is free for Liandro's gym later.
+
+### Blessing stands, one per route (decided 2026-11-02)
+- Each new route gets a food vendor offering a pick of 3 blessings, like the
+  arepa lady on Route 1. Route 3 (night): Rafa, the perrocalientero ("¿Con
+  todo, corazón?"). Route 4: a cachapera. Later: raspadero, guarapo guy.
