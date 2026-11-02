@@ -185,7 +185,14 @@ func _run() -> void:
 	_tap("accept")
 	await _wait_idle(60)
 	_check(GameState.flag("stand_route1"), "arepa stand used")
-	_check(GameState.relics.size() == 1 or GameState.party[0].level == 21, "got a blessing (%s)" % [GameState.relics])
+	# Instant ones aren't carried: Pumagás levels up, the mango wakes a hidden trait.
+	_check(GameState.relics.size() == 1 or GameState.party[0].level == 21 or GameState.party[0].hidden,
+			"got a blessing (%s)" % [GameState.relics])
+
+	# Mango verde con adobo: pick who eats it, its hidden trait wakes up.
+	GameState.party[0].hidden = false
+	var mango_lines: Array = await Events._unlock_hidden()
+	_check(GameState.party[0].hidden and mango_lines.size() == 1, "mango wakes up the hidden trait (%s)" % [mango_lines])
 
 	# Tall grass: walk back and forth until a wild Puchamon shows up.
 	m = await _go("route1", Vector2i(3, 2), "right")
