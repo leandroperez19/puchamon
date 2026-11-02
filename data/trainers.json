@@ -1,9 +1,10 @@
 {
-	"_comment": "Town leaders (Data.TOWN_LEADERS): Ziu-Ling, Pollo, Crispo, El G8; Rubén stands in for Pollo when you play him. A friend's tiers are their teams for towns 2, 3 and 4. team: [[species, level], ...]. reward: money.",
+	"_comment": "Town leaders (Data.TOWN_LEADERS): Ziu-Ling, Pollo, Crispo, El G8; Rubén stands in for Pollo when you play him, Manuel for Crispo. A friend's tiers are their teams for towns 2, 3 and 4. team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
 		"ziuling": {"tiers": [[["pelusin", 7], ["plumazo", 9]]], "reward": 350},
 		"ruben":   {"tiers": [[["pelusin", 15], ["voltilla", 15], ["bonifacio", 16], ["valentin", 18]]], "reward": 400},
+		"manuel":  {"tiers": [[["voltilla", 23], ["pelusin", 23], ["gotarron", 24], ["misu", 26]]], "reward": 400},
 		"pollo":   {"tiers": [[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
 				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]],
 				[["voltilla", 31], ["pelusin", 31], ["plumazo", 31], ["cleopatra", 34]]], "reward": 400},

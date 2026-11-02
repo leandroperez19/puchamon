@@ -12,7 +12,7 @@ const CHARACTERS := {
 ## Who leads each town, in order: Los Próceres, Bello Monte, El Progreso, G8
 ## Land. When you play a town's friend, their stand-in leads it instead.
 const TOWN_LEADERS := ["ziuling", "pollo", "crispo", "g8"]
-const STAND_INS := {"pollo": "ruben"}
+const STAND_INS := {"pollo": "ruben", "crispo": "manuel"}
 
 var types := {}
 var moves := {}

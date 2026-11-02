@@ -769,8 +769,8 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - Each town has a fixed leader (Data.TOWN_LEADERS): Los Próceres Ziu-Ling,
   Bello Monte Pollo, El Progreso Crispo, G8 Land El G8. When you play that
   friend, a stand-in leads the town (Data.STAND_INS): Rubén, Pollo's cousin,
-  for Bello Monte. Crispo and El G8 still need stand-ins, and Liandro has no
-  town for now.
+  for Bello Monte, Manuel (Crispo's cousin) for El Progreso. El G8 still
+  needs one, and Liandro has no town for now.
 - Rubén is also an optional fight outside the leader's house for everyone but
   Pollo (map NPC field "hide_for"). His ace is his dog Valentín (trainer only).
 - Crispo's pets, from his own art (tools/white_to_magenta.gd cuts sprites drawn

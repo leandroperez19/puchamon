@@ -505,3 +505,7 @@
 "DEX_LEON","Se ve grandote y bravo, pero ladra duro para que no se note que es un pan.","He looks huge and fierce, but he barks loud so nobody notices he's a sweetheart."
 "DEX_TUKTUK","El morrocoy de Crispo, ya viejo. Tan duro que el tiempo le tiene miedo a él.","Crispo's tortoise, all grown old. So tough that time is scared of him."
 "DEX_VALENTIN","El perro de Rubén. Fiel, glotón y convencido de que el jefe de Bello Monte es él.","Rubén's dog. Loyal, greedy, and convinced he's the real boss of Bello Monte."
+"MANUEL_INTRO.crispo","¡Primo Crispo! Shh, que estoy trabajando. Si me ganas aquí, igual nos vemos en El Progreso: Primitivo me tiene cuidando los dos sitios.","Cousin Crispo! Shh, I'm working. Even if you beat me here, I'll see you in El Progreso: Primitivo has me watching both places."
+"GYM_INTRO.manuel","Sí, primo, soy yo otra vez. Primitivo me puso a cuidar El Progreso también. Ahora le jalo bolas en dos municipios.","Yes, cousin, it's me again. Primitivo put me in charge of El Progreso too. Now I suck up to him in two towns."
+"GYM_LOSE.manuel","Perdí otra vez... Toma tu chapa, primo. Y no le digas a Primitivo, que me lo descuenta del sueldo.","Lost again... Here's your badge, cousin. And don't tell Primitivo, he'll take it out of my paycheck."
+"GYM_AFTER.manuel","Ya le mandé los buenos días a Primitivo. A ti también, primo: buenos días.","I already sent Primitivo his good morning. You too, cousin: good morning."

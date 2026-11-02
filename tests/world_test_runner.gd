@@ -137,6 +137,8 @@ func _run() -> void:
 	_check(leader_npc != null and leader_npc.get_meta("look") == "ziuling", "town 1 leader is Ziu-Ling")
 	_check(Data.leaders_for("pollo")[1] == "ruben" and Data.leaders_for("crispo")[1] == "pollo",
 			"Bello Monte's leader is Pollo (his cousin Rubén when you play Pollo)")
+	_check(Data.leaders_for("crispo")[2] == "manuel" and Data.leaders_for("g8")[2] == "crispo",
+			"El Progreso's leader is Crispo (his cousin Manuel when you play Crispo)")
 
 	# Heal center: autosave + respawn, nurse heals.
 	m = await _go("heal_center", Vector2i(5, 3), "up")
