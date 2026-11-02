@@ -104,5 +104,14 @@
 		"learnset": [[1, "harden"], [1, "shell_bash"], [1, "quake_stomp"], [1, "pebble_throw"]]},
 	"valentin": {"name": "Valentín", "types": ["normal"], "trait": "ladridera", "hidden_trait": "consentida",
 		"base": [60, 64, 54, 60], "exp": 90, "catch_rate": 0,
-		"learnset": [[1, "shove"], [1, "glare"], [8, "swipe"], [14, "zoomies"]]}
+		"learnset": [[1, "shove"], [1, "glare"], [8, "swipe"], [14, "zoomies"]]},
+
+	"_crispo_2": "More of Crispo's: Rockillo (a fighting chick raised among rocks) evolves into Gallorock. Wild on Route 4 (the mountain) once it exists.",
+	"rockillo": {"name": "Rockillo", "types": ["earth"], "trait": "cascara_dura", "hidden_trait": "macho_alfa",
+		"base": [46, 58, 60, 44], "exp": 62, "catch_rate": 0.45,
+		"learnset": [[1, "pebble_throw"], [1, "cluck"], [5, "peck"], [9, "harden"], [13, "shell_bash"]],
+		"evolves": {"into": "gallorock", "level": 18}},
+	"gallorock": {"name": "Gallorock", "types": ["earth", "wind"], "trait": "cascara_dura", "hidden_trait": "macho_alfa",
+		"base": [74, 94, 86, 64], "exp": 150, "catch_rate": 0.2,
+		"learnset": [[1, "pebble_throw"], [1, "cluck"], [1, "peck"], [1, "shell_bash"], [18, "quake_stomp"], [24, "gust"]]}
 }
