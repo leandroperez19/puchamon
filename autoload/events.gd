@@ -252,6 +252,12 @@ func manuel(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say("MANUEL_WIN_PRIMITIVO", "primitivo")
 
 
+## Rubén, Pollo's cousin: an optional fight for everyone but Pollo (for
+## Pollo he's the leader instead).
+func ruben(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "ruben", "ruben")
+
+
 ## Blessings for money, no guarantee: sometimes it's a curse.
 func black_market(map: WorldMap, _npc: Actor) -> void:
 	var i: int = await Dialog.choose(["BLACK_MARKET_BUY", "BLACK_MARKET_NO"], "BLACK_MARKET_HELLO", "vendor", "", 1)

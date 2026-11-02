@@ -25,6 +25,7 @@ const LOOKS := {
 	"phone_guy": ["8338ec", "212529"],
 	"ziuling": ["ffafcc", "1b1b1b"],
 	"perra": ["c9a26b", "7f5539"],
+	"ruben": ["06d6a0", "3d2c2e"],
 }
 
 var cell := Vector2i.ZERO

@@ -77,8 +77,8 @@ func add_item(id: String, amount := 1) -> void:
 	bag[id] = maxi(item_count(id) + amount, 0)
 
 
-## Which of a leader's teams to use. Ziu-Ling has one; a friend's teams are
-## for the 2nd, 3rd and 4th towns, picked by where they land in this playthrough.
+## Which of a leader's teams to use: a friend's teams are for the 2nd, 3rd and
+## 4th towns (only the one for their own town gets used now).
 func leader_tier(leader_id: String) -> int:
 	return maxi(Data.leaders_for(player_id).find(leader_id) - 1, 0)
 

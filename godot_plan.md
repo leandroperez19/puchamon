@@ -764,3 +764,16 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - Route 2 has the rubble of Primitivo's bridge ("r" in maps), with a sign; the
   boatman and Primitivo joke about it.
 - The black market vendor is now a buhonero.
+
+### Fixed town leaders, Rubén, Crispo's pets (2026-11-02)
+- Each town has a fixed leader (Data.TOWN_LEADERS): Los Próceres Ziu-Ling,
+  Bello Monte Pollo, El Progreso Crispo, G8 Land El G8. When you play that
+  friend, a stand-in leads the town (Data.STAND_INS): Rubén, Pollo's cousin,
+  for Bello Monte. Crispo and El G8 still need stand-ins, and Liandro has no
+  town for now.
+- Rubén is also an optional fight outside the leader's house for everyone but
+  Pollo (map NPC field "hide_for"). His ace is his dog Valentín (trainer only).
+- Crispo's pets, from his own art (tools/white_to_magenta.gd cuts sprites drawn
+  on white): Bonifacio (wild on Route 2) evolves at 16 into La Misu (spooky);
+  León (big dog, lv 16+, for Route 3/4 when they exist); Tuktuk is
+  Crisportanque's evolution at 32.

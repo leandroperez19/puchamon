@@ -244,6 +244,19 @@
 			],
 			"facing": "down",
 			"event": "bm_phone"
+		},
+		{
+			"id": "ruben",
+			"look": "ruben",
+			"at": [
+				16,
+				6
+			],
+			"facing": "left",
+			"event": "ruben",
+			"hide_for": [
+				"pollo"
+			]
 		}
 	],
 	"things": [

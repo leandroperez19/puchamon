@@ -135,8 +135,8 @@ func _run() -> void:
 	await _wait_idle()
 	var leader_npc: Actor = (await _go("gym_proceres", Vector2i(5, 8), "up")).npcs.get(Vector2i(5, 2))
 	_check(leader_npc != null and leader_npc.get_meta("look") == "ziuling", "town 1 leader is Ziu-Ling")
-	_check(Data.leaders_for("pollo")[1] == "g8" and Data.leaders_for("crispo")[1] == "pollo",
-			"Bello Monte's leader is Pollo (El G8 when you play Pollo)")
+	_check(Data.leaders_for("pollo")[1] == "ruben" and Data.leaders_for("crispo")[1] == "pollo",
+			"Bello Monte's leader is Pollo (his cousin Rubén when you play Pollo)")
 
 	# Heal center: autosave + respawn, nurse heals.
 	m = await _go("heal_center", Vector2i(5, 3), "up")
@@ -340,6 +340,8 @@ func _run() -> void:
 	_tap("accept")
 	await _wait_idle(90)
 	_check(leader != null and leader.get_meta("look") == "pollo", "Crispo's Bello Monte leader is Pollo")
+	m = await _go("bello_monte", Vector2i(14, 23), "up")
+	_check(m.npcs.has(Vector2i(16, 6)), "Rubén waits outside for a fight when you're not Pollo")
 	_check(GameState.flag("badge_bellomonte"), "beat Bello Monte's leader (%s) and got the chapa" % (leader.get_meta("look") if leader else "?"))
 
 	# La Perra que Llora: El Portu's licorería sells the same things.

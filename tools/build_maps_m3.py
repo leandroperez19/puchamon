@@ -114,6 +114,8 @@ save("data/maps/bello_monte.json", {
         {"id": "black_market", "look": "vendor", "at": [20, 10], "facing": "left", "event": "black_market"},
         {"id": "warning_lady", "look": "neighbor", "at": [17, 22], "facing": "down", "event": "bm_warning"},
         {"id": "phone_guy", "look": "phone_guy", "at": [8, 6], "facing": "down", "event": "bm_phone"},
+        # Pollo's cousin. For Pollo he's the leader inside instead.
+        {"id": "ruben", "look": "ruben", "at": [16, 6], "facing": "left", "event": "ruben", "hide_for": ["pollo"]},
     ],
     "things": [
         {"at": [13, 22], "event": "sign_bellomonte"},

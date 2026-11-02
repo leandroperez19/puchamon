@@ -44,7 +44,7 @@ func _test_data() -> void:
 	_check(missing.is_empty(), "every learnset move and evolution exists %s" % [missing])
 	for c in Data.CHARACTERS:
 		_check(not Data.species(Data.CHARACTERS[c].pet).is_empty(), "pet of %s exists" % c)
-	for c in Data.leaders_for(""):
+	for c in Data.leaders_for("") + Data.STAND_INS.values():
 		for tier in Data.trainers.leaders[c].tiers:
 			for entry in tier:
 				_check(not Data.species(entry[0]).is_empty(), "leader %s species %s exists" % [c, entry[0]])

@@ -52,7 +52,8 @@ func _ready() -> void:
 			for cell in g.cells:
 				things[Vector2i(cell[0], cell[1])] = g.event
 	for n in data.get("npcs", []):
-		_spawn_npc(n)
+		if GameState.player_id not in n.get("hide_for", []):
+			_spawn_npc(n)
 	_spawn_player()
 	add_child(load("res://scenes/ui/touch_controls.gd").new())
 	Audio.play_music(data.get("music", ""))

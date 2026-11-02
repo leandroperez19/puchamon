@@ -9,10 +9,10 @@ const CHARACTERS := {
 	"liandro": {"name_key": "CHAR_LIANDRO", "sprite": "res://assets/trainers/liandro_%s.png", "pet": "gigi"},
 }
 
-## Town leader order, easiest to hardest. Ziu-Ling always has the first town;
-## the friends follow, skipping the one you play.
-const FIRST_LEADER := "ziuling"
-const LEADER_ORDER := ["pollo", "g8", "crispo", "liandro"]
+## Who leads each town, in order: Los Próceres, Bello Monte, El Progreso, G8
+## Land. When you play a town's friend, their stand-in leads it instead.
+const TOWN_LEADERS := ["ziuling", "pollo", "crispo", "g8"]
+const STAND_INS := {"pollo": "ruben"}
 
 var types := {}
 var moves := {}
@@ -27,7 +27,8 @@ func _ready() -> void:
 	types = _load_json("res://data/types.json")
 	moves = _load_json("res://data/moves.json")
 	species_db = _load_json("res://data/species.json")
-	species_db.erase("_comment")
+	for key in species_db.keys().filter(func(k): return k.begins_with("_")):
+		species_db.erase(key)
 	trainers = _load_json("res://data/trainers.json")
 	relics = _load_json("res://data/relics.json")
 	traits = _load_json("res://data/traits.json")
@@ -45,10 +46,10 @@ static func _load_json(path: String) -> Dictionary:
 
 
 func leaders_for(player_id: String) -> Array:
-	return [FIRST_LEADER] + LEADER_ORDER.filter(func(id): return id != player_id)
+	return TOWN_LEADERS.map(func(id): return STAND_INS.get(id, id) if id == player_id else id)
 
 
-## Display name key for a leader (a friend or Ziu-Ling).
+## Display name key for a leader (a friend, Ziu-Ling or a stand-in).
 func leader_name_key(id: String) -> String:
 	return CHARACTERS[id].name_key if CHARACTERS.has(id) else Dialog.NAME_KEYS.get(id, id)
 

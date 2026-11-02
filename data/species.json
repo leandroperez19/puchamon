@@ -27,7 +27,8 @@
 		"evolves": {"into": "crisportanque", "level": 16}},
 	"crisportanque": {"name": "Crisportanque", "types": ["earth"], "trait": "piel_de_concha", "hidden_trait": "blindado",
 		"base": [84, 74, 100, 40], "exp": 140, "catch_rate": 0.2,
-		"learnset": [[1, "shove"], [1, "pebble_throw"], [1, "harden"], [1, "shell_bash"], [16, "quake_stomp"]]},
+		"learnset": [[1, "shove"], [1, "pebble_throw"], [1, "harden"], [1, "shell_bash"], [16, "quake_stomp"]],
+		"evolves": {"into": "tuktuk", "level": 32}},
 
 	"cleo": {"name": "Cleo", "types": ["water"], "trait": "sigilo_felino", "hidden_trait": "siete_vidas",
 		"base": [46, 54, 44, 66], "exp": 64, "catch_rate": 0.45,
@@ -85,5 +86,23 @@
 		"learnset": [[1, "pebble_throw"], [1, "swipe"], [1, "pump_up"], [1, "quake_stomp"]]},
 	"leondrax": {"name": "Leondrax", "types": ["fire"], "trait": "rugido_llanero", "hidden_trait": "furia_del_leon",
 		"base": [82, 88, 72, 82], "exp": 120, "catch_rate": 0.1,
-		"learnset": [[1, "king_roar"], [1, "quake_stomp"], [1, "swipe"], [1, "pump_up"]]}
+		"learnset": [[1, "king_roar"], [1, "quake_stomp"], [1, "swipe"], [1, "pump_up"]]},
+
+	"_crispo": "Crispo's real pets (his own art): Bonifacio evolves into La Misu, León is a wild dog for later routes, Tuktuk is Crisportanque's last stage. Valentín is Rubén's dog.",
+	"bonifacio": {"name": "Bonifacio", "types": ["normal"], "trait": "sigilo_felino", "hidden_trait": "siete_vidas",
+		"base": [44, 48, 40, 62], "exp": 60, "catch_rate": 0.45,
+		"learnset": [[1, "scratch"], [1, "meow"], [6, "glare"], [10, "swipe"], [13, "spook"]],
+		"evolves": {"into": "misu", "level": 16}},
+	"misu": {"name": "La Misu", "types": ["spooky"], "trait": "sigilo_felino", "hidden_trait": "siete_vidas",
+		"base": [64, 80, 56, 86], "exp": 140, "catch_rate": 0.2,
+		"learnset": [[1, "scratch"], [1, "meow"], [1, "spook"], [1, "swipe"], [16, "night_howl"]]},
+	"leon": {"name": "León", "types": ["normal"], "trait": "ladridera", "hidden_trait": "macho_alfa",
+		"base": [82, 84, 68, 60], "exp": 130, "catch_rate": 0.25,
+		"learnset": [[1, "shove"], [1, "glare"], [1, "swipe"], [16, "zoomies"], [20, "quake_stomp"]]},
+	"tuktuk": {"name": "Tuktuk", "types": ["earth"], "trait": "piel_de_concha", "hidden_trait": "blindado",
+		"base": [104, 92, 122, 34], "exp": 220, "catch_rate": 0.05,
+		"learnset": [[1, "harden"], [1, "shell_bash"], [1, "quake_stomp"], [1, "pebble_throw"]]},
+	"valentin": {"name": "Valentín", "types": ["normal"], "trait": "ladridera", "hidden_trait": "consentida",
+		"base": [60, 64, 54, 60], "exp": 90, "catch_rate": 0,
+		"learnset": [[1, "shove"], [1, "glare"], [8, "swipe"], [14, "zoomies"]]}
 }

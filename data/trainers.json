@@ -1,8 +1,9 @@
 {
-	"_comment": "Town leaders: Ziu-Ling always leads town 1; the friends lead towns 2-4 (one team each), in an order that depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
+	"_comment": "Town leaders (Data.TOWN_LEADERS): Ziu-Ling, Pollo, Crispo, El G8; Rubén stands in for Pollo when you play him. A friend's tiers are their teams for towns 2, 3 and 4. team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
 		"ziuling": {"tiers": [[["pelusin", 7], ["plumazo", 9]]], "reward": 350},
+		"ruben":   {"tiers": [[["pelusin", 15], ["voltilla", 15], ["bonifacio", 16], ["valentin", 18]]], "reward": 400},
 		"pollo":   {"tiers": [[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
 				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]],
 				[["voltilla", 31], ["pelusin", 31], ["plumazo", 31], ["cleopatra", 34]]], "reward": 400},
@@ -23,7 +24,8 @@
 		"bonaldes": {"name": "Bonaldes", "team": [["piedrolo", 7]], "reward": 150},
 		"route2_fisher": {"name": "Pescador", "team": [["gotin", 11], ["charcoto", 12]], "reward": 220},
 		"route2_girl": {"name": "Muchacha del río", "team": [["plumazo", 11], ["brotito", 12]], "reward": 220},
-		"manuel": {"name": "Manuel", "team": [["pelusin", 13], ["voltilla", 14]], "reward": 300}
+		"manuel": {"name": "Manuel", "team": [["pelusin", 13], ["voltilla", 14]], "reward": 300},
+		"ruben": {"name": "Rubén", "team": [["bonifacio", 14], ["valentin", 16]], "reward": 300}
 	},
 
 	"encounters": {
@@ -33,6 +35,7 @@
 			{"species": "plumazo", "min": 10, "max": 12, "weight": 15},
 			{"species": "brotito", "min": 9, "max": 11, "weight": 15},
 			{"species": "voltilla", "min": 10, "max": 12, "weight": 10},
+			{"species": "bonifacio", "min": 9, "max": 11, "weight": 10},
 			{"species": "pulpocho", "min": 12, "max": 13, "weight": 5}
 		],
 		"route1": [
