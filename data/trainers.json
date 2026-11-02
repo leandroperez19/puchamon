@@ -2,7 +2,7 @@
 	"_comment": "Town leaders have one team per town slot (tier 1-3); the slot depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
-		"pollo":   {"tiers": [[["pelusin", 7], ["cleo", 9]]], "reward": 400},
+		"pollo":   {"tiers": [[["pelusin", 8], ["cleo", 11]]], "reward": 400},
 		"g8":      {"tiers": [[["voltilla", 7], ["willy", 9]]], "reward": 400},
 		"crispo":  {"tiers": [[["piedrolo", 7], ["crisportuga", 9]]], "reward": 400},
 		"liandro": {"tiers": [[["plumazo", 7], ["gigi", 9]]], "reward": 400}
