@@ -129,6 +129,15 @@ func _run() -> void:
 	_check(m.player.cell == Vector2i(14, 11), "walked up to the bust (at %s)" % m.player.cell)
 	_check(GameState.position == Vector2i(14, 11), "game state tracked the position")
 
+	# The Vieja salía has a line for each of the friends.
+	m = await _go("los_proceres", Vector2i(9, 10), "up")
+	_tap("accept")
+	for i in 30:
+		await get_tree().process_frame
+	_check("motopiruetas" in Dialog._text.text and Dialog._name.text == tr("NAME_VIEJA_SALIA"),
+			"the Vieja salía tells Pollo off (%s: %s)" % [Dialog._name.text, Dialog._text.text.left(30)])
+	await _wait_idle()
+
 	# Gym sign names Ziu-Ling.
 	m = await _go("los_proceres", Vector2i(6, 7), "up")
 	_tap("accept")

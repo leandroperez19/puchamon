@@ -38,7 +38,7 @@ func town_enter(_map: WorldMap, _npc: Actor) -> void:
 
 
 func npc_lady(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("NPC_LADY", "neighbor")
+	await Dialog.say("NPC_LADY", "vieja_salia")
 
 
 func npc_oldman(_map: WorldMap, _npc: Actor) -> void:

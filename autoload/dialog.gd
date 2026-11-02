@@ -20,7 +20,7 @@ const NAME_KEYS := {
 	"arepera": "NAME_AREPERA", "neighbor": "NAME_NEIGHBOR", "portu": "NAME_PORTU",
 	"boatman": "NAME_BOATMAN", "fisher": "NAME_FISHER", "river_girl": "NAME_RIVER_GIRL",
 	"primitivo": "NAME_PRIMITIVO", "manuel": "NAME_MANUEL", "vendor": "NAME_VENDOR", "phone_guy": "NAME_PHONE_GUY", "oldman": "NAME_OLDMAN",
-	"ziuling": "NAME_ZIULING", "ruben": "NAME_RUBEN",
+	"ziuling": "NAME_ZIULING", "ruben": "NAME_RUBEN", "vieja_salia": "NAME_VIEJA_SALIA",
 }
 
 var active := false
@@ -204,9 +204,14 @@ func _show_speaker(who: String, mood: String) -> void:
 	_text.size = Vector2(BOX.size.x - left - 16, BOX.size.y - top - 4)
 
 
+## Speakers who use someone else's art.
+const SAME_ART := {"vieja_salia": "neighbor"}
+
+
 static func portrait(who: String, mood := "") -> Texture2D:
 	if who == "":
 		return null
+	who = SAME_ART.get(who, who)
 	for path in ["res://assets/trainers/%s_portrait_%s.png" % [who, mood], "res://assets/trainers/%s_portrait.png" % who]:
 		if mood == "" and path.ends_with("_.png"):
 			continue
