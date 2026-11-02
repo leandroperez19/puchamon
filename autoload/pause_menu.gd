@@ -63,15 +63,39 @@ func _debug_almost_evolve() -> void:
 	await Dialog.say("DEBUG_LEVELED", "", "", {"name": m.display_name(), "level": m.level})
 
 
+## Team list: pick a Puchamon to put it first (it starts the battles) or see its data.
 func _show_party() -> void:
-	var lines := []
-	for m in GameState.party:
-		var types := ", ".join(m.types().map(func(t): return tr("TYPE_" + t.to_upper())))
-		var status := "  " + tr("STATUS_TAG_" + m.status.to_upper()) if m.status != "" else ""
-		lines.append("%s  %s %d  %s %d/%d  (%s)%s" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), types, status])
-	# Three per box so it fits on screen.
-	for start in range(0, lines.size(), 3):
-		await Dialog.say("\n".join(lines.slice(start, start + 3)))
+	while true:
+		var party := GameState.party
+		var labels := party.map(_party_label)
+		labels.append("BACK")
+		var i: int = await Dialog.choose(labels, "PARTY_PROMPT", "", "", labels.size() - 1)
+		if i >= party.size():
+			return
+		var m: Monster = party[i]
+		var j: int = await Dialog.choose(["PARTY_MAKE_FIRST", "PARTY_INFO", "BACK"], "", "", "", 2)
+		match j:
+			0:
+				if i == 0:
+					await Dialog.say("PARTY_ALREADY_FIRST", "", "", {"name": m.display_name()})
+				else:
+					party.remove_at(i)
+					party.insert(0, m)
+					await Dialog.say("PARTY_NOW_FIRST", "", "", {"name": m.display_name()})
+			1:
+				await _show_info(m)
+
+
+func _party_label(m: Monster) -> String:
+	var status := "  " + tr("STATUS_TAG_" + m.status.to_upper()) if m.status != "" else ""
+	return "%s  %s %d  %s %d/%d%s" % [m.display_name(), tr("LV"), m.level, tr("HP"), m.hp, m.max_hp(), status]
+
+
+func _show_info(m: Monster) -> void:
+	var types := ", ".join(m.types().map(func(t): return tr("TYPE_" + t.to_upper())))
+	var moves := ", ".join(m.moves.map(func(mv): return tr("MOVE_" + mv.to_upper())))
+	await Dialog.say("%s  (%s)
+%s: %s" % [_party_label(m), types, tr("MOVES"), moves])
 
 
 func _show_blessings() -> void:

@@ -209,6 +209,74 @@ func heal_center_enter(_map: WorldMap, _npc: Actor) -> void:
 	SaveManager.autosave()
 
 
+## Box entries shown per page when taking a Puchamon out of the PC.
+const BOX_PAGE := 8
+
+
+## The PC: store Puchamon in the box or take them out. Stored ones get healed.
+func pc(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PC_HELLO")
+	while true:
+		var i: int = await Dialog.choose(["PC_DEPOSIT", "PC_WITHDRAW", "PC_LEAVE"], "PC_PROMPT", "", "", 2)
+		match i:
+			0:
+				await _pc_deposit()
+			1:
+				await _pc_withdraw()
+			_:
+				return
+
+
+func mon_label(m: Monster) -> String:
+	return "%s  %s %d" % [m.display_name(), tr("LV"), m.level]
+
+
+func _pc_deposit() -> void:
+	var party := GameState.party
+	var labels := party.map(mon_label)
+	labels.append("BACK")
+	var i: int = await Dialog.choose(labels, "PC_PICK_DEPOSIT", "", "", labels.size() - 1)
+	if i >= party.size():
+		return
+	var m: Monster = party[i]
+	if not party.any(func(p): return p != m and not p.fainted()):
+		await Dialog.say("PC_LAST_ONE")
+		return
+	party.remove_at(i)
+	m.heal()
+	GameState.box.append(m)
+	await Dialog.say("PC_DEPOSITED", "", "", {"name": m.display_name()})
+
+
+func _pc_withdraw() -> void:
+	var box := GameState.box
+	if box.is_empty():
+		await Dialog.say("PC_EMPTY")
+		return
+	if GameState.party.size() >= GameState.MAX_PARTY:
+		await Dialog.say("PC_PARTY_FULL")
+		return
+	var start := 0
+	while true:
+		var shown := box.slice(start, start + BOX_PAGE)
+		var labels := shown.map(mon_label)
+		var has_more := start + BOX_PAGE < box.size()
+		if has_more:
+			labels.append("PC_NEXT_PAGE")
+		labels.append("BACK")
+		var i: int = await Dialog.choose(labels, "PC_PICK_WITHDRAW", "", "", labels.size() - 1)
+		if i < shown.size():
+			var m: Monster = box[start + i]
+			box.remove_at(start + i)
+			GameState.party.append(m)
+			await Dialog.say("PC_WITHDREW", "", "", {"name": m.display_name()})
+			return
+		if has_more and i == shown.size():
+			start += BOX_PAGE
+			continue
+		return
+
+
 func nurse(map: WorldMap, _npc: Actor) -> void:
 	var choice: int = await Dialog.choose(["NURSE_HEAL", "NURSE_FLIRT", "NURSE_LEAVE"], "NURSE_HELLO", "lubinoso", "happy")
 	match choice:

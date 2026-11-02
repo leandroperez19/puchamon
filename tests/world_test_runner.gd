@@ -277,6 +277,28 @@ func _run() -> void:
 			"bodega: bought 2 Puchabolas (Bs. %d -> %d)" % [money, GameState.money])
 	_check(choice_queue.is_empty() and not Dialog.active, "bodega: credit refused, then left")
 
+	# PC in the Centro Puchamon: store a Puchamon, then take it back out.
+	GameState.new_game("crispo", SLOT)
+	GameState.party.append(Monster.create("pelusin", 3))
+	GameState.party[1].hp = 1
+	m = await _go("heal_center", Vector2i(9, 2), "up")
+	choice_queue = [0, 1, 2]
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.party.size() == 1 and GameState.box.size() == 1 and GameState.box[0].hp == GameState.box[0].max_hp(),
+			"PC: stored Pelusín (and it got healed)")
+	choice_queue = [1, 0, 2]
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.party.size() == 2 and GameState.box.is_empty(), "PC: took Pelusín back out")
+
+	# Team menu: put Pelusín first.
+	choice_queue = [0, 1, 0, 2, close_index]
+	_tap("menu")
+	await _wait_idle()
+	_check(GameState.party[0].species_id == "pelusin" and not Dialog.active, "team menu: Pelusín is now first")
+	choice_queue.clear()
+
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
 	GameState.flags.erase("apagon_route1")

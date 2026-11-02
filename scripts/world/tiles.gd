@@ -31,6 +31,7 @@ const LEGEND := {
 	"M": false,  # carpet
 	"R": true,   # roadblock (rock)
 	"A": true,   # under the food cart stamp
+	"O": true,   # under an indoor furniture stamp (wooden floor)
 }
 
 ## Atlas sources: id -> image file.
@@ -55,6 +56,7 @@ const STAMPS := {
 	"cart": [5, Vector2i(0, 3), Vector2i(2, 2)],
 	# A long board with papers on it, hung on an interior wall.
 	"wall_board": [5, Vector2i(11, 1), Vector2i(4, 1)],
+	"pc": [5, Vector2i(2, 6), Vector2i(1, 1)],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
@@ -134,7 +136,7 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 				"R":
 					_put(ground, c, 1, Vector2i(1, 8))
 					_put(overlay, c, 2, ROCK)
-				"w", "C", "X":
+				"w", "C", "X", "O":
 					_put(ground, c, 6, WOOD)
 				"M":
 					_put(ground, c, 6, CARPET)
@@ -229,7 +231,7 @@ static func stamp(id: String, at: Vector2i) -> Node2D:
 const _PLACEHOLDER_COLORS := {
 	".": "6a994e", ",": "386641", "_": "d4a373", "P": "ced4da", "F": "6a994e", "~": "4fc3f7",
 	"T": "2d6a4f", "#": "e9c46a", "^": "bc4749", "D": "6f4518", "S": "b08968", "B": "adb5bd",
-	"w": "ddb892", "X": "f1faee", "C": "ff8fab", "M": "d62828", "R": "f77f00", "A": "ffd166",
+	"w": "ddb892", "O": "ddb892", "X": "f1faee", "C": "ff8fab", "M": "d62828", "R": "f77f00", "A": "ffd166",
 }
 
 

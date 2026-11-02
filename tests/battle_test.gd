@@ -91,6 +91,21 @@ func _test_catch() -> void:
 	var ev := t.throw_ball()
 	_check(t.outcome == BattleEngine.Outcome.ONGOING and ev.size() == 1, "can't catch a trainer's Puchamon")
 
+	# With a full team, a catch goes to the PC box.
+	while GameState.party.size() < GameState.MAX_PARTY:
+		GameState.party.append(Monster.create("pelusin", 2))
+	GameState.box.clear()
+	GameState.add_item("ball", 20)
+	var full := BattleEngine.wild("piedrolo", 2, _rng(11))
+	full.start()
+	var throws := 0
+	var events: Array = []
+	while full.outcome == BattleEngine.Outcome.ONGOING and throws < 20:
+		events = full.throw_ball()
+		throws += 1
+	_check(GameState.box.size() == 1 and GameState.party.size() == GameState.MAX_PARTY, "full team: the catch goes to the PC")
+	_check(events.any(func(e): return e.text == tr("SENT_TO_PC").format({"name": "Piedrolo"})), "full team: says it went to the PC")
+
 
 func _test_trainer_battle_and_xp() -> void:
 	GameState.new_game("crispo", 1)

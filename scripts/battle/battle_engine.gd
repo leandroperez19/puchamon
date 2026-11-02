@@ -191,6 +191,8 @@ func throw_ball() -> Array:
 		GameState.mark_caught(foe().species_id)
 		outcome = Outcome.CAUGHT
 		ev.append(_ev(tr("CAUGHT").format({"name": foe().display_name()}), "", {"hide_foe": true, "sfx": "caught"}))
+		if foe() in GameState.box:
+			ev.append(_ev(tr("SENT_TO_PC").format({"name": foe().display_name()})))
 	else:
 		ev.append(_sync(tr("BROKE_FREE").format({"name": foe().display_name()}), "foe_enter"))
 		_foe_turn(ev)
