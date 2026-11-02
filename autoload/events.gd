@@ -192,8 +192,24 @@ func route2_fisher(map: WorldMap, _npc: Actor) -> void:
 	await _route_trainer(map, "route2_fisher", "fisher") 
 
 
+## The river girl: she dares you, you blush (Pollo has a girlfriend), she
+## calls you pajero and fights you.
 func route2_girl(map: WorldMap, _npc: Actor) -> void:
-	await _route_trainer(map, "route2_girl", "river_girl")
+	if GameState.flag("beat_route2_girl"):
+		await Dialog.say("ROUTE2_GIRL_AFTER", "river_girl")
+		return
+	await Dialog.say("ROUTE2_GIRL_INTRO", "river_girl", "happy")
+	var me := GameState.player_id
+	await Dialog.say("ROUTE2_GIRL_REPLY", me, "happy" if me == "pollo" else "surprised")
+	await Dialog.say("ROUTE2_GIRL_FIGHT", "river_girl", "serious")
+	var trainer: Dictionary = Data.trainers.trainers.route2_girl.duplicate()
+	trainer.name = tr("NAME_RIVER_GIRL")
+	trainer.taunt = tr("ROUTE2_GIRL_TAUNT")
+	if not alive(map):
+		return
+	if await map.trainer_battle(trainer, "river_girl") == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_route2_girl")
+		await Dialog.say("ROUTE2_GIRL_WIN", "river_girl", "happy")
 
 
 ## A plain route trainer: intro line, battle, after line. Keys: <ID>_INTRO,

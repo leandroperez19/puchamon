@@ -487,6 +487,9 @@ func _check_faints(ev: Array) -> bool:
 			needs_switch = true
 		else:
 			outcome = Outcome.LOST
+			# A trainer can rub it in ("taunt" in the trainer dictionary).
+			if trainer and trainer.has("taunt"):
+				ev.append(_ev("%s: «%s»" % [trainer.name, trainer.taunt]))
 			ev.append(_ev(tr("BLACKED_OUT"), "", {"hide_player": true}))
 		return true
 	return false

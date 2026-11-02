@@ -128,6 +128,18 @@ func _test_trainer_battle_and_xp() -> void:
 	_check(GameState.party[0].species_id == "crisportanque", "Crisportuga evolved at 16 (now %s lv%d)"
 			% [GameState.party[0].species_id, GameState.party[0].level])
 
+	# A trainer with a taunt says it when you lose.
+	GameState.new_game("crispo", 1)
+	GameState.party[0] = Monster.create("crisportuga", 2)
+	b = BattleEngine.against({"name": "Muchacha", "team": [["alpha", 40]], "reward": 0, "taunt": "no llevas level"}, _rng(5))
+	var texts: Array = b.start().map(func(e): return e.text)
+	turns = 0
+	while b.outcome == BattleEngine.Outcome.ONGOING and turns < 20 and not b.needs_switch:
+		texts.append_array(b.use_move(0).map(func(e): return e.text))
+		turns += 1
+	_check(b.outcome == BattleEngine.Outcome.LOST and texts.any(func(t): return "no llevas level" in t),
+			"a trainer's taunt shows when you lose")
+
 
 func _test_relics() -> void:
 	GameState.new_game("crispo", 1)
