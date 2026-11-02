@@ -705,3 +705,25 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - Still missing: a **record scratch** for Pollo's breakup (the pack has none):
   generate one with ElevenLabs sound effects and save it as
   `assets/audio/sfx/record_scratch.wav`.
+
+### Art pass + M2 part 1 (2026-11-01)
+- All pets have real sprites, with evolutions: Gigi → Nala, Willy → Perro Gei →
+  **Alpha** (level 32, Espanto, signature move Aullido del Alfa), Crisportuga →
+  Crisportanque, Cleo → Cleopatra. Also Conocán and the 5 Route 1 creatures.
+- Every person in Los Próceres and Route 1 has art: Bonaldes (Route 1 trainer
+  with a Piedrolo), Danielito (the kid), the arepa lady, the neighbor, the old
+  man, and Lubinoso's walk animation. Pink/violet details close to magenta need
+  `--strict` in `slice_sheet.gd` / `cut_sprite.gd`.
+- **Status effects:** sleep, burn, paralysis, poison (one at a time, kept until
+  healed). New status moves: Hora del Chinchorro, Corrientazo, Mango Biche,
+  Fosforito. New item: Remedio.
+- **Bodega El Portu** in Los Próceres: Poción, Puchabola, Remedio. No credit.
+- **Puchadex** in the menu: seen/caught, sprite, types, a funny entry per species
+  (the player's own pet has its own entry).
+- **Blessings and curses:** Tizana de Pollo, Bug en producción (Liandro only),
+  and the curses El apagón (can hit when entering Route 1), La cola de la
+  gasolina, El Silbón and La Sayona. Curses count down per battle. The Silbón,
+  the Sayona and the gas line still need their places in the world (M3: night
+  route, gas station); test builds have "[Debug] Maldíceme" to try them.
+- Still to do for M2: species traits + hidden traits (needed by Mango verde con
+  adobo), party/PC box management, rare colors, type balance pass.

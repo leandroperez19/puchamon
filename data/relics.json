@@ -1,9 +1,20 @@
 {
-	"_comment": "Blessings/curses (plan 2.4). Effects are read by autoload/relics.gd. Names/descriptions: RELIC_<ID> and RELIC_<ID>_DESC in translations.csv.",
+	"_comment": "Blessings/curses (plan 2.4). Keys starting with _ are notes. Effects are read by autoload/relics.gd. Names/descriptions: RELIC_<ID> and RELIC_<ID>_DESC in translations.csv.",
 
 	"pumagas": {"kind": "blessing", "instant": true, "on_pick": {"level_up": 1, "targets": 2}},
 	"cachicamo": {"kind": "blessing", "crit_chance_add": 0.3, "crit_multiplier": 2.0, "tipsy_chance": 0.1},
 	"crispo_phone": {"kind": "blessing", "speed_multiplier": 0.8, "type_damage": {"volt": 1.2}},
 	"arepa": {"kind": "blessing", "heal_after_win": 0.15},
-	"toche": {"kind": "blessing", "endure_once": true}
+	"toche": {"kind": "blessing", "endure_once": true},
+	"tizana": {"kind": "blessing", "cure_status_once": true},
+	"bug": {"kind": "blessing", "only": "liandro", "stat_swap_chance": 0.5, "crit_chance_add": 0.1},
+	"sayona_blessing": {"kind": "blessing", "type_damage": {"spooky": 1.3}},
+
+	"_curses": "Curses are forced, don't use a blessing slot, and last for `battles` battles.",
+	"apagon": {"kind": "curse", "battles": 2, "volt_fails_turn1": true, "type_damage": {"spooky": 1.2}},
+	"gasolina": {"kind": "curse", "battles": 1, "move_last_turn1": true, "then": "gasolina_full"},
+	"gasolina_full": {"kind": "curse", "battles": 3, "speed_multiplier": 1.1},
+	"silbon": {"kind": "curse", "battles": 1, "team_stats": 0.5, "on_win": "silbon_blessing", "win_evolve_chance": 0.1},
+	"silbon_blessing": {"kind": "curse", "battles": 1, "team_stats": 1.5},
+	"sayona": {"kind": "curse", "battles": 2, "no_flee": true, "damage_taken": 1.2, "win_all": "sayona_blessing"}
 }

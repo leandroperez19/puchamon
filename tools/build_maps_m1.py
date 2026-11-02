@@ -123,6 +123,7 @@ save("data/maps/route1.json", {
     "name": "Ruta 1: La Sabana",
     "music": "res://assets/audio/music/route.ogg",
     "encounters": "route1",
+    "on_enter": "route1_enter",
     "rows": g,
     "stamps": stamps,
     "warps": [

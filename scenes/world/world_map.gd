@@ -170,9 +170,13 @@ func trainer_battle(trainer: Dictionary, sprite_id: String) -> int:
 
 func _after_battle(outcome: int) -> int:
 	Audio.play_music(data.get("music", ""))
+	var won := outcome in [BattleEngine.Outcome.WON, BattleEngine.Outcome.CAUGHT]
+	var curse_lines := Relics.battle_finished(won)
 	if outcome == BattleEngine.Outcome.LOST:
 		blackout()
 	else:
+		for line in curse_lines:
+			await Dialog.say(line)
 		SaveManager.autosave()
 		player.frozen = false
 	return outcome

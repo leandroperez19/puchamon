@@ -3,6 +3,8 @@ extends Node
 ## blessings, save, language, quit to title. Built on Dialog so it works with touch too.
 
 const TITLE_SCENE := "res://scenes/title/title.tscn"
+## The debug "curse me" option goes through these in order.
+const DEBUG_CURSES := ["apagon", "gasolina", "silbon", "sayona"]
 
 
 func open(_map: Node) -> void:
@@ -13,6 +15,7 @@ func open(_map: Node) -> void:
 		# for trying evolutions.
 		if OS.is_debug_build():
 			items.append("MENU_DEBUG_LEVEL")
+			items.append("MENU_DEBUG_CURSE")
 		items.append("MENU_CLOSE")
 		var i: int = await Dialog.choose(items, prompt, "", "", items.size() - 1)
 		match items[i]:
@@ -34,6 +37,10 @@ func open(_map: Node) -> void:
 				return
 			"MENU_DEBUG_LEVEL":
 				await _debug_almost_evolve()
+			"MENU_DEBUG_CURSE":
+				var cid: String = DEBUG_CURSES[GameState.curses.size() % DEBUG_CURSES.size()]
+				Relics.add_curse(cid)
+				await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_" + cid.to_upper())})
 			_:
 				return
 
@@ -68,8 +75,11 @@ func _show_party() -> void:
 
 
 func _show_blessings() -> void:
-	if GameState.relics.is_empty():
+	if GameState.relics.is_empty() and GameState.curses.is_empty():
 		await Dialog.say("NO_BLESSINGS")
 		return
 	for id in GameState.relics:
 		await Dialog.say("%s: %s" % [tr("RELIC_" + id.to_upper()), Dialog.line("RELIC_%s_DESC" % id.to_upper())])
+	for c in GameState.curses:
+		await Dialog.say("%s (%s): %s" % [tr("RELIC_" + c.id.to_upper()),
+				tr("CURSE_BATTLES_LEFT").format({"n": c.battles}), Dialog.line("RELIC_%s_DESC" % c.id.to_upper())])

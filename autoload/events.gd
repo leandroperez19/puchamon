@@ -5,7 +5,9 @@ extends Node
 ## "NURSE_FLIRT_REPLY.crispo" automatically replaces "NURSE_FLIRT_REPLY" when
 ## you play Crispo.
 
-const STAND_POOL := ["pumagas", "cachicamo", "crispo_phone", "arepa", "toche"]
+const STAND_POOL := ["pumagas", "cachicamo", "crispo_phone", "arepa", "toche", "tizana", "bug"]
+## Chance that the power goes out the first times you walk into Route 1.
+const APAGON_CHANCE := 0.15
 
 
 ## True while the map an event started on is still the live one. Events
@@ -70,6 +72,18 @@ func door_cuatro(_map: WorldMap, _npc: Actor) -> void:
 
 
 # ---------------------------------------------------------------- Route 1
+
+## Walking into Route 1: sometimes the power goes out (El apagón curse), once per save.
+func route1_enter(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("apagon_route1") or map.rng.randf() >= APAGON_CHANCE:
+		return
+	GameState.set_flag("apagon_route1")
+	Audio.stop_music_scratch()
+	await Dialog.say("APAGON_EVENT")
+	Relics.add_curse("apagon")
+	await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_APAGON")})
+	await Dialog.say("RELIC_APAGON_DESC")
+	Audio.play_music(map.data.get("music", ""))
 
 func sign_route1(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_ROUTE1")

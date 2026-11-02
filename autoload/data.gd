@@ -26,7 +26,8 @@ func _ready() -> void:
 	species_db.erase("_comment")
 	trainers = _load_json("res://data/trainers.json")
 	relics = _load_json("res://data/relics.json")
-	relics.erase("_comment")
+	for key in relics.keys().filter(func(k): return k.begins_with("_")):
+		relics.erase(key)
 
 
 static func _load_json(path: String) -> Dictionary:

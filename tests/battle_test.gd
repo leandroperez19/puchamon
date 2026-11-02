@@ -13,6 +13,7 @@ func _ready() -> void:
 	_test_trainer_battle_and_xp()
 	_test_relics()
 	_test_status()
+	_test_curses()
 	_test_save_roundtrip()
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -180,6 +181,85 @@ func _test_status() -> void:
 	m.status = "paralysis"
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(m.to_dict()))
 	_check(Monster.from_dict(saved).status == "paralysis", "status is saved")
+
+
+func _test_curses() -> void:
+	# El apagón: Voltio moves fail on turn 1 only; Espanto gets +20%.
+	GameState.new_game("g8", 1)
+	Relics.add_curse("apagon")
+	GameState.party[0] = Monster.create("voltilla", 8)
+	GameState.party[0].moves = ["zap"]
+	var b := BattleEngine.wild("pelusin", 3, _rng(4))
+	b.start()
+	var ev := b.use_move(0)
+	_check(ev.any(func(e): return e.text == tr("APAGON_FAIL")), "apagón: Voltio fails on turn 1")
+	ev = b.use_move(0)
+	_check(not ev.any(func(e): return e.text == tr("APAGON_FAIL")), "apagón: works again on turn 2")
+	_check(is_equal_approx(Relics.damage_multiplier("spooky"), 1.2), "apagón: Espanto +20%")
+	Relics.battle_finished(true)
+	_check(Relics.has_curse("apagon"), "apagón lasts 2 battles")
+	Relics.battle_finished(true)
+	_check(not Relics.has_curse("apagon"), "apagón ends after 2 battles")
+
+	# La cola de la gasolina: last on turn 1, then a full tank (+10% speed).
+	GameState.new_game("crispo", 1)
+	Relics.add_curse("gasolina")
+	GameState.party[0] = Monster.create("crisportuga", 30)
+	GameState.party[0].moves = ["harden"]
+	b = BattleEngine.wild("pelusin", 2, _rng(5))
+	b.start()
+	ev = b.use_move(0)
+	var first_attack := ev.filter(func(e): return e.anim in ["player_attack", "foe_attack"])
+	_check(not first_attack.is_empty() and first_attack[0].anim == "foe_attack", "gasolina: you go last on turn 1")
+	var lines := Relics.battle_finished(true)
+	_check(Relics.has_curse("gasolina_full") and is_equal_approx(Relics.speed_multiplier(), 1.1) and lines.size() == 1,
+			"gasolina: then a full tank, 10% faster")
+
+	# El Silbón: half stats; winning flips it to +50% (and may evolve someone).
+	GameState.new_game("liandro", 1)
+	Relics.add_curse("silbon")
+	_check(is_equal_approx(Relics.team_stat_multiplier(), 0.5), "Silbón halves your team's stats")
+	Relics.battle_finished(true)
+	_check(Relics.has_curse("silbon_blessing") and is_equal_approx(Relics.team_stat_multiplier(), 1.5),
+			"beating the Silbón flips it to +50%")
+	Relics.battle_finished(true)
+	_check(GameState.curses.is_empty(), "the Silbón's reward lasts 1 battle")
+	Relics.add_curse("silbon")
+	Relics.battle_finished(false)
+	_check(GameState.curses.is_empty() and GameState.relics.is_empty(), "losing to the Silbón just ends it")
+
+	# La Sayona: no fleeing, +20% damage taken; win both for her blessing.
+	GameState.new_game("pollo", 1)
+	Relics.add_curse("sayona")
+	b = BattleEngine.wild("pelusin", 3, _rng(6))
+	b.start()
+	b.run()
+	_check(b.outcome == BattleEngine.Outcome.ONGOING, "Sayona: can't flee")
+	_check(is_equal_approx(Relics.damage_taken_multiplier(), 1.2), "Sayona: +20% damage taken")
+	Relics.battle_finished(true)
+	Relics.battle_finished(true)
+	_check(Relics.has("sayona_blessing") and GameState.curses.is_empty(), "win both and the Sayona leaves a blessing")
+	Relics.add_curse("sayona")
+	Relics.battle_finished(true)
+	Relics.battle_finished(false)
+	_check(GameState.curses.is_empty() and GameState.relics.size() == 1, "lose one and she just leaves")
+
+	# Tizana cures the status once per battle; Bug is only offered to Liandro.
+	GameState.new_game("pollo", 1)
+	Relics.pick("tizana")
+	GameState.party[0].status = "poison"
+	GameState.party[0].moves = ["meow"]
+	b = BattleEngine.wild("pelusin", 3, _rng(7))
+	b.start()
+	b.use_move(0)
+	_check(GameState.party[0].status == "", "Tizana cures the status at the end of the turn")
+	GameState.party[0].status = "poison"
+	b.use_move(0)
+	_check(GameState.party[0].status == "poison", "Tizana only works once per battle")
+	var pool := ["bug", "arepa"]
+	_check(not Relics.offer(pool, 2, _rng(8)).has("bug"), "Bug en producción isn't offered to Pollo")
+	GameState.new_game("liandro", 1)
+	_check(Relics.offer(pool, 2, _rng(8)).has("bug"), "Bug en producción is offered to Liandro")
 
 
 func _test_save_roundtrip() -> void:

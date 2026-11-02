@@ -31,6 +31,11 @@ var needs_switch := false
 var _atk_stage := {"player": 0, "foe": 0}
 var _def_stage := {"player": 0, "foe": 0}
 var _endured := false
+## Actions taken so far (turn 1 = the first one), for "turn 1" curses.
+var _turn := 0
+var _tizana_used := false
+## Bug en producción: your team's attack and defense are swapped this battle.
+var _swapped := false
 
 
 static func wild(species_id: String, level: int, rng_: RandomNumberGenerator = null) -> BattleEngine:
@@ -106,19 +111,28 @@ func start() -> Array:
 		ev.append(_ev(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}),
 				"foe_enter", {"foe": snapshot(foe())}))
 	ev.append(_ev(tr("GO_MON").format({"name": player().display_name()}), "player_enter", {"player": snapshot(player())}))
+	if rng.randf() < Relics.stat_swap_chance():
+		_swapped = true
+		ev.append(_ev(Dialog.line("BUG_SWAP")))
+	for c in GameState.curses:
+		ev.append(_ev(tr("CURSE_ACTIVE_" + c.id.to_upper())))
 	return ev
 
 
 func use_move(index: int) -> Array:
+	_turn += 1
 	var ev := []
 	var player_move: String = player().moves[index]
 	if rng.randf() < Relics.tipsy_chance():
 		player_move = player().moves[rng.randi_range(0, player().moves.size() - 1)]
 		ev.append(_ev(tr("TIPSY").format({"name": player().display_name()})))
 	var foe_move := _foe_choice()
-	var p_spd := player().speed() * Relics.speed_multiplier() * _status_speed(player())
+	var p_spd := player().speed() * Relics.speed_multiplier() * Relics.team_stat_multiplier() * _status_speed(player())
 	var f_spd := foe().speed() * _status_speed(foe())
 	var player_first := p_spd > f_spd or (p_spd == f_spd and rng.randf() < 0.5)
+	if _turn == 1 and Relics.moves_last_turn1():
+		player_first = false
+		ev.append(_ev(tr("GASOLINA_WAIT")))
 	var order := ["player", "foe"] if player_first else ["foe", "player"]
 	for side in order:
 		_do_move(side, player_move if side == "player" else foe_move, ev)
@@ -129,6 +143,7 @@ func use_move(index: int) -> Array:
 
 
 func use_potion() -> Array:
+	_turn += 1
 	if GameState.item_count("potion") == 0:
 		return [_ev(tr("NO_ITEMS"))]
 	if player().hp == player().max_hp():
@@ -143,6 +158,7 @@ func use_potion() -> Array:
 
 
 func use_remedy() -> Array:
+	_turn += 1
 	if GameState.item_count("remedy") == 0:
 		return [_ev(tr("NO_ITEMS"))]
 	if player().status == "":
@@ -156,6 +172,7 @@ func use_remedy() -> Array:
 
 
 func throw_ball() -> Array:
+	_turn += 1
 	if not is_wild():
 		return [_ev(tr("CANT_CATCH_TRAINER"))]
 	if GameState.item_count("ball") == 0:
@@ -183,6 +200,8 @@ func throw_ball() -> Array:
 func run() -> Array:
 	if not is_wild():
 		return [_ev(tr("CANT_RUN_TRAINER"))]
+	if not Relics.can_flee():
+		return [_ev(tr("SAYONA_NO_FLEE"))]
 	outcome = Outcome.RAN
 	return [_ev(tr("GOT_AWAY"), "", {"hide_player": true})]
 
@@ -195,6 +214,8 @@ func switch_to(index: int) -> Array:
 		return [_ev(tr("IS_FAINTED").format({"name": next.display_name()}))]
 	var ev := []
 	var forced := needs_switch
+	if not forced:
+		_turn += 1
 	if not forced:
 		ev.append(_ev(tr("COME_BACK").format({"name": player().display_name()}), "", {"hide_player": true}))
 	player_index = index
@@ -215,6 +236,10 @@ func _foe_turn(ev: Array) -> void:
 
 ## Burn and poison hurt at the end of each turn.
 func _end_of_turn(ev: Array) -> void:
+	if player().status != "" and not player().fainted() and not _tizana_used and Relics.cures_status_once():
+		_tizana_used = true
+		player().status = ""
+		ev.append(_sync(tr("TIZANA_CURE").format({"name": player().display_name()})))
 	for side in ["player", "foe"]:
 		var m := _mon(side)
 		if m.fainted() or not m.status in ["burn", "poison"]:
@@ -305,6 +330,9 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 		return
 	ev.append(_ev(tr("USED_MOVE").format({"name": _label(side), "move": tr("MOVE_" + move_id.to_upper())}),
 			"player_attack" if side == "player" else "foe_attack"))
+	if _turn == 1 and move.type == "volt" and Relics.volt_fails_turn1():
+		ev.append(_ev(tr("APAGON_FAIL")))
+		return
 	if rng.randi_range(0, 99) >= int(move.accuracy):
 		ev.append(_ev(tr("MISSED")))
 		return
@@ -338,13 +366,14 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 	var crit := rng.randf() < crit_chance
 	var crit_mul := Relics.crit_multiplier(1.5) if side == "player" else 1.5
 	var stab := 1.5 if move.type in attacker.types() else 1.0
-	var atk := attacker.attack() * _stage_mul(_atk_stage[side])
-	var dfn := defender.defense() * _stage_mul(_def_stage[target])
+	var atk := _stat(attacker, side, "atk") * _stage_mul(_atk_stage[side])
+	var dfn := _stat(defender, target, "def") * _stage_mul(_def_stage[target])
 	var base := float(move.power) * (atk / dfn) * (attacker.level + 8) / 120.0 + 2
 	var roll := 0.85 + rng.randf() * 0.15
 	var relic_mul := Relics.damage_multiplier(move.type) if side == "player" else 1.0
 	var burn_mul := 0.75 if attacker.status == "burn" else 1.0
-	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul * burn_mul))
+	var taken_mul := Relics.damage_taken_multiplier() if target == "player" else 1.0
+	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul * burn_mul * taken_mul))
 	defender.hp = maxi(0, defender.hp - damage)
 	var endured := false
 	if target == "player" and defender.hp == 0 and not _endured and Relics.endures_once():
@@ -363,6 +392,15 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 		ev.append(_ev(tr("TOCHE_ENDURE").format({"name": defender.display_name()})))
 	if move.has("status") and rng.randi_range(0, 99) < int(move.get("status_chance", 0)):
 		_inflict(target, move.status, ev, false)
+
+
+## Attack or defense for damage, with your team's blessings and curses.
+func _stat(m: Monster, side: String, which: String) -> float:
+	if side == "foe":
+		return m.attack() if which == "atk" else m.defense()
+	if _swapped:
+		which = "def" if which == "atk" else "atk"
+	return (m.attack() if which == "atk" else m.defense()) * Relics.team_stat_multiplier()
 
 
 func _change_stage(stages: Dictionary, side: String, delta: int, stat: String) -> String:

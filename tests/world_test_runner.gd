@@ -172,6 +172,8 @@ func _run() -> void:
 	# Gym as Crispo: leader is Pollo, win the chapa.
 	GameState.new_game("crispo", SLOT)
 	GameState.party[0] = Monster.create("crisportuga", 20)
+	# No random blackout curse on Route 1 for this run (tested in battle_test).
+	GameState.set_flag("apagon_route1")
 	m = await _go("gym_proceres", Vector2i(5, 3), "up")
 	_tap("accept")
 	await _wait_idle(90)
@@ -248,7 +250,7 @@ func _run() -> void:
 	next_choice = 0
 
 	# Puchadex: open it from the menu, B closes it, then close the menu.
-	var close_index := 7 if OS.is_debug_build() else 6
+	var close_index := 8 if OS.is_debug_build() else 6
 	choice_queue = [1, close_index]
 	_tap("menu")
 	await get_tree().create_timer(0.5).timeout
@@ -274,3 +276,18 @@ func _run() -> void:
 	_check(GameState.money == money - 2 * Events.SHOP_ITEMS.ball and GameState.item_count("ball") == balls + 2,
 			"bodega: bought 2 Puchabolas (Bs. %d -> %d)" % [money, GameState.money])
 	_check(choice_queue.is_empty() and not Dialog.active, "bodega: credit refused, then left")
+
+	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
+	m = await _go("route1", Vector2i(10, 17), "up")
+	GameState.flags.erase("apagon_route1")
+	GameState.curses.clear()
+	var r := RandomNumberGenerator.new()
+	for seed_ in 200:
+		r.seed = seed_
+		if r.randf() < Events.APAGON_CHANCE:
+			break
+	m.rng.seed = r.seed
+	await Events.route1_enter(m, null)
+	_check(Relics.has_curse("apagon") and GameState.flag("apagon_route1"), "Route 1: the power went out (apagón)")
+	await Events.route1_enter(m, null)
+	_check(GameState.curses.size() == 1, "the apagón only happens once")
