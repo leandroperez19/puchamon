@@ -2,19 +2,38 @@
 	"_comment": "Town leaders have one team per town slot (tier 1-3); the slot depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
-		"pollo":   {"tiers": [[["pelusin", 8], ["cleo", 11]]], "reward": 400},
-		"g8":      {"tiers": [[["voltilla", 7], ["willy", 9]]], "reward": 400},
-		"crispo":  {"tiers": [[["piedrolo", 7], ["crisportuga", 9]]], "reward": 400},
-		"liandro": {"tiers": [[["plumazo", 7], ["gigi", 9]]], "reward": 400}
+		"pollo":   {"tiers": [[["pelusin", 8], ["cleo", 11]],
+				[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
+				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]]], "reward": 400},
+		"g8":      {"tiers": [[["voltilla", 7], ["willy", 9]],
+				[["piedrolo", 15], ["voltilla", 15], ["perro_gei", 17]],
+				[["voltilla", 23], ["piedrolo", 23], ["perro_gei", 26]]], "reward": 400},
+		"crispo":  {"tiers": [[["piedrolo", 7], ["crisportuga", 9]],
+				[["brotito", 15], ["piedrolo", 15], ["crisportanque", 17]],
+				[["brotazo", 23], ["piedrolo", 23], ["crisportanque", 26]]], "reward": 400},
+		"liandro": {"tiers": [[["plumazo", 7], ["gigi", 9]],
+				[["pelusin", 15], ["plumazo", 15], ["nala", 17]],
+				[["voltilla", 23], ["plumazo", 23], ["nala", 26]]], "reward": 400}
 	},
 
 	"trainers": {
 		"lubinoso": {"name": "Enfermero Lubinoso", "team": [["conocan", 8]], "reward": 250, "music": "flirt"},
 		"route1_kid": {"name": "Danielito", "team": [["pelusin", 5], ["brotito", 5]], "reward": 120},
-		"bonaldes": {"name": "Bonaldes", "team": [["piedrolo", 7]], "reward": 150}
+		"bonaldes": {"name": "Bonaldes", "team": [["piedrolo", 7]], "reward": 150},
+		"route2_fisher": {"name": "Pescador", "team": [["gotin", 11], ["charcoto", 12]], "reward": 220},
+		"route2_girl": {"name": "Muchacha del río", "team": [["plumazo", 11], ["brotito", 12]], "reward": 220},
+		"manuel": {"name": "Manuel", "team": [["pelusin", 13], ["voltilla", 14]], "reward": 300}
 	},
 
 	"encounters": {
+		"route2": [
+			{"species": "gotin", "min": 9, "max": 12, "weight": 25},
+			{"species": "charcoto", "min": 9, "max": 12, "weight": 30},
+			{"species": "plumazo", "min": 10, "max": 12, "weight": 15},
+			{"species": "brotito", "min": 9, "max": 11, "weight": 15},
+			{"species": "voltilla", "min": 10, "max": 12, "weight": 10},
+			{"species": "pulpocho", "min": 12, "max": 13, "weight": 5}
+		],
 		"route1": [
 			{"species": "pelusin", "min": 3, "max": 5, "weight": 35},
 			{"species": "brotito", "min": 3, "max": 5, "weight": 20},

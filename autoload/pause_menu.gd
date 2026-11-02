@@ -46,7 +46,7 @@ func open(_map: Node) -> void:
 
 
 func _badges() -> String:
-	return "★" if GameState.flag("badge_proceres") else "☆"
+	return "".join(GameState.BADGES.map(func(b): return "★" if GameState.flag(b) else "☆"))
 
 
 ## Puts the lead creature one XP point before the level it evolves at (or +5

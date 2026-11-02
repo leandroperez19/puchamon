@@ -306,6 +306,39 @@ func _run() -> void:
 	_check(GameState.party[0].species_id == "pelusin" and not Dialog.active, "team menu: Pelusín is now first")
 	choice_queue.clear()
 
+	# M3: Route 1's road north is closed until the first chapa.
+	GameState.new_game("g8", SLOT)
+	GameState.set_flag("apagon_route1")
+	m = await _go("route1", Vector2i(10, 1), "up")
+	_check(m.tile(Vector2i(10, 0)) == "R", "Route 1: the road north is blocked without the chapa")
+	GameState.set_flag("badge_proceres")
+	m = await _go("route1", Vector2i(10, 1), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("route2")
+	_check(m.id == "route2", "with the chapa, Route 1 leads to Route 2")
+
+	# The chalana takes you across the river (paying the fare).
+	m = await _go("route2", Vector2i(14, 15), "up")
+	var cash := GameState.money
+	choice_queue = [0]
+	_tap("accept")
+	m = await _wait_for_map("route2", m)
+	_check(m.player.cell == Vector2i(12, 9) and GameState.money == cash - Events.CHALANA_FARE,
+			"chalana: crossed the river for Bs. %d (at %s)" % [Events.CHALANA_FARE, m.player.cell])
+	choice_queue.clear()
+
+	# Bello Monte: its Centro becomes the respawn point, its leader is tier 2.
+	m = await _go("bello_monte", Vector2i(14, 23), "up")
+	_check(GameState.flag("visited_bellomonte"), "Bello Monte: first-visit intro played")
+	m = await _go("heal_center_bellomonte", Vector2i(5, 4), "up")
+	_check(GameState.respawn.map == "heal_center_bellomonte", "Bello Monte's Centro is the new respawn point")
+	GameState.party[0] = Monster.create("perro_gei", 30)
+	m = await _go("gym_bellomonte", Vector2i(5, 3), "up")
+	var leader: Node = m.npcs.values()[0] if m.npcs.size() > 0 else null
+	_tap("accept")
+	await _wait_idle(90)
+	_check(GameState.flag("badge_bellomonte"), "beat Bello Monte's leader (%s) and got the chapa" % (leader.get_meta("look") if leader else "?"))
+
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
 	GameState.flags.erase("apagon_route1")

@@ -1,0 +1,91 @@
+{
+	"name": "Bodega El Portu (sucursal)",
+	"music": "res://assets/audio/music/center.ogg",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwwwX",
+		"XwwwCCCCwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{
+			"at": [
+				5,
+				7
+			],
+			"to": "bello_monte",
+			"spawn": [
+				23,
+				19
+			],
+			"facing": "down"
+		},
+		{
+			"at": [
+				6,
+				7
+			],
+			"to": "bello_monte",
+			"spawn": [
+				23,
+				19
+			],
+			"facing": "down"
+		}
+	],
+	"npcs": [
+		{
+			"id": "portu",
+			"look": "portu",
+			"at": [
+				5,
+				1
+			],
+			"facing": "down",
+			"event": "shop"
+		}
+	],
+	"stamps": [
+		{
+			"sprite": "wall_board",
+			"at": [
+				7,
+				0
+			]
+		}
+	],
+	"things": [
+		{
+			"at": [
+				7,
+				0
+			],
+			"event": "sign_fiado"
+		},
+		{
+			"at": [
+				8,
+				0
+			],
+			"event": "sign_fiado"
+		},
+		{
+			"at": [
+				9,
+				0
+			],
+			"event": "sign_fiado"
+		},
+		{
+			"at": [
+				10,
+				0
+			],
+			"event": "sign_fiado"
+		}
+	]
+}

@@ -1,0 +1,59 @@
+{
+	"name": "Casa del jefe de Bello Monte",
+	"music": "res://assets/audio/music/gym.ogg",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{
+			"at": [
+				5,
+				9
+			],
+			"to": "bello_monte",
+			"spawn": [
+				14,
+				5
+			],
+			"facing": "down"
+		},
+		{
+			"at": [
+				6,
+				9
+			],
+			"to": "bello_monte",
+			"spawn": [
+				14,
+				5
+			],
+			"facing": "down"
+		}
+	],
+	"npcs": [
+		{
+			"id": "leader",
+			"look": "leader:1",
+			"at": [
+				5,
+				2
+			],
+			"facing": "down",
+			"event": "gym_leader"
+		}
+	],
+	"things": [],
+	"gym": {
+		"badge": "badge_bellomonte",
+		"town": "TOWN_BELLOMONTE"
+	}
+}

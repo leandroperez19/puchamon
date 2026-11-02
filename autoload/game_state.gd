@@ -4,6 +4,8 @@ extends Node
 const SAVE_VERSION := 2
 const MAX_PARTY := 6
 const START_MAP := "los_proceres"
+## One chapa per town, in order.
+const BADGES := ["badge_proceres", "badge_bellomonte", "badge_progreso"]
 
 var player_id := "crispo"
 var map := START_MAP

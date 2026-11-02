@@ -17,7 +17,9 @@ const MAX_ROWS := 5
 const NAME_KEYS := {
 	"crispo": "CHAR_CRISPO", "pollo": "CHAR_POLLO", "g8": "CHAR_G8", "liandro": "CHAR_LIANDRO",
 	"lubinoso": "NAME_LUBINOSO", "polla": "NAME_POLLA", "kid": "NAME_KID", "bonaldes": "NAME_BONALDES",
-	"arepera": "NAME_AREPERA", "neighbor": "NAME_NEIGHBOR", "portu": "NAME_PORTU", "oldman": "NAME_OLDMAN",
+	"arepera": "NAME_AREPERA", "neighbor": "NAME_NEIGHBOR", "portu": "NAME_PORTU",
+	"boatman": "NAME_BOATMAN", "fisher": "NAME_FISHER", "river_girl": "NAME_RIVER_GIRL",
+	"primitivo": "NAME_PRIMITIVO", "manuel": "NAME_MANUEL", "vendor": "NAME_VENDOR", "phone_guy": "NAME_PHONE_GUY", "oldman": "NAME_OLDMAN",
 }
 
 var active := false

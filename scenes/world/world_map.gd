@@ -34,6 +34,7 @@ func _ready() -> void:
 	id = GameState.map
 	data = Data._load_json("res://data/maps/%s.json" % id)
 	rows = data.get("rows", [])
+	_close_gates()
 	var ground := TileMapLayer.new()
 	var overlay := TileMapLayer.new()
 	add_child(ground)
@@ -46,6 +47,10 @@ func _ready() -> void:
 		warps[Vector2i(w.at[0], w.at[1])] = w
 	for t in data.get("things", []):
 		things[Vector2i(t.at[0], t.at[1])] = t.event
+	for g in data.get("gates", []):
+		if not GameState.flag(g.flag):
+			for cell in g.cells:
+				things[Vector2i(cell[0], cell[1])] = g.event
 	for n in data.get("npcs", []):
 		_spawn_npc(n)
 	_spawn_player()
@@ -59,6 +64,17 @@ func _ready() -> void:
 		GameState.set_flag("_woke_up_after_blackout", false)
 		await Dialog.say("BLACKOUT_WAKE")
 	player.frozen = false
+
+
+## Gates: cells that stay blocked (a rock, "R") until a story flag is set,
+## e.g. Route 1's roadblock opens with the first chapa.
+func _close_gates() -> void:
+	for g in data.get("gates", []):
+		if GameState.flag(g.flag):
+			continue
+		for cell in g.cells:
+			var row: String = rows[cell[1]]
+			rows[cell[1]] = row.substr(0, cell[0]) + g.get("closed", "R") + row.substr(cell[0] + 1)
 
 
 func size_cells() -> Vector2i:

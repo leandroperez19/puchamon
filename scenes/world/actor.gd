@@ -16,6 +16,13 @@ const LOOKS := {
 	"lubinoso": ["ff8fab", "3d2c2e"],
 	"bonaldes": ["2a9d8f", "1b1b1b"],
 	"portu": ["f1faee", "343a40"],
+	"boatman": ["e9c46a", "5e503f"],
+	"fisher": ["2a9d8f", "6c584c"],
+	"river_girl": ["f4a261", "3d2c2e"],
+	"primitivo": ["d62828", "adb5bd"],
+	"manuel": ["457b9d", "1d3557"],
+	"vendor": ["343a40", "212529"],
+	"phone_guy": ["8338ec", "212529"],
 }
 
 var cell := Vector2i.ZERO

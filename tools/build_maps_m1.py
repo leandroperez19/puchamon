@@ -7,41 +7,7 @@ Run from the project folder: python tools/build_maps_m1.py
 """
 import json
 
-
-def grid(w, h, fill="."):
-    return [[fill] * w for _ in range(h)]
-
-
-def rect(g, x, y, w, h, ch):
-    for yy in range(y, y + h):
-        for xx in range(x, x + w):
-            g[yy][xx] = ch
-
-
-def border(g, ch="T"):
-    h, w = len(g), len(g[0])
-    for x in range(w):
-        g[0][x] = g[h - 1][x] = ch
-    for y in range(h):
-        g[y][0] = g[y][w - 1] = ch
-
-
-def stamp(g, stamps, sprite, x, y, w, h, ch="#"):
-    rect(g, x, y, w, h, ch)
-    stamps.append({"sprite": sprite, "at": [x, y]})
-
-
-def house(g, stamps, sprite, x, y, w=4):
-    stamp(g, stamps, sprite, x, y, w, 3)
-    g[y + 2][x + 1] = "D"
-    return (x + 1, y + 2)
-
-
-def save(path, data):
-    data["rows"] = ["".join(r) for r in data["rows"]]
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent="\t")
-        f.write("\n")
+from maplib import grid, rect, border, stamp, house, save
 
 
 # ---------------------------------------------------------------- Los Próceres
@@ -109,7 +75,6 @@ g = grid(W, H)
 border(g)
 stamps = []
 rect(g, 10, 0, 2, H, "_")
-g[0][10] = g[0][11] = "R"
 for x, y, w, h in [(3, 2, 5, 3), (14, 2, 6, 3), (2, 9, 7, 3), (13, 9, 8, 3), (4, 16, 5, 2), (13, 16, 5, 2)]:
     rect(g, x, y, w, h, ",")
 rect(g, 1, 13, 4, 2, "~")
@@ -129,6 +94,12 @@ save("data/maps/route1.json", {
     "warps": [
         {"at": [10, 19], "to": "los_proceres", "spawn": [14, 1], "facing": "down"},
         {"at": [11, 19], "to": "los_proceres", "spawn": [15, 1], "facing": "down"},
+        {"at": [10, 0], "to": "route2", "spawn": [12, 24], "facing": "up"},
+        {"at": [11, 0], "to": "route2", "spawn": [13, 24], "facing": "up"},
+    ],
+    # The road north opens with the first chapa (scenes/world/world_map.gd gates).
+    "gates": [
+        {"flag": "badge_proceres", "cells": [[10, 0], [11, 0]], "event": "roadblock"},
     ],
     "npcs": [
         {"id": "kid", "look": "kid", "at": [12, 8], "facing": "left", "event": "route1_kid"},
@@ -139,8 +110,6 @@ save("data/maps/route1.json", {
         {"at": [15, 6], "event": "arepa_stand"},
         {"at": [16, 6], "event": "arepa_stand"},
         {"at": [9, 18], "event": "sign_route1"},
-        {"at": [10, 0], "event": "roadblock"},
-        {"at": [11, 0], "event": "roadblock"},
     ],
 })
 print("maps written")

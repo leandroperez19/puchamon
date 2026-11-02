@@ -734,3 +734,21 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   (no extra art), with a sparkle and a ✦ next to the name.
 - El Portu has his art and lines in the style of a Venezuelan comedy bodeguero.
 - Left for M3: the type balance pass (once there are more creatures).
+
+### M3 part 1: Route 2 + Bello Monte (2026-11-01)
+- Route 1's road north opens with the first chapa ("gates" in the map JSON:
+  blocked cells that open when a flag is set).
+- **Route 2: Río Guanare**: the river splits the route; the chalana boatman takes
+  you across for Bs. 20 or a bad joke. Water encounters (Gotín, Charcoto,
+  Pulpocho), a fisherman and a river girl as trainers. Music: "Boat".
+- **Bello Monte** (town 2, gym tier 2): Centro, bodega (El Portu's branch), the
+  leader's house at the top, the mercado negro (Bs. 150 for a blessing, 25%
+  chance it's a curse), governor Primitivo with Manuel (a battle), a neighbor
+  who warns about the night, and a neighbor who lost his phone. Music: "Good Time".
+- Leaders now have teams for all three tiers; chapas per town (★★★ in the menu).
+- Maps: tools/build_maps_m3.py (helpers in tools/maplib.py). Interiors for new
+  towns are copies of the Los Próceres ones with their exits re-pointed.
+- Art still needed: Gotín, Gotarrón, Charcoto, Pulpocho (front/back); the
+  boatman, fisherman, river girl, Primitivo, Manuel, black market vendor and
+  phone neighbor (sheets + walk sheets).
+

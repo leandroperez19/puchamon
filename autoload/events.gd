@@ -57,8 +57,8 @@ func sign_center(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_CENTER")
 
 
-func sign_gym(_map: WorldMap, _npc: Actor) -> void:
-	var leader: String = Data.leaders_for(GameState.player_id)[0]
+func sign_gym(map: WorldMap, _npc: Actor) -> void:
+	var leader: String = Data.leaders_for(GameState.player_id)[int(map.data.get("gym_tier", 0))]
 	await Dialog.say("SIGN_GYM", "", "", {"leader": tr(Data.CHARACTERS[leader].name_key)})
 
 
@@ -127,6 +127,154 @@ func bonaldes(map: WorldMap, _npc: Actor) -> void:
 	if outcome == BattleEngine.Outcome.WON:
 		GameState.set_flag("beat_bonaldes")
 		await Dialog.say("BONALDES_WIN", "bonaldes", "happy")
+
+
+# ---------------------------------------------------------------- Route 2
+
+const CHALANA_FARE := 20
+
+
+func sign_route2(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_ROUTE2")
+
+
+## The chalana (river ferry): pay the fare or sit through a joke.
+func chalana(map: WorldMap, _npc: Actor) -> void:
+	var south := map.player.cell.y >= 13
+	var i: int = await Dialog.choose(["CHALANA_PAY", "CHALANA_JOKE", "CHALANA_NO"], "CHALANA_HELLO", "boatman", "", 2)
+	if i == 2:
+		return
+	if i == 0:
+		if GameState.money < CHALANA_FARE:
+			await Dialog.say("CHALANA_BROKE", "boatman")
+			return
+		GameState.money -= CHALANA_FARE
+		Audio.play_sfx("coin")
+	else:
+		await Dialog.say("CHALANA_JOKE_TELL", "boatman")
+		await Dialog.say("CHALANA_JOKE_END", "boatman")
+	await Dialog.say("CHALANA_GO", "boatman")
+	if not alive(map):
+		return
+	WorldMap.go(map.id, Vector2i(12, 9) if south else Vector2i(13, 14), "up" if south else "down")
+
+
+func route2_fisher(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route2_fisher", "fisher")
+
+
+func route2_girl(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route2_girl", "river_girl")
+
+
+## A plain route trainer: intro line, battle, after line. Keys: <ID>_INTRO,
+## <ID>_WIN, <ID>_AFTER; team and name in trainers.json.
+func _route_trainer(map: WorldMap, trainer_id: String, who: String) -> void:
+	var key := trainer_id.to_upper()
+	if GameState.flag("beat_" + trainer_id):
+		await Dialog.say(key + "_AFTER", who)
+		return
+	await Dialog.say(key + "_INTRO", who)
+	var trainer: Dictionary = Data.trainers.trainers[trainer_id].duplicate()
+	trainer.name = tr("NAME_" + who.to_upper())
+	if not alive(map):
+		return
+	var outcome: int = await map.trainer_battle(trainer, who)
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_" + trainer_id)
+		await Dialog.say(key + "_WIN", who)
+
+
+# ---------------------------------------------------------------- Bello Monte
+
+const BLACK_MARKET_PRICE := 150
+const BLACK_MARKET_POOL := ["pumagas", "mango", "cachicamo", "crispo_phone", "arepa", "toche", "tizana"]
+## Chance the black market sells you a curse instead.
+const BLACK_MARKET_SCAM := 0.25
+
+
+func bellomonte_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_bellomonte"):
+		return
+	GameState.set_flag("visited_bellomonte")
+	await Dialog.say("BELLOMONTE_INTRO")
+	SaveManager.autosave()
+
+
+func sign_bellomonte(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_BELLOMONTE")
+
+
+func sign_streetlight(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_STREETLIGHT")
+
+
+func bm_warning(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("BM_WARNING", "neighbor")
+
+
+func bm_phone(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("BM_PHONE_1", "phone_guy")
+	await Dialog.say("BM_PHONE_2", "phone_guy")
+
+
+## Primitivo, the governor, handing out pamphlets.
+func primitivo(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PRIMITIVO_1", "primitivo")
+	await Dialog.say("PRIMITIVO_2", "primitivo")
+
+
+## Manuel, Primitivo's assistant and closet otaku. Fights you once.
+func manuel(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("beat_manuel"):
+		await Dialog.say("MANUEL_AFTER", "manuel")
+		return
+	await Dialog.say("MANUEL_INTRO", "manuel")
+	var trainer: Dictionary = Data.trainers.trainers.manuel.duplicate()
+	trainer.name = tr("NAME_MANUEL")
+	if not alive(map):
+		return
+	var outcome: int = await map.trainer_battle(trainer, "manuel")
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("beat_manuel")
+		await Dialog.say("MANUEL_WIN", "manuel")
+		await Dialog.say("MANUEL_WIN_PRIMITIVO", "primitivo")
+
+
+## Blessings for money, no guarantee: sometimes it's a curse.
+func black_market(map: WorldMap, _npc: Actor) -> void:
+	var i: int = await Dialog.choose(["BLACK_MARKET_BUY", "BLACK_MARKET_NO"], "BLACK_MARKET_HELLO", "vendor", "", 1)
+	if i != 0:
+		await Dialog.say("BLACK_MARKET_BYE", "vendor")
+		return
+	if GameState.money < BLACK_MARKET_PRICE:
+		await Dialog.say("BLACK_MARKET_BROKE", "vendor")
+		return
+	GameState.money -= BLACK_MARKET_PRICE
+	Audio.play_sfx("coin")
+	if map.rng.randf() < BLACK_MARKET_SCAM:
+		var curse: String = ["apagon", "gasolina"][map.rng.randi_range(0, 1)]
+		Audio.stop_music_scratch()
+		await Dialog.say("BLACK_MARKET_SCAM", "vendor")
+		Relics.add_curse(curse)
+		await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_" + curse.to_upper())})
+		await Dialog.say("RELIC_%s_DESC" % curse.to_upper())
+		Audio.play_music(map.data.get("music", ""))
+		return
+	var offer := Relics.offer(BLACK_MARKET_POOL, 2, map.rng)
+	if offer.is_empty():
+		await Dialog.say("BLACK_MARKET_EMPTY", "vendor")
+		return
+	var pick: int = await _pick_relic(offer)
+	var id: String = offer[pick]
+	var lines := Relics.pick(id)
+	if Data.relics[id].get("on_pick", {}).has("unlock_hidden"):
+		lines.append_array(await _unlock_hidden())
+	Audio.play_sfx("blessing")
+	await Dialog.say("RELIC_GOT", "", "", {"name": tr("RELIC_" + id.to_upper())})
+	for l in lines:
+		await Dialog.say(l)
+	SaveManager.autosave()
 
 
 ## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.
@@ -216,10 +364,10 @@ func sign_fiado(_map: WorldMap, _npc: Actor) -> void:
 
 # ---------------------------------------------------------------- Puchamon Center
 
-func heal_center_enter(_map: WorldMap, _npc: Actor) -> void:
+func heal_center_enter(map: WorldMap, _npc: Actor) -> void:
 	# Last place you wake up after losing everything, and an autosave so
 	# Pollo's breakup game over sends you back here.
-	GameState.respawn = {"map": "heal_center", "position": [5, 4]}
+	GameState.respawn = {"map": map.id, "position": [5, 4]}
 	SaveManager.autosave()
 
 
@@ -341,10 +489,13 @@ func _pollo_breakup() -> void:
 
 # ---------------------------------------------------------------- Gym
 
+## The town leader in their house. The map's "gym" block says which chapa
+## (flag) and town name it gives.
 func gym_leader(map: WorldMap, npc: Actor) -> void:
 	var leader: String = npc.get_meta("look")
 	var me := GameState.player_id
-	if GameState.flag("badge_proceres"):
+	var gym: Dictionary = map.data.get("gym", {"badge": "badge_proceres", "town": "TOWN_PROCERES"})
+	if GameState.flag(gym.badge):
 		await Dialog.say("GYM_AFTER." + leader, leader)
 		return
 	var intro := "GYM_INTRO.%s.%s" % [leader, me]
@@ -358,8 +509,8 @@ func gym_leader(map: WorldMap, npc: Actor) -> void:
 		return
 	var outcome: int = await map.trainer_battle(trainer, leader)
 	if outcome == BattleEngine.Outcome.WON:
-		GameState.set_flag("badge_proceres")
+		GameState.set_flag(gym.badge)
 		await Dialog.say("GYM_LOSE." + leader, leader, "surprised")
 		Audio.play_sfx("level_up")
-		await Dialog.say("GOT_CHAPA")
+		await Dialog.say("GOT_CHAPA", "", "", {"town": tr(gym.town)})
 		SaveManager.autosave()
