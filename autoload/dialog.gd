@@ -20,6 +20,7 @@ const NAME_KEYS := {
 	"arepera": "NAME_AREPERA", "neighbor": "NAME_NEIGHBOR", "portu": "NAME_PORTU",
 	"boatman": "NAME_BOATMAN", "fisher": "NAME_FISHER", "river_girl": "NAME_RIVER_GIRL",
 	"primitivo": "NAME_PRIMITIVO", "manuel": "NAME_MANUEL", "vendor": "NAME_VENDOR", "phone_guy": "NAME_PHONE_GUY", "oldman": "NAME_OLDMAN",
+	"ziuling": "NAME_ZIULING",
 }
 
 var active := false

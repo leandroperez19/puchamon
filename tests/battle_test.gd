@@ -44,6 +44,7 @@ func _test_data() -> void:
 	_check(missing.is_empty(), "every learnset move and evolution exists %s" % [missing])
 	for c in Data.CHARACTERS:
 		_check(not Data.species(Data.CHARACTERS[c].pet).is_empty(), "pet of %s exists" % c)
+	for c in Data.leaders_for(""):
 		for tier in Data.trainers.leaders[c].tiers:
 			for entry in tier:
 				_check(not Data.species(entry[0]).is_empty(), "leader %s species %s exists" % [c, entry[0]])
@@ -114,7 +115,7 @@ func _test_trainer_battle_and_xp() -> void:
 	GameState.party[0].xp = Monster.xp_for_level(16) - 10
 	var money := GameState.money
 	var leader: String = Data.leaders_for("crispo")[0]
-	var b := BattleEngine.against({"name": "Pollo", "team": Data.leader_team(leader, 0), "reward": 400}, _rng(5))
+	var b := BattleEngine.against({"name": "Ziu-Ling", "team": Data.leader_team(leader, 0), "reward": 400}, _rng(5))
 	b.start()
 	var turns := 0
 	while b.outcome == BattleEngine.Outcome.ONGOING and turns < 60:

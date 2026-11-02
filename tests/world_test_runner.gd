@@ -117,7 +117,7 @@ func _hold(action: String, seconds: float) -> void:
 # ---------------------------------------------------------------- the run
 
 func _run() -> void:
-	# New game as Pollo: intro plays, his pet is Cleo, leader is El G8.
+	# New game as Pollo: intro plays, his pet is Cleo, town 1 leader is Ziu-Ling.
 	GameState.new_game("pollo", SLOT)
 	var m := await _go("los_proceres", Vector2i(14, 14), "up")
 	_check(GameState.flag("intro_done"), "intro played")
@@ -129,12 +129,14 @@ func _run() -> void:
 	_check(m.player.cell == Vector2i(14, 11), "walked up to the bust (at %s)" % m.player.cell)
 	_check(GameState.position == Vector2i(14, 11), "game state tracked the position")
 
-	# Gym sign names El G8 for Pollo.
+	# Gym sign names Ziu-Ling.
 	m = await _go("los_proceres", Vector2i(6, 7), "up")
 	_tap("accept")
 	await _wait_idle()
 	var leader_npc: Actor = (await _go("gym_proceres", Vector2i(5, 8), "up")).npcs.get(Vector2i(5, 2))
-	_check(leader_npc != null and leader_npc.get_meta("look") == "g8", "Pollo's town 1 leader is El G8")
+	_check(leader_npc != null and leader_npc.get_meta("look") == "ziuling", "town 1 leader is Ziu-Ling")
+	_check(Data.leaders_for("pollo")[1] == "g8" and Data.leaders_for("crispo")[1] == "pollo",
+			"Bello Monte's leader is Pollo (El G8 when you play Pollo)")
 
 	# Heal center: autosave + respawn, nurse heals.
 	m = await _go("heal_center", Vector2i(5, 3), "up")
@@ -169,7 +171,7 @@ func _run() -> void:
 	await _wait_idle(60)
 	_check(GameState.flag("beat_lubinoso"), "Liandro beats Lubinoso in a flirt battle")
 
-	# Gym as Crispo: leader is Pollo, win the chapa.
+	# Gym as Crispo: beat Ziu-Ling, win the chapa.
 	GameState.new_game("crispo", SLOT)
 	GameState.party[0] = Monster.create("crisportuga", 20)
 	# No random blackout curse on Route 1 for this run (tested in battle_test).
@@ -177,7 +179,7 @@ func _run() -> void:
 	m = await _go("gym_proceres", Vector2i(5, 3), "up")
 	_tap("accept")
 	await _wait_idle(90)
-	_check(GameState.flag("badge_proceres"), "Crispo beats Pollo and gets the chapa")
+	_check(GameState.flag("badge_proceres"), "Crispo beats Ziu-Ling and gets the chapa")
 	_check(GameState.money > 300, "leader paid money (%d)" % GameState.money)
 
 	# Arepa stand on Route 1: pick a blessing.
@@ -337,7 +339,13 @@ func _run() -> void:
 	var leader: Node = m.npcs.values()[0] if m.npcs.size() > 0 else null
 	_tap("accept")
 	await _wait_idle(90)
+	_check(leader != null and leader.get_meta("look") == "pollo", "Crispo's Bello Monte leader is Pollo")
 	_check(GameState.flag("badge_bellomonte"), "beat Bello Monte's leader (%s) and got the chapa" % (leader.get_meta("look") if leader else "?"))
+
+	# La Perra que Llora: El Portu's licorería sells the same things.
+	m = await _go("bodega_bellomonte", Vector2i(5, 6), "up")
+	_check(m.data.get("shop_style", "") == "licor" and m.npcs.has(Vector2i(9, 5)),
+			"Bello Monte's shop is the licorería, with its crying dog")
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")

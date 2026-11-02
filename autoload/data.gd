@@ -9,7 +9,9 @@ const CHARACTERS := {
 	"liandro": {"name_key": "CHAR_LIANDRO", "sprite": "res://assets/trainers/liandro_%s.png", "pet": "gigi"},
 }
 
-## Town leader order, easiest to hardest. The player's own character is skipped.
+## Town leader order, easiest to hardest. Ziu-Ling always has the first town;
+## the friends follow, skipping the one you play.
+const FIRST_LEADER := "ziuling"
 const LEADER_ORDER := ["pollo", "g8", "crispo", "liandro"]
 
 var types := {}
@@ -43,7 +45,12 @@ static func _load_json(path: String) -> Dictionary:
 
 
 func leaders_for(player_id: String) -> Array:
-	return LEADER_ORDER.filter(func(id): return id != player_id)
+	return [FIRST_LEADER] + LEADER_ORDER.filter(func(id): return id != player_id)
+
+
+## Display name key for a leader (a friend or Ziu-Ling).
+func leader_name_key(id: String) -> String:
+	return CHARACTERS[id].name_key if CHARACTERS.has(id) else Dialog.NAME_KEYS.get(id, id)
 
 
 ## Walking texture for a character facing "down", "up", "left" or "right".

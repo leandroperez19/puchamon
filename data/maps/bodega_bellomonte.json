@@ -1,5 +1,5 @@
 {
-	"name": "Bodega El Portu (sucursal)",
+	"name": "Licorería La Perra que Llora",
 	"music": "res://assets/audio/music/center.ogg",
 	"rows": [
 		"XXXXXXXXXXXX",
@@ -47,6 +47,16 @@
 			],
 			"facing": "down",
 			"event": "shop"
+		},
+		{
+			"id": "perra",
+			"look": "perra",
+			"at": [
+				9,
+				5
+			],
+			"facing": "left",
+			"event": "perra"
 		}
 	],
 	"stamps": [
@@ -64,28 +74,29 @@
 				7,
 				0
 			],
-			"event": "sign_fiado"
+			"event": "sign_licor"
 		},
 		{
 			"at": [
 				8,
 				0
 			],
-			"event": "sign_fiado"
+			"event": "sign_licor"
 		},
 		{
 			"at": [
 				9,
 				0
 			],
-			"event": "sign_fiado"
+			"event": "sign_licor"
 		},
 		{
 			"at": [
 				10,
 				0
 			],
-			"event": "sign_fiado"
+			"event": "sign_licor"
 		}
-	]
+	],
+	"shop_style": "licor"
 }

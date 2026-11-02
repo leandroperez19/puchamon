@@ -59,7 +59,8 @@ func sign_center(_map: WorldMap, _npc: Actor) -> void:
 
 func sign_gym(map: WorldMap, _npc: Actor) -> void:
 	var leader: String = Data.leaders_for(GameState.player_id)[int(map.data.get("gym_tier", 0))]
-	await Dialog.say("SIGN_GYM", "", "", {"leader": tr(Data.CHARACTERS[leader].name_key)})
+	var key := "SIGN_GYM." + leader
+	await Dialog.say(key if tr(key) != key else "SIGN_GYM", "", "", {"leader": tr(Data.leader_name_key(leader))})
 
 
 func door_locked(_map: WorldMap, _npc: Actor) -> void:
@@ -138,6 +139,12 @@ func sign_route2(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_ROUTE2")
 
 
+## What's left of the bridge Primitivo promised.
+func sign_bridge(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_BRIDGE_1")
+	await Dialog.say("SIGN_BRIDGE_2")
+
+
 ## The chalana (river ferry): pay the fare or sit through a joke.
 func chalana(map: WorldMap, _npc: Actor) -> void:
 	var south := map.player.cell.y >= 13
@@ -153,6 +160,9 @@ func chalana(map: WorldMap, _npc: Actor) -> void:
 	else:
 		await Dialog.say("CHALANA_JOKE_TELL", "boatman")
 		await Dialog.say("CHALANA_JOKE_END", "boatman")
+	if not GameState.flag("chalana_bridge"):
+		GameState.set_flag("chalana_bridge")
+		await Dialog.say("CHALANA_BRIDGE", "boatman")
 	await Dialog.say("CHALANA_GO", "boatman")
 	if not alive(map):
 		return
@@ -222,6 +232,7 @@ func bm_phone(_map: WorldMap, _npc: Actor) -> void:
 func primitivo(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("PRIMITIVO_1", "primitivo")
 	await Dialog.say("PRIMITIVO_2", "primitivo")
+	await Dialog.say("PRIMITIVO_BRIDGE", "primitivo")
 
 
 ## Manuel, Primitivo's assistant and closet otaku. Fights you once.
@@ -327,8 +338,11 @@ func _pick_relic(offer: Array) -> int:
 const SHOP_ITEMS := {"potion": 60, "ball": 50, "remedy": 80}
 
 
-func shop(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("SHOP_HELLO", "portu", "happy")
+## El Portu's shops. A map with "shop_style": "licor" is his licorería in
+## Bello Monte: same items, its own hello and goodbye (LICOR_HELLO, LICOR_BYE).
+func shop(map: WorldMap, _npc: Actor) -> void:
+	var greet := "LICOR_" if map.data.get("shop_style", "") == "licor" else "SHOP_"
+	await Dialog.say(greet + "HELLO", "portu", "happy")
 	var ids := SHOP_ITEMS.keys()
 	# El Portu explains each item once per visit, taking everything literally.
 	var explained := {}
@@ -355,11 +369,26 @@ func shop(_map: WorldMap, _npc: Actor) -> void:
 		GameState.money -= price
 		GameState.add_item(id)
 		Audio.play_sfx("coin")
-	await Dialog.say("SHOP_BYE", "portu", "happy")
+	await Dialog.say(greet + "BYE", "portu", "happy")
 
 
 func sign_fiado(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_FIADO")
+
+
+func sign_licor(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_LICOR_INSIDE")
+
+
+func sign_licoreria(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_LICORERIA")
+
+
+## The licorería's dog. She cries; nobody knows why.
+func perra(_map: WorldMap, _npc: Actor) -> void:
+	Audio.play_sfx("dog")
+	await Dialog.say("PERRA_1")
+	await Dialog.say("PERRA_2", "portu")
 
 
 # ---------------------------------------------------------------- Puchamon Center
@@ -501,7 +530,7 @@ func gym_leader(map: WorldMap, npc: Actor) -> void:
 	var intro := "GYM_INTRO.%s.%s" % [leader, me]
 	await Dialog.say(intro if tr(intro) != intro else "GYM_INTRO." + leader, leader, "serious")
 	var trainer := {
-		"name": tr(Data.CHARACTERS[leader].name_key),
+		"name": tr(Data.leader_name_key(leader)),
 		"team": Data.leader_team(leader, GameState.leader_tier(leader)),
 		"reward": int(Data.trainers.leaders[leader].reward),
 	}

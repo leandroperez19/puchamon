@@ -752,3 +752,15 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   boatman, fisherman, river girl, Primitivo, Manuel, black market vendor and
   phone neighbor (sheets + walk sheets).
 
+
+### M3 part 1 tweaks (2026-11-01)
+- **Ziu-Ling** (a shy old classmate, blushes through every line) is always the
+  first leader. The friends now lead towns 2-4: Bello Monte's leader is Pollo
+  (El G8 when you play Pollo). Each friend has teams for towns 2, 3 and 4, so a
+  4th town is needed for the last friend.
+- Bello Monte's shop is El Portu's licorería **La Perra que Llora** (same items,
+  its own lines, a crying dog). Its outside uses shop_blue until
+  assets/buildings/licoreria.png exists (Tiles.CUSTOM_STAMPS).
+- Route 2 has the rubble of Primitivo's bridge ("r" in maps), with a sign; the
+  boatman and Primitivo joke about it.
+- The black market vendor is now a buhonero.

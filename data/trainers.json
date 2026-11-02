@@ -1,19 +1,20 @@
 {
-	"_comment": "Town leaders have one team per town slot (tier 1-3); the slot depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
+	"_comment": "Town leaders: Ziu-Ling always leads town 1; the friends lead towns 2-4 (one team each), in an order that depends on who you play (Data.leaders_for). team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
-		"pollo":   {"tiers": [[["pelusin", 8], ["cleo", 11]],
-				[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
-				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]]], "reward": 400},
-		"g8":      {"tiers": [[["voltilla", 7], ["willy", 9]],
-				[["piedrolo", 15], ["voltilla", 15], ["perro_gei", 17]],
-				[["voltilla", 23], ["piedrolo", 23], ["perro_gei", 26]]], "reward": 400},
-		"crispo":  {"tiers": [[["piedrolo", 7], ["crisportuga", 9]],
-				[["brotito", 15], ["piedrolo", 15], ["crisportanque", 17]],
-				[["brotazo", 23], ["piedrolo", 23], ["crisportanque", 26]]], "reward": 400},
-		"liandro": {"tiers": [[["plumazo", 7], ["gigi", 9]],
-				[["pelusin", 15], ["plumazo", 15], ["nala", 17]],
-				[["voltilla", 23], ["plumazo", 23], ["nala", 26]]], "reward": 400}
+		"ziuling": {"tiers": [[["pelusin", 7], ["plumazo", 9]]], "reward": 350},
+		"pollo":   {"tiers": [[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
+				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]],
+				[["voltilla", 31], ["pelusin", 31], ["plumazo", 31], ["cleopatra", 34]]], "reward": 400},
+		"g8":      {"tiers": [[["piedrolo", 15], ["voltilla", 15], ["perro_gei", 17]],
+				[["voltilla", 23], ["piedrolo", 23], ["perro_gei", 26]],
+				[["voltilla", 31], ["piedrolo", 31], ["willy", 31], ["alpha", 34]]], "reward": 400},
+		"crispo":  {"tiers": [[["brotito", 15], ["piedrolo", 15], ["crisportanque", 17]],
+				[["brotazo", 23], ["piedrolo", 23], ["crisportanque", 26]],
+				[["brotazo", 31], ["piedrolo", 31], ["voltilla", 31], ["crisportanque", 34]]], "reward": 400},
+		"liandro": {"tiers": [[["pelusin", 15], ["plumazo", 15], ["nala", 17]],
+				[["voltilla", 23], ["plumazo", 23], ["nala", 26]],
+				[["voltilla", 31], ["plumazo", 31], ["brotazo", 31], ["nala", 34]]], "reward": 400}
 	},
 
 	"trainers": {

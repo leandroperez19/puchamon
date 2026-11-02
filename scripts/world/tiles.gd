@@ -19,6 +19,7 @@ const LEGEND := {
 	"P": false,  # plaza paving
 	"F": false,  # flowers
 	"~": true,   # water
+	"r": true,   # rubble in the water (what's left of a bridge)
 	"T": true,   # bush / hedge
 	"#": true,   # under a building stamp
 	"^": true,   # under a building stamp (old maps: roof)
@@ -57,6 +58,11 @@ const STAMPS := {
 	# A long board with papers on it, hung on an interior wall.
 	"wall_board": [5, Vector2i(11, 1), Vector2i(4, 1)],
 	"pc": [5, Vector2i(2, 6), Vector2i(1, 1)],
+}
+## Buildings drawn just for this game: [image, size in tiles, pack stamp to use
+## until the image exists].
+const CUSTOM_STAMPS := {
+	"licoreria": ["res://assets/buildings/licoreria.png", Vector2i(3, 3), "shop_blue"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
@@ -125,8 +131,8 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 			match ch:
 				"_":
 					_put(ground, c, 1, _edge_piece(map, c, ["_", "D", "R"], Vector2i(0, 7), true))
-				"~":
-					_put(ground, c, 3, _edge_piece(map, c, ["~"], Vector2i(0, 6), false))
+				"~", "r":
+					_put(ground, c, 3, _edge_piece(map, c, ["~", "r"], Vector2i(0, 6), false))
 				"P":
 					_put(ground, c, 6, PLAZA)
 				"B":
@@ -154,6 +160,8 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 					_put(overlay, c, 2, FLOWERS[h % FLOWERS.size()])
 				"T":
 					_put(overlay, c, 2, BUSH)
+				"r":
+					_put(overlay, c, 2, ROCK)
 				"S":
 					_put(overlay, c, 5, SIGN)
 					_put(overlay, c + Vector2i.UP, 5, SIGN_TOP)
@@ -211,14 +219,22 @@ static func _counter_piece(map: WorldMap, c: Vector2i) -> Vector2i:
 ## A building/tree sprite whose bottom edge sits on the bottom of its cells, so
 ## y-sorting puts you in front when you stand below it.
 static func stamp(id: String, at: Vector2i) -> Node2D:
-	var def: Array = STAMPS[id]
-	var size: Vector2i = def[2]
+	var custom: Array = CUSTOM_STAMPS.get(id, [])
+	if not custom.is_empty() and not ResourceLoader.exists(custom[0]):
+		return stamp(custom[2], at)
+	var size: Vector2i = custom[1] if custom else STAMPS[id][2]
 	var holder := Node2D.new()
 	holder.position = Vector2(at.x * SIZE, (at.y + size.y) * SIZE - 1)
 	var s := Sprite2D.new()
-	s.texture = load(PACK + SOURCES[def[0]])
-	s.region_enabled = true
-	s.region_rect = Rect2(def[1] * SIZE, size * SIZE)
+	if custom:
+		# Scaled to fit its cells, whatever size the image was drawn at.
+		s.texture = load(custom[0])
+		s.scale = Vector2(size * SIZE) / s.texture.get_size()
+	else:
+		var def: Array = STAMPS[id]
+		s.texture = load(PACK + SOURCES[def[0]])
+		s.region_enabled = true
+		s.region_rect = Rect2(def[1] * SIZE, size * SIZE)
 	s.centered = false
 	s.position = Vector2(0, -size.y * SIZE + 1)
 	holder.add_child(s)
@@ -229,7 +245,7 @@ static func stamp(id: String, at: Vector2i) -> Node2D:
 # ---------------------------------------------------------------- fallback
 
 const _PLACEHOLDER_COLORS := {
-	".": "6a994e", ",": "386641", "_": "d4a373", "P": "ced4da", "F": "6a994e", "~": "4fc3f7",
+	".": "6a994e", ",": "386641", "_": "d4a373", "P": "ced4da", "F": "6a994e", "~": "4fc3f7", "r": "6c757d",
 	"T": "2d6a4f", "#": "e9c46a", "^": "bc4749", "D": "6f4518", "S": "b08968", "B": "adb5bd",
 	"w": "ddb892", "O": "ddb892", "X": "f1faee", "C": "ff8fab", "M": "d62828", "R": "f77f00", "A": "ffd166",
 }
