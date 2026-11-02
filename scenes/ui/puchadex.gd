@@ -12,6 +12,7 @@ var _unknown: Label
 var _name: Label
 var _types: HBoxContainer
 var _state: Label
+var _trait: Label
 var _entry: Label
 
 
@@ -75,6 +76,11 @@ func _ready() -> void:
 	_state.position = Vector2(302, 82)
 	_state.add_theme_color_override("font_color", Color("adb5bd"))
 	add_child(_state)
+	_trait = Label.new()
+	_trait.position = Vector2(302, 102)
+	_trait.add_theme_font_size_override("font_size", 12)
+	_trait.add_theme_color_override("font_color", Color("ffd166"))
+	add_child(_trait)
 	_entry = Label.new()
 	_entry.position = Vector2(196, 128)
 	_entry.size = Vector2(270, 108)
@@ -130,6 +136,7 @@ func _show(id: String, number: int) -> void:
 			tag.add_theme_color_override("font_color", Color("1d2333"))
 			_types.add_child(tag)
 	_state.text = tr("DEX_CAUGHT" if caught else ("DEX_SEEN" if seen else "DEX_UNKNOWN"))
+	_trait.text = "%s: %s" % [tr("TRAIT"), tr("TRAIT_" + data.get("trait", "").to_upper())] if caught else ""
 	_entry.text = Dialog.line("DEX_" + id.to_upper()) if caught else (tr("DEX_NO_ENTRY") if seen else "")
 
 

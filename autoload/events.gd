@@ -5,7 +5,7 @@ extends Node
 ## "NURSE_FLIRT_REPLY.crispo" automatically replaces "NURSE_FLIRT_REPLY" when
 ## you play Crispo.
 
-const STAND_POOL := ["pumagas", "cachicamo", "crispo_phone", "arepa", "toche", "tizana", "bug"]
+const STAND_POOL := ["pumagas", "mango", "cachicamo", "crispo_phone", "arepa", "toche", "tizana", "bug"]
 ## Chance that the power goes out the first times you walk into Route 1.
 const APAGON_CHANCE := 0.15
 
@@ -141,6 +141,8 @@ func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 	var id: String = offer[i]
 	var dropped: String = GameState.relics[0] if GameState.relics.size() >= Relics.MAX_BLESSINGS else ""
 	var lines := Relics.pick(id)
+	if Data.relics[id].get("on_pick", {}).has("unlock_hidden"):
+		lines.append_array(await _unlock_hidden())
 	Audio.play_sfx("blessing")
 	GameState.set_flag("stand_route1")
 	await Dialog.say("RELIC_GOT", "", "", {"name": labels[i]})
@@ -150,6 +152,18 @@ func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 		await Dialog.say("RELIC_REPLACED", "", "", {"name": tr("RELIC_" + dropped.to_upper())})
 	await Dialog.say("STAND_TAKE", "arepera", "happy")
 	SaveManager.autosave()
+
+
+## Mango verde con adobo: pick a Puchamon to wake up its hidden trait.
+func _unlock_hidden() -> Array:
+	var candidates := GameState.party.filter(func(m): return not m.hidden)
+	if candidates.is_empty():
+		return [tr("MANGO_NOTHING")]
+	var labels := candidates.map(mon_label)
+	var i: int = await Dialog.choose(labels, "MANGO_PICK")
+	var m: Monster = candidates[i]
+	m.hidden = true
+	return [tr("MANGO_UNLOCKED").format({"name": m.display_name(), "trait": tr("TRAIT_" + m.trait_id().to_upper())})]
 
 
 ## Shows each blessing with its description, then asks which one.

@@ -1,0 +1,43 @@
+{
+	"_comment": "Species traits (plan 2.4/M2). Each species has a 'trait' and a rare 'hidden_trait' in species.json. effect is read by the battle engine. Names: TRAIT_<ID> and TRAIT_<ID>_DESC in translations.csv.",
+
+	"ladridera": {"effect": "intimidate"},
+	"macho_alfa": {"effect": "intimidate"},
+	"explosion_inminente": {"effect": "intimidate"},
+	"rugido_llanero": {"effect": "intimidate"},
+
+	"garra_nocturna": {"effect": "low_hp_boost"},
+	"brasa_viva": {"effect": "low_hp_boost"},
+	"crecida": {"effect": "low_hp_boost"},
+	"mango_maduro": {"effect": "low_hp_boost"},
+	"furia_del_leon": {"effect": "low_hp_boost"},
+
+	"piel_de_concha": {"effect": "crit_guard"},
+	"cabeza_de_bloque": {"effect": "crit_guard"},
+	"cascara_dura": {"effect": "crit_guard"},
+
+	"hay_que_respetar": {"effect": "stat_drop_immune"},
+
+	"consentida": {"effect": "regen"},
+	"autocuidado": {"effect": "regen"},
+	"fotosintesis": {"effect": "regen"},
+	"tobo_lleno": {"effect": "regen"},
+	"charco_eterno": {"effect": "regen"},
+	"ocho_brazos": {"effect": "regen"},
+
+	"vacunado": {"effect": "status_immune", "statuses": ["sleep", "burn", "paralysis", "poison"]},
+	"siestero": {"effect": "status_immune", "statuses": ["sleep"]},
+
+	"sigilo_felino": {"effect": "first_turn"},
+	"raton_veloz": {"effect": "first_turn"},
+	"bajon": {"effect": "first_turn"},
+
+	"suertudo": {"effect": "lucky"},
+	"parrillero": {"effect": "lucky"},
+	"ojo_rojo": {"effect": "lucky"},
+	"chispa": {"effect": "lucky"},
+
+	"blindado": {"effect": "sturdy"},
+	"siete_vidas": {"effect": "sturdy"},
+	"crujiente": {"effect": "sturdy"}
+}

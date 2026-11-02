@@ -17,6 +17,11 @@ var moves: Array = []
 ## "" or one of BattleEngine.STATUSES (sleep, burn, paralysis, poison).
 var status := ""
 var sleep_turns := 0
+## Has its rare hidden trait instead of the normal one (mango verde con adobo,
+## or born with it: HIDDEN_CHANCE for wild ones).
+var hidden := false
+
+const HIDDEN_CHANCE := 0.05
 
 
 static func create(id: String, lv: int) -> Monster:
@@ -43,6 +48,16 @@ func display_name() -> String:
 
 func types() -> Array:
 	return data().get("types", ["normal"])
+
+
+## Trait id ("" if the species has none).
+func trait_id() -> String:
+	return data().get("hidden_trait" if hidden else "trait", "")
+
+
+## The trait's effect (intimidate, regen, sturdy...), "" if none.
+func trait_effect() -> String:
+	return Data.trait_data(trait_id()).get("effect", "")
 
 
 func _base(i: int) -> int:
@@ -118,7 +133,7 @@ func evolve_into(id: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"species": species_id, "level": level, "xp": xp, "hp": hp, "moves": moves,
-			"status": status, "sleep_turns": sleep_turns}
+			"status": status, "sleep_turns": sleep_turns, "hidden": hidden}
 
 
 static func from_dict(d: Dictionary) -> Monster:
@@ -132,4 +147,5 @@ static func from_dict(d: Dictionary) -> Monster:
 	m.hp = int(d.get("hp", m.max_hp()))
 	m.status = d.get("status", "")
 	m.sleep_turns = int(d.get("sleep_turns", 0))
+	m.hidden = d.get("hidden", false)
 	return m

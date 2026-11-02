@@ -94,8 +94,9 @@ func _party_label(m: Monster) -> String:
 func _show_info(m: Monster) -> void:
 	var types := ", ".join(m.types().map(func(t): return tr("TYPE_" + t.to_upper())))
 	var moves := ", ".join(m.moves.map(func(mv): return tr("MOVE_" + mv.to_upper())))
-	await Dialog.say("%s  (%s)
-%s: %s" % [_party_label(m), types, tr("MOVES"), moves])
+	var trait_key := "TRAIT_" + m.trait_id().to_upper()
+	var trait_line := "%s: %s%s. %s" % [tr("TRAIT"), tr(trait_key), " ★" if m.hidden else "", tr(trait_key + "_DESC")]
+	await Dialog.say("%s  (%s)\n%s: %s\n%s" % [_party_label(m), types, tr("MOVES"), moves, trait_line])
 
 
 func _show_blessings() -> void:

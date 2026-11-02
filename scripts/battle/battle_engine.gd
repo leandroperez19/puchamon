@@ -41,6 +41,7 @@ var _swapped := false
 static func wild(species_id: String, level: int, rng_: RandomNumberGenerator = null) -> BattleEngine:
 	var b := BattleEngine.new()
 	b._setup(null, [Monster.create(species_id, level)], rng_)
+	b.foe().hidden = b.rng.randf() < Monster.HIDDEN_CHANCE
 	return b
 
 
@@ -111,6 +112,8 @@ func start() -> Array:
 		ev.append(_ev(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}),
 				"foe_enter", {"foe": snapshot(foe())}))
 	ev.append(_ev(tr("GO_MON").format({"name": player().display_name()}), "player_enter", {"player": snapshot(player())}))
+	_on_enter("foe", ev)
+	_on_enter("player", ev)
 	if rng.randf() < Relics.stat_swap_chance():
 		_swapped = true
 		ev.append(_ev(Dialog.line("BUG_SWAP")))
@@ -130,6 +133,12 @@ func use_move(index: int) -> Array:
 	var p_spd := player().speed() * Relics.speed_multiplier() * Relics.team_stat_multiplier() * _status_speed(player())
 	var f_spd := foe().speed() * _status_speed(foe())
 	var player_first := p_spd > f_spd or (p_spd == f_spd and rng.randf() < 0.5)
+	if _turn == 1:
+		var p_quick := player().trait_effect() == "first_turn"
+		var f_quick := foe().trait_effect() == "first_turn"
+		if p_quick != f_quick:
+			player_first = p_quick
+			ev.append(_trait_ev("player" if p_quick else "foe"))
 	if _turn == 1 and Relics.moves_last_turn1():
 		player_first = false
 		ev.append(_ev(tr("GASOLINA_WAIT")))
@@ -225,6 +234,7 @@ func switch_to(index: int) -> Array:
 	_atk_stage.player = 0
 	_def_stage.player = 0
 	ev.append(_sync(tr("GO_MON").format({"name": player().display_name()}), "player_enter"))
+	_on_enter("player", ev)
 	if not forced:
 		_foe_turn(ev)
 	return ev
@@ -242,6 +252,11 @@ func _end_of_turn(ev: Array) -> void:
 		_tizana_used = true
 		player().status = ""
 		ev.append(_sync(tr("TIZANA_CURE").format({"name": player().display_name()})))
+	for side in ["player", "foe"]:
+		var r := _mon(side)
+		if r.trait_effect() == "regen" and not r.fainted() and r.hp < r.max_hp():
+			r.hp = mini(r.max_hp(), r.hp + maxi(1, r.max_hp() / 16))
+			ev.append(_sync(tr("TRAIT_REGEN").format({"name": _label(side), "trait": _trait_name(r)})))
 	for side in ["player", "foe"]:
 		var m := _mon(side)
 		if m.fainted() or not m.status in ["burn", "poison"]:
@@ -282,7 +297,8 @@ func _blocked_by_status(side: String, ev: Array) -> bool:
 func _inflict(side: String, status: String, ev: Array, announce_fail: bool) -> void:
 	var m := _mon(side)
 	var immune_type: String = STATUS_IMMUNE.get(status, "")
-	if m.fainted() or m.status != "" or (immune_type != "" and immune_type in m.types()):
+	var trait_immune: bool = status in Data.trait_data(m.trait_id()).get("statuses", [])
+	if m.fainted() or m.status != "" or trait_immune or (immune_type != "" and immune_type in m.types()):
 		if announce_fail:
 			ev.append(_ev(tr("STATUS_NO_EFFECT").format({"name": _label(side)})))
 		return
@@ -365,8 +381,12 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 
 	var eff := Data.effectiveness(move.type, defender.types())
 	var crit_chance := Relics.crit_chance(BASE_CRIT) if side == "player" else BASE_CRIT
+	if attacker.trait_effect() == "lucky":
+		crit_chance += 0.1
 	var crit := rng.randf() < crit_chance
 	var crit_mul := Relics.crit_multiplier(1.5) if side == "player" else 1.5
+	if defender.trait_effect() == "crit_guard":
+		crit_mul = maxf(1.0, crit_mul * 0.75)
 	var stab := 1.5 if move.type in attacker.types() else 1.0
 	var atk := _stat(attacker, side, "atk") * _stage_mul(_atk_stage[side])
 	var dfn := _stat(defender, target, "def") * _stage_mul(_def_stage[target])
@@ -375,7 +395,13 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 	var relic_mul := Relics.damage_multiplier(move.type) if side == "player" else 1.0
 	var burn_mul := 0.75 if attacker.status == "burn" else 1.0
 	var taken_mul := Relics.damage_taken_multiplier() if target == "player" else 1.0
-	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul * burn_mul * taken_mul))
+	var trait_mul := 1.0
+	if attacker.trait_effect() == "low_hp_boost" and move.type in attacker.types() and attacker.hp * 3 <= attacker.max_hp():
+		trait_mul = 1.5
+	var damage := maxi(1, roundi(base * stab * eff * (crit_mul if crit else 1.0) * roll * relic_mul * burn_mul * taken_mul * trait_mul))
+	var sturdy := defender.trait_effect() == "sturdy" and defender.hp == defender.max_hp() and damage >= defender.hp and defender.hp > 1
+	if sturdy:
+		damage = defender.hp - 1
 	defender.hp = maxi(0, defender.hp - damage)
 	var endured := false
 	if target == "player" and defender.hp == 0 and not _endured and Relics.endures_once():
@@ -392,8 +418,28 @@ func _do_move(side: String, move_id: String, ev: Array) -> void:
 		ev.append(_ev(tr("NOT_VERY_EFFECTIVE")))
 	if endured:
 		ev.append(_ev(tr("TOCHE_ENDURE").format({"name": defender.display_name()})))
+	if sturdy:
+		ev.append(_ev(tr("TRAIT_STURDY").format({"name": _label(target), "trait": _trait_name(defender)})))
+	if trait_mul > 1.0:
+		ev.append(_trait_ev(side))
 	if move.has("status") and rng.randi_range(0, 99) < int(move.get("status_chance", 0)):
 		_inflict(target, move.status, ev, false)
+
+
+## Traits that act when a Puchamon comes out (Ladridera lowers the foe's attack).
+func _on_enter(side: String, ev: Array) -> void:
+	if _mon(side).trait_effect() == "intimidate":
+		ev.append(_trait_ev(side))
+		ev.append(_ev(_change_stage(_atk_stage, _other(side), -1, tr("STAT_ATTACK"))))
+
+
+func _trait_name(m: Monster) -> String:
+	return tr("TRAIT_" + m.trait_id().to_upper())
+
+
+## "{name}'s {trait}!" message.
+func _trait_ev(side: String) -> Dictionary:
+	return _ev(tr("TRAIT_TRIGGER").format({"name": _label(side), "trait": _trait_name(_mon(side))}))
 
 
 ## Attack or defense for damage, with your team's blessings and curses.
@@ -406,6 +452,8 @@ func _stat(m: Monster, side: String, which: String) -> float:
 
 
 func _change_stage(stages: Dictionary, side: String, delta: int, stat: String) -> String:
+	if delta < 0 and _mon(side).trait_effect() == "stat_drop_immune":
+		return tr("TRAIT_NO_DROP").format({"name": _label(side), "trait": _trait_name(_mon(side))})
 	var current: int = stages[side]
 	var next := clampi(current + delta, -4, 4)
 	if next == current:
@@ -425,6 +473,7 @@ func _check_faints(ev: Array) -> bool:
 			_def_stage.foe = 0
 			GameState.mark_seen(foe().species_id)
 			ev.append(_sync(tr("TRAINER_SENDS_OUT").format({"trainer": trainer.name, "name": foe().display_name()}), "foe_enter"))
+			_on_enter("foe", ev)
 		else:
 			outcome = Outcome.WON
 			_on_win(ev)

@@ -14,6 +14,7 @@ func _ready() -> void:
 	_test_relics()
 	_test_status()
 	_test_curses()
+	_test_traits()
 	_test_save_roundtrip()
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -62,7 +63,7 @@ func _test_wild_battle() -> void:
 	GameState.new_game("liandro", 1)
 	var b := BattleEngine.wild("pelusin", 3, _rng(1))
 	var ev := b.start()
-	_check(ev.size() == 2 and ev[0].anim == "foe_enter", "wild start events")
+	_check(ev.size() >= 2 and ev[0].anim == "foe_enter" and ev[1].anim == "player_enter", "wild start events")
 	var turns := 0
 	while b.outcome == BattleEngine.Outcome.ONGOING and turns < 30:
 		b.use_move(0)
@@ -275,6 +276,66 @@ func _test_curses() -> void:
 	_check(not Relics.offer(pool, 2, _rng(8)).has("bug"), "Bug en producción isn't offered to Pollo")
 	GameState.new_game("liandro", 1)
 	_check(Relics.offer(pool, 2, _rng(8)).has("bug"), "Bug en producción is offered to Liandro")
+
+
+func _test_traits() -> void:
+	var missing := []
+	for id in Data.species_db:
+		var sp := Data.species(id)
+		for key in ["trait", "hidden_trait"]:
+			if Data.trait_data(sp.get(key, "")).is_empty():
+				missing.append("%s.%s" % [id, key])
+	_check(missing.is_empty(), "every species has a trait and a hidden trait %s" % [missing])
+
+	# Ladridera (Gigi): the foe's attack drops when she comes out.
+	GameState.new_game("liandro", 1)
+	var b := BattleEngine.wild("pelusin", 3, _rng(21))
+	b.start()
+	_check(b._atk_stage.foe == -1, "Ladridera lowers the foe's attack at the start")
+
+	# Hay que respetar (Piedrolo, hidden): Mirada Fea doesn't lower its defense.
+	GameState.party[0] = Monster.create("gigi", 10)
+	GameState.party[0].moves = ["glare"]
+	b = BattleEngine.wild("piedrolo", 3, _rng(22))
+	b.foe().hidden = true
+	b.start()
+	b.use_move(0)
+	_check(b._def_stage.foe == 0, "Hay que respetar: nothing lowers Piedrolo's stats")
+
+	# Siestero (Plumazo): can't be put to sleep.
+	GameState.party[0] = Monster.create("plumazo", 10)
+	b = BattleEngine.wild("plumazo", 3, _rng(23))
+	b.foe().hidden = false
+	b.start()
+	var ev: Array = []
+	b._inflict("foe", "sleep", ev, true)
+	_check(b.foe().status == "", "Siestero: Plumazo can't fall asleep")
+
+	# Blindado (Crisportuga, hidden): survives a knockout hit from full HP.
+	GameState.party[0] = Monster.create("crisportuga", 3)
+	GameState.party[0].hidden = true
+	GameState.party[0].moves = ["harden"]
+	b = BattleEngine.against({"name": "Test", "team": [["leondrax", 40]], "reward": 0}, _rng(24))
+	b.start()
+	b.use_move(0)
+	_check(GameState.party[0].hp == 1, "Blindado: survives a huge hit with 1 HP (hp %d)" % GameState.party[0].hp)
+
+	# Consentida (Gigi, hidden): heals a bit at the end of each turn.
+	GameState.party[0] = Monster.create("gigi", 10)
+	GameState.party[0].hidden = true
+	GameState.party[0].hp = 5
+	GameState.party[0].moves = ["pump_up"]
+	b = BattleEngine.wild("pelusin", 2, _rng(25))
+	b.start()
+	# The foe sleeps through the turn so nothing else changes Gigi's HP.
+	b.foe().status = "sleep"
+	b.foe().sleep_turns = 3
+	var turn := b.use_move(0)
+	_check(GameState.party[0].hp > 5, "Consentida: HP went up (%d)" % GameState.party[0].hp)
+	_check(turn.any(func(e): return e.text == tr("TRAIT_REGEN").format({"name": "Gigi", "trait": tr("TRAIT_CONSENTIDA")})),
+			"Consentida heals at the end of the turn")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(GameState.party[0].to_dict()))
+	_check(Monster.from_dict(saved).hidden, "the hidden trait is saved")
 
 
 func _test_save_roundtrip() -> void:

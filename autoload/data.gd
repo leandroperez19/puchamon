@@ -17,6 +17,7 @@ var moves := {}
 var species_db := {}
 var trainers := {}
 var relics := {}
+var traits := {}
 
 
 func _ready() -> void:
@@ -26,6 +27,8 @@ func _ready() -> void:
 	species_db.erase("_comment")
 	trainers = _load_json("res://data/trainers.json")
 	relics = _load_json("res://data/relics.json")
+	traits = _load_json("res://data/traits.json")
+	traits.erase("_comment")
 	for key in relics.keys().filter(func(k): return k.begins_with("_")):
 		relics.erase(key)
 
@@ -59,6 +62,10 @@ func species(id: String) -> Dictionary:
 
 func move(id: String) -> Dictionary:
 	return moves.get(id, {})
+
+
+func trait_data(id: String) -> Dictionary:
+	return traits.get(id, {})
 
 
 ## Damage multiplier of an attack type against a (possibly dual-type) defender.
