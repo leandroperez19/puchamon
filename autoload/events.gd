@@ -372,6 +372,52 @@ func route3_mototaxi(map: WorldMap, _npc: Actor) -> void:
 	await _route_trainer(map, "route3_mototaxi", "mototaxi")
 
 
+# ---------------------------------------------------------------- Route 4
+
+func sign_route4(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_ROUTE4")
+
+
+func route4_north_block(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("ROUTE4_NORTH_BLOCK")
+
+
+## A mountain spring: your team rests (there's no Centro up here).
+func spring(_map: WorldMap, _npc: Actor) -> void:
+	GameState.heal_party()
+	Audio.play_sfx("heal")
+	await Dialog.say("SPRING_HEAL")
+
+
+## The Viejo pajúo again. You tell him you fought the Devil; now he's the one
+## who doesn't believe it.
+func route4_viejo(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("route4_viejo"):
+		await Dialog.say("ROUTE4_VIEJO_AFTER", "oldman")
+		return
+	GameState.set_flag("route4_viejo")
+	await Dialog.say("ROUTE4_VIEJO_HELLO", "oldman")
+	await Dialog.say("ROUTE4_VIEJO_TELL", GameState.player_id, "serious")
+	await Dialog.say("ROUTE4_VIEJO_DOUBT", "oldman")
+
+
+## The cachapera on Route 4: a blessing stand.
+func cachapa_stand(map: WorldMap, _npc: Actor) -> void:
+	await _blessing_stand(map, "stand_route4", "cachapera", "CACHAPA_")
+
+
+func route4_gallero(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route4_gallero", "gallero")
+
+
+func route4_pajarero(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route4_pajarero", "pajarero")
+
+
+func route4_excursionista(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route4_excursionista", "excursionista")
+
+
 # ---------------------------------------------------------------- Bello Monte
 
 const BLACK_MARKET_PRICE := 150

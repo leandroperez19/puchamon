@@ -822,3 +822,17 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   music ("Tension").
 - The landslide to Route 4 moved to the clearing's north exit.
 - Art: El Diablo (portraits + walk sheet) and Azabache are in.
+
+### M3 part 2c: Route 4, Montaña Baja (2026-11-03)
+- The Devil's clearing now leads north to Route 4: a winding mountain road
+  with boulders and pines, music "Ascension".
+- The Viejo pajúo again: you tell him you fought the Devil (the user's lines,
+  a nod to "Yo también canté con él"), and he doesn't believe you.
+- A cachapera's blessing stand, a spring that heals your team (no Centro up
+  here), and trainers: a gallero (Rockillo, Gallorock), a pajarero (Turpy,
+  Periku, Plumazo) and an excursionista (Piedrolo, Vireleaf, León).
+- Wild: Rockillo, Piedrolo, Turpy, Vireleaf, Plumazo, Periku, León, rare
+  Gallorock and Virefox (levels 19-23).
+- The road to El Progreso is closed («Obras en progreso desde 1998»; flag
+  progreso_open) until M3 part 3.
+- Art needed: the cachapera, the gallero, the pajarero, the excursionista.

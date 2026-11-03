@@ -29,7 +29,10 @@
 		"ruben": {"name": "Rubén", "team": [["bonifacio", 14], ["valentin", 16]], "reward": 300},
 		"route3_coplero": {"name": "Coplero", "team": [["leon", 17], ["plumazo", 16]], "reward": 260},
 		"route3_mototaxi": {"name": "Mototaxista", "team": [["tuteke", 16], ["ziksudo", 16], ["brasito", 17]], "reward": 260},
-		"diablo": {"name": "El Diablo", "team": [["zankilldor", 18], ["brasaurio", 19], ["azabache", 21]], "reward": 1200}
+		"diablo": {"name": "El Diablo", "team": [["zankilldor", 18], ["brasaurio", 19], ["azabache", 21]], "reward": 1200},
+		"route4_gallero": {"name": "Gallero", "team": [["rockillo", 20], ["gallorock", 22]], "reward": 320},
+		"route4_pajarero": {"name": "Pajarero", "team": [["turpy", 20], ["periku", 21], ["plumazo", 21]], "reward": 320},
+		"route4_excursionista": {"name": "Excursionista", "team": [["piedrolo", 21], ["vireleaf", 20], ["leon", 21]], "reward": 320}
 	},
 
 	"encounters": {
@@ -53,6 +56,17 @@
 			{"species": "brasito", "min": 14, "max": 16, "weight": 10},
 			{"species": "leon", "min": 16, "max": 18, "weight": 8},
 			{"species": "misu", "min": 18, "max": 18, "weight": 3}
+		],
+		"route4": [
+			{"species": "rockillo", "min": 19, "max": 21, "weight": 20},
+			{"species": "piedrolo", "min": 20, "max": 22, "weight": 15},
+			{"species": "turpy", "min": 19, "max": 21, "weight": 15},
+			{"species": "vireleaf", "min": 19, "max": 21, "weight": 12},
+			{"species": "plumazo", "min": 20, "max": 22, "weight": 12},
+			{"species": "periku", "min": 20, "max": 22, "weight": 8},
+			{"species": "leon", "min": 20, "max": 22, "weight": 8},
+			{"species": "gallorock", "min": 22, "max": 23, "weight": 3},
+			{"species": "virefox", "min": 22, "max": 23, "weight": 2}
 		],
 		"route1": [
 			{"species": "pelusin", "min": 3, "max": 5, "weight": 35},

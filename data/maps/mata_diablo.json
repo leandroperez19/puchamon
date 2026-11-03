@@ -67,22 +67,6 @@
 			]
 		}
 	],
-	"gates": [
-		{
-			"flag": "route4_open",
-			"cells": [
-				[
-					9,
-					0
-				],
-				[
-					10,
-					0
-				]
-			],
-			"event": "route3_north_block"
-		}
-	],
 	"warps": [
 		{
 			"at": [
@@ -107,6 +91,30 @@
 				1
 			],
 			"facing": "down"
+		},
+		{
+			"at": [
+				9,
+				0
+			],
+			"to": "route4",
+			"spawn": [
+				12,
+				28
+			],
+			"facing": "up"
+		},
+		{
+			"at": [
+				10,
+				0
+			],
+			"to": "route4",
+			"spawn": [
+				13,
+				28
+			],
+			"facing": "up"
 		}
 	],
 	"npcs": [

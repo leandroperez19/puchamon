@@ -458,6 +458,29 @@ func _run() -> void:
 	m = await _go("bello_monte", Vector2i(14, 23), "up")
 	_check(not _tinted(m), "after the dawn, the whole world is daytime again")
 
+	# Route 4: up the mountain from the Devil's clearing.
+	m = await _go("mata_diablo", Vector2i(9, 1), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("route4")
+	_check(m.id == "route4", "past the Devil's clearing, the road climbs to Route 4")
+	m = await _go("route4", Vector2i(13, 25), "right")
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.flag("route4_viejo"), "the Viejo pajúo doesn't believe you fought the Devil")
+	GameState.party[0].hp = 1
+	m = await _go("route4", Vector2i(3, 24), "down")
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.party[0].hp == GameState.party[0].max_hp(), "the mountain spring heals your team")
+	m = await _go("route4", Vector2i(20, 15), "right")
+	choice_queue = [0]
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.flag("stand_route4"), "the cachapera's stand gives a blessing")
+	choice_queue.clear()
+	m = await _go("route4", Vector2i(7, 1), "up")
+	_check(m.tile(Vector2i(7, 0)) == "R", "the road to El Progreso is still closed")
+
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
 	GameState.flags.erase("apagon_route1")
