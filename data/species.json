@@ -123,5 +123,8 @@
 		"evolves": {"into": "zankilldor", "level": 20}},
 	"zankilldor": {"name": "Zankilldor", "types": ["wind", "spooky"], "trait": "ojo_rojo", "hidden_trait": "bajon",
 		"base": [66, 90, 56, 100], "exp": 150, "catch_rate": 0.15,
-		"learnset": [[1, "picada"], [1, "gust"], [1, "injection"], [1, "spook"], [20, "night_howl"], [26, "peck"]]}
+		"learnset": [[1, "picada"], [1, "gust"], [1, "injection"], [1, "spook"], [20, "night_howl"], [26, "peck"]]},
+	"tuteke": {"name": "Tuteke", "types": ["volt"], "trait": "chispa", "hidden_trait": "suertudo",
+		"base": [44, 56, 44, 76], "exp": 64, "catch_rate": 0.4,
+		"learnset": [[1, "zap"], [1, "scratch"], [5, "corrientazo"], [9, "swipe"], [14, "thunder_coil"]]}
 }

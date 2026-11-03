@@ -6,7 +6,8 @@ extends SceneTree
 ## Usage (from the project folder):
 ##   godot --headless --script tools/white_to_magenta.gd -- <sheet> <out.png> <x> <y> <w> <h>
 ## Small white patches the fill can't reach (background trapped between legs)
-## are cleared too; big ones (wings, white fur) stay.
+## are cleared too; big ones (wings, white fur) stay. Add --keep-pockets for
+## creatures with small white parts of their own (claws, stripes).
 ## Add --all to turn every white pixel magenta (for dark creatures, where white
 ## gets trapped between wisps or fur).
 
@@ -17,7 +18,9 @@ const POCKET_MAX := 600
 func _init() -> void:
 	var a := Array(OS.get_cmdline_user_args())
 	var all := "--all" in a
+	var keep_pockets := "--keep-pockets" in a
 	a.erase("--all")
+	a.erase("--keep-pockets")
 	var img := Image.load_from_file(a[0])
 	img.convert(Image.FORMAT_RGBA8)
 	img = img.get_region(Rect2i(int(a[2]), int(a[3]), int(a[4]), int(a[5])).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
@@ -51,7 +54,8 @@ func _init() -> void:
 		stack.append(p + Vector2i.RIGHT)
 		stack.append(p + Vector2i.UP)
 		stack.append(p + Vector2i.DOWN)
-	_clear_pockets(img)
+	if not keep_pockets:
+		_clear_pockets(img)
 	img.save_png(a[1])
 	quit()
 

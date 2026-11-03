@@ -38,6 +38,7 @@
 			{"species": "voltilla", "min": 10, "max": 12, "weight": 10},
 			{"species": "bonifacio", "min": 9, "max": 11, "weight": 10},
 			{"species": "periku", "min": 10, "max": 12, "weight": 8},
+			{"species": "tuteke", "min": 10, "max": 12, "weight": 8},
 			{"species": "pulpocho", "min": 12, "max": 13, "weight": 5}
 		],
 		"route1": [
