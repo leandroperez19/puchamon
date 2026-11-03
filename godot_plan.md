@@ -807,3 +807,18 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - Art: Rafa, the coplero, the mototaxista and La Sayona (portraits) are in.
 - Jhosttyn (el Cuatrico): his door in Avenida Unda opens when you carry a
   curse, and he plays it away. The coplero hints at it. He plays the user's joropo.wav while he cures you.
+
+### M3 part 2b: La Mata del Diablo (2026-11-03)
+- Route 3's north exit leads to a clearing where El Diablo (Florentino y el
+  Diablo tribute) stands in the only gap of a hedge: a short contrapunteo,
+  then a battle (Zankilldor 18, Brasaurio 19, Azabache 21; Azabache is his
+  horse, Espanto/Fuego, can't be caught). Tuned by simulation: a lv 18-20
+  team wins often with a Water counter, rarely without; an all-Normal team
+  can't. The sign hints he fears holy water.
+- Beating him: "Está amaneciendo", he vanishes ("gone_after" on map NPCs),
+  you get the Copla de Florentino (15% less damage taken), and Route 3 plus
+  the clearing are daytime for good ("day_after" / "day_music" in the map).
+  No more Sayona in daylight. Own battle music ("Dark Castle") and clearing
+  music ("Tension").
+- The landslide to Route 4 moved to the clearing's north exit.
+- Art needed: El Diablo (sheet + walk), Azabache (front/back).

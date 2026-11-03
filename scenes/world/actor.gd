@@ -29,6 +29,7 @@ const LOOKS := {
 	"rafa": ["ef476f", "3d2c2e"],
 	"coplero": ["f1faee", "6d4c41"],
 	"mototaxi": ["118ab2", "212529"],
+	"diablo": ["1b1b1b", "9d0208"],
 }
 
 var cell := Vector2i.ZERO

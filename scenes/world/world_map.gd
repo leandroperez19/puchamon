@@ -37,6 +37,11 @@ func _ready() -> void:
 	id = GameState.map
 	data = Data._load_json("res://data/maps/%s.json" % id)
 	rows = data.get("rows", [])
+	# Night maps turn to day for good once their "day_after" flag is set (the
+	# night savanna dawns when you beat the Devil), with their "day_music".
+	if data.get("night", false) and GameState.flag(data.get("day_after", "-")):
+		data.night = false
+		data.music = data.get("day_music", data.get("music", ""))
 	_close_gates()
 	var ground := TileMapLayer.new()
 	var overlay := TileMapLayer.new()
@@ -63,7 +68,7 @@ func _ready() -> void:
 			for cell in g.cells:
 				things[Vector2i(cell[0], cell[1])] = g.event
 	for n in data.get("npcs", []):
-		if GameState.player_id not in n.get("hide_for", []):
+		if GameState.player_id not in n.get("hide_for", []) and not GameState.flag(n.get("gone_after", "-")):
 			_spawn_npc(n)
 	_spawn_player()
 	add_child(load("res://scenes/ui/touch_controls.gd").new())

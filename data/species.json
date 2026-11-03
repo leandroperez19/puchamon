@@ -148,5 +148,10 @@
 		"evolves": {"into": "virelion", "level": 32}},
 	"virelion": {"name": "Virelion", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "autocuidado",
 		"base": [90, 96, 80, 96], "exp": 220, "catch_rate": 0.05,
-		"learnset": [[1, "thorn_storm"], [1, "gust"], [1, "mango_biche"], [1, "peck"], [32, "vendaval"]]}
+		"learnset": [[1, "thorn_storm"], [1, "gust"], [1, "mango_biche"], [1, "peck"], [32, "vendaval"]]},
+
+	"_diablo": "El Diablo's horse (Florentino y el Diablo tribute). Only his: can't be caught.",
+	"azabache": {"name": "Azabache", "types": ["spooky", "fire"], "trait": "rugido_llanero", "hidden_trait": "furia_del_leon",
+		"base": [80, 88, 70, 84], "exp": 240, "catch_rate": 0,
+		"learnset": [[1, "night_howl"], [1, "blaze_rush"], [1, "quake_stomp"], [1, "pump_up"]]}
 }

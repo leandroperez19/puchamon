@@ -9,6 +9,7 @@
 	"toche": {"kind": "blessing", "endure_once": true},
 	"tizana": {"kind": "blessing", "cure_status_once": true},
 	"bug": {"kind": "blessing", "only": "liandro", "stat_swap_chance": 0.5, "crit_chance_add": 0.1},
+	"florentino": {"kind": "blessing", "damage_taken": 0.85},
 	"sayona_blessing": {"kind": "blessing", "type_damage": {"spooky": 1.3}},
 
 	"_curses": "Curses are forced, don't use a blessing slot, and last for `battles` battles.",

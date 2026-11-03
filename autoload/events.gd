@@ -305,7 +305,8 @@ func route3_enter(map: WorldMap, _npc: Actor) -> void:
 ## who flirted with Lubinoso; for the rest it's a roll each time you cross
 ## (once per visit), until she shows up. After that she leaves you alone.
 func sayona(map: WorldMap, _npc: Actor) -> void:
-	if GameState.flag("sayona_met") or map.has_meta("sayona_rolled"):
+	# After the Devil's defeat it's daytime: no Sayona.
+	if GameState.flag("sayona_met") or GameState.flag("beat_diablo") or map.has_meta("sayona_rolled"):
 		return
 	map.set_meta("sayona_rolled", true)
 	var flirted := GameState.flag("flirted_lubinoso")
@@ -322,6 +323,45 @@ func sayona(map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SAYONA_GONE")
 	Audio.play_music(map.data.get("music", ""))
 	SaveManager.autosave()
+
+
+## Money and a blessing for beating the Devil.
+const DIABLO_REWARD_BLESSING := "florentino"
+
+
+func sign_mata(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_MATA")
+
+
+## El Diablo, our tribute to Florentino y el Diablo: a contrapunteo, then a
+## Puchamon battle. Beat him and the sun comes up: he vanishes and the
+## savanna is daytime for good.
+func diablo(map: WorldMap, _npc: Actor) -> void:
+	var me := GameState.player_id
+	await Dialog.say("DIABLO_HELLO", "diablo", "happy")
+	await Dialog.say("DIABLO_REPLY", me, "serious")
+	await Dialog.say("DIABLO_COPLA", "diablo")
+	await Dialog.say("DIABLO_COPLA_REPLY", me, "serious")
+	await Dialog.say("DIABLO_FIGHT", "diablo", "serious")
+	var trainer: Dictionary = Data.trainers.trainers.diablo.duplicate()
+	trainer.name = tr("NAME_DIABLO")
+	trainer.taunt = tr("DIABLO_TAUNT")
+	if not alive(map):
+		return
+	if await map.trainer_battle(trainer, "diablo") != BattleEngine.Outcome.WON:
+		return
+	GameState.set_flag("beat_diablo")
+	await Dialog.say("DIABLO_LOSE", "diablo", "surprised")
+	Audio.stop_music()
+	await Dialog.say("DIABLO_DAWN")
+	Relics.pick(DIABLO_REWARD_BLESSING)
+	Audio.play_sfx("blessing")
+	await Dialog.say("RELIC_GOT", "", "", {"name": tr("RELIC_" + DIABLO_REWARD_BLESSING.to_upper())})
+	await Dialog.say("RELIC_%s_DESC" % DIABLO_REWARD_BLESSING.to_upper())
+	await Dialog.say("DIABLO_PALANTE", me, "happy")
+	if alive(map):
+		# Reload the clearing: daylight, and no Devil.
+		WorldMap.go(map.id, map.player.cell, map.player.facing)
 
 
 func route3_coplero(map: WorldMap, _npc: Actor) -> void:

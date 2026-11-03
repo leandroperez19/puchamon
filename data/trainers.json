@@ -28,7 +28,8 @@
 		"manuel": {"name": "Manuel", "team": [["pelusin", 13], ["voltilla", 14]], "reward": 300},
 		"ruben": {"name": "Rubén", "team": [["bonifacio", 14], ["valentin", 16]], "reward": 300},
 		"route3_coplero": {"name": "Coplero", "team": [["leon", 17], ["plumazo", 16]], "reward": 260},
-		"route3_mototaxi": {"name": "Mototaxista", "team": [["tuteke", 16], ["ziksudo", 16], ["brasito", 17]], "reward": 260}
+		"route3_mototaxi": {"name": "Mototaxista", "team": [["tuteke", 16], ["ziksudo", 16], ["brasito", 17]], "reward": 260},
+		"diablo": {"name": "El Diablo", "team": [["zankilldor", 18], ["brasaurio", 19], ["azabache", 21]], "reward": 1200}
 	},
 
 	"encounters": {

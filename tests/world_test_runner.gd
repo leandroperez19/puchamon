@@ -436,6 +436,18 @@ func _run() -> void:
 	await _wait_idle()
 	_check(GameState.curses.is_empty(), "Jhosttyn plays the curse away")
 
+	# La Mata del Diablo: the Devil blocks the only gap; beat him and it dawns.
+	m = await _go("mata_diablo", Vector2i(9, 7), "up")
+	_check(m.npcs.has(Vector2i(9, 6)) and m.is_blocked(Vector2i(10, 6)), "the Devil stands in the only gap of the hedge")
+	GameState.party[0] = Monster.create("alpha", 60)
+	GameState.relics.clear()
+	_tap("accept")
+	m = await _wait_for_map("mata_diablo", m)
+	_check(GameState.flag("beat_diablo") and GameState.relics.has("florentino"), "beat the Devil, got the Copla de Florentino")
+	_check(not m.npcs.has(Vector2i(9, 6)) and not m.data.get("night", true), "at dawn the Devil is gone and the clearing is daytime")
+	m = await _go("route3", Vector2i(12, 26), "up")
+	_check(not m.data.get("night", true), "the savanna stays daytime after the Devil")
+
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
 	GameState.flags.erase("apagon_route1")

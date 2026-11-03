@@ -4,6 +4,9 @@ extends CanvasLayer
 ## events it returns and asks the player for commands.
 ## Usage: var outcome := await BattleScene.run(self, engine, "pollo")
 
+## Trainers with their own battle music (assets/audio/music/<track>.ogg).
+const SPECIAL_TRACKS := {"lubinoso": "battle_flirt", "diablo": "battle_diablo"}
+
 signal finished(outcome: int)
 
 const FOE_POS := Vector2(322, 32)
@@ -51,7 +54,7 @@ func _ready() -> void:
 	if engine.is_wild():
 		Audio.play_track("battle_wild")
 	else:
-		Audio.play_track("battle_flirt" if trainer_sprite == "lubinoso" else "battle_trainer")
+		Audio.play_track(SPECIAL_TRACKS.get(trainer_sprite, "battle_trainer"))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_loop()

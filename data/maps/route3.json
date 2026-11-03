@@ -3,6 +3,8 @@
 	"name": "Ruta 3: Sabana de Noche",
 	"music": "res://assets/audio/music/route_night.ogg",
 	"night": true,
+	"day_after": "beat_diablo",
+	"day_music": "res://assets/audio/music/route.ogg",
 	"encounters": "route3",
 	"on_enter": "route3_enter",
 	"rows": [
@@ -88,22 +90,6 @@
 			]
 		}
 	],
-	"gates": [
-		{
-			"flag": "route4_open",
-			"cells": [
-				[
-					12,
-					0
-				],
-				[
-					13,
-					0
-				]
-			],
-			"event": "route3_north_block"
-		}
-	],
 	"warps": [
 		{
 			"at": [
@@ -128,6 +114,30 @@
 				1
 			],
 			"facing": "down"
+		},
+		{
+			"at": [
+				12,
+				0
+			],
+			"to": "mata_diablo",
+			"spawn": [
+				9,
+				14
+			],
+			"facing": "up"
+		},
+		{
+			"at": [
+				13,
+				0
+			],
+			"to": "mata_diablo",
+			"spawn": [
+				10,
+				14
+			],
+			"facing": "up"
 		}
 	],
 	"triggers": [
