@@ -297,6 +297,16 @@
 			"hide_for": [
 				"pollo"
 			]
+		},
+		{
+			"id": "north_neighbor",
+			"look": "neighbor",
+			"at": [
+				23,
+				3
+			],
+			"facing": "right",
+			"event": "bm_north_neighbor"
 		}
 	],
 	"things": [

@@ -261,7 +261,13 @@ const SAYONA_CHANCE := 0.35
 
 
 func bm_north_gate(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("BM_NORTH_GATE")
+	await Dialog.say("BM_NORTH_GATE", "neighbor")
+
+
+## The neighbor by the road north: the gate warning, or once you have the
+## chapa, a warning about Dracula's car.
+func bm_north_neighbor(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("BM_NORTH_DRACULA" if GameState.flag("badge_bellomonte") else "BM_NORTH_GATE", "neighbor")
 
 
 func sign_route3(_map: WorldMap, _npc: Actor) -> void:
