@@ -113,5 +113,8 @@
 		"evolves": {"into": "gallorock", "level": 18}},
 	"gallorock": {"name": "Gallorock", "types": ["earth", "wind"], "trait": "cascara_dura", "hidden_trait": "macho_alfa",
 		"base": [74, 94, 86, 64], "exp": 150, "catch_rate": 0.2,
-		"learnset": [[1, "pebble_throw"], [1, "cluck"], [1, "peck"], [1, "shell_bash"], [18, "quake_stomp"], [24, "gust"]]}
+		"learnset": [[1, "pebble_throw"], [1, "cluck"], [1, "peck"], [1, "shell_bash"], [18, "quake_stomp"], [24, "gust"]]},
+	"periku": {"name": "Periku", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "suertudo",
+		"base": [54, 62, 50, 80], "exp": 68, "catch_rate": 0.35,
+		"learnset": [[1, "leaf_toss"], [1, "peck"], [6, "gust"], [10, "chinchorro"], [15, "thorn_storm"]]}
 }
