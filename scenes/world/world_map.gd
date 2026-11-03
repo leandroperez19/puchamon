@@ -23,6 +23,12 @@ var rng := RandomNumberGenerator.new()
 var _entities: Node2D
 
 
+## The whole world is night from the Silbón's first whistle (entering the
+## night savanna) until you beat the Devil at dawn. Interiors stay lit.
+static func world_is_night() -> bool:
+	return GameState.flag("route3_visited") and not GameState.flag("beat_diablo")
+
+
 ## Changes area with a fade. Also used by events (warps, blackout, game load).
 static func go(map_id: String, at: Vector2i, facing := "down") -> void:
 	GameState.map = map_id
@@ -57,7 +63,7 @@ func _ready() -> void:
 		for cell in t.cells:
 			triggers[Vector2i(cell[0], cell[1])] = t.event
 	# Night maps get a dark blue tint (the dialog and menus aren't affected).
-	if data.get("night", false):
+	if data.get("night", false) or (world_is_night() and not rows.any(func(r): return "X" in r)):
 		var tint := CanvasModulate.new()
 		tint.color = NIGHT_TINT
 		add_child(tint)

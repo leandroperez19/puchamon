@@ -89,6 +89,10 @@ func _wait_for_map(map_id: String, old: Node = null) -> WorldMap:
 	return m
 
 
+func _tinted(m: WorldMap) -> bool:
+	return m.get_children().any(func(c): return c is CanvasModulate)
+
+
 ## Where a map's "thing" with this event is.
 func _thing_cell(map_id: String, event: String) -> Vector2i:
 	for t in Data._load_json("res://data/maps/%s.json" % map_id).get("things", []):
@@ -406,6 +410,10 @@ func _run() -> void:
 	m = await _wait_for_map("route3")
 	_check(m.id == "route3" and m.data.get("night", false) and GameState.flag("route3_visited"),
 			"Route 3: the night savanna, and the Silbón whistled (cursed: %s)" % Relics.has_curse("silbon"))
+	m = await _go("bello_monte", Vector2i(14, 23), "up")
+	_check(_tinted(m), "after the whistle, night falls on the whole world (Bello Monte)")
+	m = await _go("heal_center_bellomonte", Vector2i(5, 4), "up")
+	_check(not _tinted(m), "indoors stays lit at night")
 
 	# The Sayona always comes for whoever flirted with Lubinoso.
 	GameState.set_flag("flirted_lubinoso")
@@ -447,6 +455,8 @@ func _run() -> void:
 	_check(not m.npcs.has(Vector2i(9, 6)) and not m.data.get("night", true), "at dawn the Devil is gone and the clearing is daytime")
 	m = await _go("route3", Vector2i(12, 26), "up")
 	_check(not m.data.get("night", true), "the savanna stays daytime after the Devil")
+	m = await _go("bello_monte", Vector2i(14, 23), "up")
+	_check(not _tinted(m), "after the dawn, the whole world is daytime again")
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
