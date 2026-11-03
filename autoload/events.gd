@@ -68,7 +68,8 @@ func door_locked(_map: WorldMap, _npc: Actor) -> void:
 
 
 ## The house by the start: a nod to a friend who plays cuatro in the orchestra.
-const JOROPO := "res://assets/audio/music/joropo.ogg"
+## Jhosttyn's joropo: whichever of these exists.
+const JOROPO_FILES := ["res://assets/audio/music/joropo.ogg", "res://assets/audio/music/joropo.wav"]
 
 
 ## Jhosttyn's house ("el Cuatrico", he plays cuatro in the national
@@ -80,10 +81,11 @@ func door_cuatro(map: WorldMap, _npc: Actor) -> void:
 		return
 	await Dialog.say("JHOSTTYN_OPENS")
 	await Dialog.say("JHOSTTYN_HELLO", "jhosttyn")
-	# A real joropo while he plays, if we have one (assets/audio/music/joropo.ogg).
-	var joropo := ResourceLoader.exists(JOROPO)
+	# A real joropo while he plays, if we have one.
+	var found := JOROPO_FILES.filter(func(f): return ResourceLoader.exists(f))
+	var joropo := not found.is_empty()
 	if joropo:
-		Audio.play_music(JOROPO, 0.2)
+		Audio.play_music(found[0], 0.2)
 	else:
 		Audio.play_sfx("blessing")
 	await Dialog.say("JHOSTTYN_PLAYS")
