@@ -821,4 +821,4 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   No more Sayona in daylight. Own battle music ("Dark Castle") and clearing
   music ("Tension").
 - The landslide to Route 4 moved to the clearing's north exit.
-- Art needed: El Diablo (sheet + walk), Azabache (front/back).
+- Art: El Diablo (portraits + walk sheet) and Azabache are in.
