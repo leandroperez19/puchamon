@@ -271,15 +271,17 @@ func route3_enter(map: WorldMap, _npc: Actor) -> void:
 	SaveManager.autosave()
 
 
-## The Sayona, where the road bends. She always comes for anyone who flirted
-## with Lubinoso; for the rest it's a gamble, once.
+## The Sayona, across the middle of the savanna. She always comes for anyone
+## who flirted with Lubinoso; for the rest it's a roll each time you cross
+## (once per visit), until she shows up. After that she leaves you alone.
 func sayona(map: WorldMap, _npc: Actor) -> void:
-	if GameState.flag("sayona_route3"):
+	if GameState.flag("sayona_met") or map.has_meta("sayona_rolled"):
 		return
-	GameState.set_flag("sayona_route3")
+	map.set_meta("sayona_rolled", true)
 	var flirted := GameState.flag("flirted_lubinoso")
 	if not flirted and map.rng.randf() >= SAYONA_CHANCE:
 		return
+	GameState.set_flag("sayona_met")
 	Audio.stop_music()
 	Audio.play_sfx("sayona")
 	await Dialog.say("SAYONA_APPEARS")

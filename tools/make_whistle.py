@@ -1,6 +1,9 @@
 """Synthesizes the Silbón's whistle: do-re-mi-fa-sol-la-si going up, breathy
 and wavering. Writes a far (quiet, echoing) and a near (loud, dry) version.
 Run from the project folder: python tools/make_whistle.py
+
+NOTE: the game now uses the user's own recorded whistles in those two files.
+Running this overwrites them; only use it to get the synthesized ones back.
 """
 import math
 import random

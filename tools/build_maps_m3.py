@@ -172,8 +172,8 @@ save("data/maps/route3.json", {
         {"at": [12, 29], "to": "bello_monte", "spawn": [24, 1], "facing": "down"},
         {"at": [13, 29], "to": "bello_monte", "spawn": [25, 1], "facing": "down"},
     ],
-    # The Sayona waits where the road bends.
-    "triggers": [{"cells": [[7, 12], [8, 12]], "event": "sayona"}],
+    # The Sayona: the whole row across the middle, so nobody slips past her.
+    "triggers": [{"cells": [[x, 12] for x in range(1, W - 1)], "event": "sayona"}],
     "npcs": [
         {"id": "rafa", "look": "rafa", "at": [5, 17], "facing": "right", "event": "rafa_stand"},
         {"id": "coplero", "look": "coplero", "at": [14, 19], "facing": "left", "event": "route3_coplero"},

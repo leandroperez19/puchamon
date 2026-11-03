@@ -407,6 +407,10 @@ func _run() -> void:
 	await _wait_idle()
 	_check(Relics.has_curse("sayona"), "the Sayona curses whoever flirted with Lubinoso")
 	GameState.curses.clear()
+	m = await _go("route3", Vector2i(7, 13), "up")
+	await _hold("move_up", 0.3)
+	await _wait_idle()
+	_check(not Relics.has_curse("sayona"), "once met, the Sayona doesn't come back")
 
 	# Rafa, the perrocalientero: a blessing stand.
 	m = await _go("route3", Vector2i(6, 17), "left")
