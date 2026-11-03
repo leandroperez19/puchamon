@@ -90,7 +90,7 @@ func door_cuatro(map: WorldMap, _npc: Actor) -> void:
 		Audio.play_sfx("blessing")
 	await Dialog.say("JHOSTTYN_PLAYS")
 	GameState.curses.clear()
-	await Dialog.say("JHOSTTYN_CURED", "jhosttyn")
+	await Dialog.say("JHOSTTYN_CURED", "jhosttyn", "happy")
 	if joropo:
 		Audio.play_music(map.data.get("music", ""))
 	SaveManager.autosave()

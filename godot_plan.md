@@ -806,4 +806,4 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   route4_open).
 - Art: Rafa, the coplero, the mototaxista and La Sayona (portraits) are in.
 - Jhosttyn (el Cuatrico): his door in Avenida Unda opens when you carry a
-  curse, and he plays it away. The coplero hints at it. Jhosttyn has no art yet.
+  curse, and he plays it away. The coplero hints at it. He plays the user's joropo.wav while he cures you.
