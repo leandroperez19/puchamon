@@ -835,4 +835,4 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   Gallorock and Virefox (levels 19-23).
 - The road to El Progreso is closed («Obras en progreso desde 1998»; flag
   progreso_open) until M3 part 3.
-- Art needed: the cachapera, the gallero, the pajarero, the excursionista.
+- Art: the cachapera, the gallero, the pajarero and the excursionista are in.
