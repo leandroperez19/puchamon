@@ -138,7 +138,10 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 					_put(ground, c, 6, PLAZA)
 					entities.add_child(stamp("statue", c + Vector2i.UP))
 				"R":
-					_put(ground, c, 1, Vector2i(1, 8))
+					# Dirt under roadblocks on a road; grass under boulders in a field.
+					var on_road := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
+							func(d): return map.tile(c + d) in ["_", "D"])
+					_put(ground, c, 1, Vector2i(1, 8) if on_road else GRASS[h % GRASS.size()])
 					_put(overlay, c, 2, ROCK)
 				"w", "C", "X", "O":
 					_put(ground, c, 6, WOOD)
