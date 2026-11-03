@@ -33,5 +33,6 @@
 	"alpha_howl": {"type": "spooky", "power": 90, "accuracy": 85},
 	"gust": {"type": "wind", "power": 40, "accuracy": 100},
 	"peck": {"type": "wind", "power": 55, "accuracy": 95},
-	"picada": {"type": "wind", "power": 45, "accuracy": 100, "status": "poison", "status_chance": 30}
+	"picada": {"type": "wind", "power": 45, "accuracy": 100, "status": "poison", "status_chance": 30},
+	"picado_celestial": {"type": "volt", "power": 85, "accuracy": 90, "status": "paralysis", "status_chance": 10}
 }

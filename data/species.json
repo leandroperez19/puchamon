@@ -126,5 +126,14 @@
 		"learnset": [[1, "picada"], [1, "gust"], [1, "injection"], [1, "spook"], [20, "night_howl"], [26, "peck"]]},
 	"tuteke": {"name": "Tuteke", "types": ["volt"], "trait": "chispa", "hidden_trait": "suertudo",
 		"base": [44, 56, 44, 76], "exp": 64, "catch_rate": 0.4,
-		"learnset": [[1, "zap"], [1, "scratch"], [5, "corrientazo"], [9, "swipe"], [14, "thunder_coil"]]}
+		"learnset": [[1, "zap"], [1, "scratch"], [5, "corrientazo"], [9, "swipe"], [14, "thunder_coil"]]},
+
+	"_g8": "El G8's idea, inspired by the turpial (Venezuela's national bird): Turpy evolves into Leitur.",
+	"turpy": {"name": "Turpy", "types": ["volt", "wind"], "trait": "macho_alfa", "hidden_trait": "chispa",
+		"base": [48, 62, 44, 84], "exp": 66, "catch_rate": 0.35,
+		"learnset": [[1, "peck"], [1, "glare"], [5, "zap"], [9, "gust"], [13, "corrientazo"], [17, "thunder_coil"]],
+		"evolves": {"into": "leitur", "level": 22}},
+	"leitur": {"name": "Leitur", "types": ["volt", "wind"], "trait": "macho_alfa", "hidden_trait": "chispa",
+		"base": [70, 104, 64, 118], "exp": 160, "catch_rate": 0.1,
+		"learnset": [[1, "peck"], [1, "zap"], [1, "gust"], [1, "thunder_coil"], [22, "picado_celestial"]]}
 }
