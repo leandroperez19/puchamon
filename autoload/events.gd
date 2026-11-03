@@ -230,6 +230,76 @@ func _route_trainer(map: WorldMap, trainer_id: String, who: String) -> void:
 		await Dialog.say(key + "_WIN", who)
 
 
+# ---------------------------------------------------------------- Route 3
+
+## Chance the Sayona shows up for someone who didn't flirt with Lubinoso.
+const SAYONA_CHANCE := 0.35
+
+
+func bm_north_gate(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("BM_NORTH_GATE")
+
+
+func sign_route3(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_ROUTE3")
+
+
+func route3_north_block(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("ROUTE3_NORTH_BLOCK")
+
+
+## First time on the night savanna: the Silbón whistles. Legend says that
+## when he sounds far away he's close (curse), and when he sounds close he's
+## far (nothing happens).
+func route3_enter(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("route3_visited"):
+		return
+	GameState.set_flag("route3_visited")
+	await Dialog.say("ROUTE3_INTRO")
+	var near := map.rng.randf() < 0.5
+	Audio.stop_music()
+	Audio.play_sfx("silbon_near" if near else "silbon_far")
+	await Dialog.say("SILBON_HEAR_NEAR" if near else "SILBON_HEAR_FAR")
+	if near:
+		await Dialog.say("SILBON_SAFE")
+	else:
+		await Dialog.say("SILBON_CURSED")
+		Relics.add_curse("silbon")
+		await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_SILBON")})
+		await Dialog.say("RELIC_SILBON_DESC")
+	Audio.play_music(map.data.get("music", ""))
+	SaveManager.autosave()
+
+
+## The Sayona, where the road bends. She always comes for anyone who flirted
+## with Lubinoso; for the rest it's a gamble, once.
+func sayona(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("sayona_route3"):
+		return
+	GameState.set_flag("sayona_route3")
+	var flirted := GameState.flag("flirted_lubinoso")
+	if not flirted and map.rng.randf() >= SAYONA_CHANCE:
+		return
+	Audio.stop_music()
+	Audio.play_sfx("sayona")
+	await Dialog.say("SAYONA_APPEARS")
+	await Dialog.say("SAYONA_FLIRTED" if flirted else "SAYONA_LINE", "sayona")
+	Relics.add_curse("sayona")
+	await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_SAYONA")})
+	await Dialog.say("RELIC_SAYONA_DESC")
+	await Dialog.say("SAYONA_GONE")
+	Audio.play_music(map.data.get("music", ""))
+	SaveManager.autosave()
+
+
+func route3_coplero(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route3_coplero", "coplero")
+
+
+func route3_mototaxi(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route3_mototaxi", "mototaxi")
+
+
 # ---------------------------------------------------------------- Bello Monte
 
 const BLACK_MARKET_PRICE := 150
@@ -331,10 +401,21 @@ func black_market(map: WorldMap, _npc: Actor) -> void:
 
 ## Blessing spot: pick 1 of 3 (plan 2.4). Once per save.
 func arepa_stand(map: WorldMap, _npc: Actor) -> void:
-	if GameState.flag("stand_route1"):
-		await Dialog.say("STAND_DONE", "arepera")
+	await _blessing_stand(map, "stand_route1", "arepera", "STAND_")
+
+
+## Rafa, the perrocalientero on Route 3.
+func rafa_stand(map: WorldMap, _npc: Actor) -> void:
+	await _blessing_stand(map, "stand_route3", "rafa", "RAFA_")
+
+
+## A food stand that's out of food but has blessings: pick 1 of 3, once per
+## save. Lines: <prefix>HELLO, <prefix>TAKE, <prefix>DONE.
+func _blessing_stand(map: WorldMap, flag: String, who: String, prefix: String) -> void:
+	if GameState.flag(flag):
+		await Dialog.say(prefix + "DONE", who)
 		return
-	await Dialog.say("STAND_HELLO", "arepera", "happy")
+	await Dialog.say(prefix + "HELLO", who, "happy")
 	var offer := Relics.offer(STAND_POOL, 3, map.rng)
 	var labels := offer.map(func(id): return tr("RELIC_" + id.to_upper()))
 	var i: int = await _pick_relic(offer)
@@ -344,13 +425,13 @@ func arepa_stand(map: WorldMap, _npc: Actor) -> void:
 	if Data.relics[id].get("on_pick", {}).has("unlock_hidden"):
 		lines.append_array(await _unlock_hidden())
 	Audio.play_sfx("blessing")
-	GameState.set_flag("stand_route1")
+	GameState.set_flag(flag)
 	await Dialog.say("RELIC_GOT", "", "", {"name": labels[i]})
 	for l in lines:
 		await Dialog.say(l)
 	if dropped != "" and not Data.relics[id].get("instant", false):
 		await Dialog.say("RELIC_REPLACED", "", "", {"name": tr("RELIC_" + dropped.to_upper())})
-	await Dialog.say("STAND_TAKE", "arepera", "happy")
+	await Dialog.say(prefix + "TAKE", who, "happy")
 	SaveManager.autosave()
 
 
@@ -527,6 +608,8 @@ func _flirt(map: WorldMap) -> void:
 	if GameState.player_id == "pollo":
 		await _pollo_breakup()
 		return
+	# The Sayona remembers this (Route 3).
+	GameState.set_flag("flirted_lubinoso")
 	var own_line := "FLIRT_LINE." + GameState.player_id
 	if tr(own_line) != own_line:
 		await Dialog.say(own_line, GameState.player_id, "happy")

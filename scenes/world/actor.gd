@@ -26,6 +26,9 @@ const LOOKS := {
 	"ziuling": ["ffafcc", "1b1b1b"],
 	"perra": ["c9a26b", "7f5539"],
 	"ruben": ["06d6a0", "3d2c2e"],
+	"rafa": ["ef476f", "3d2c2e"],
+	"coplero": ["f1faee", "6d4c41"],
+	"mototaxi": ["118ab2", "212529"],
 }
 
 var cell := Vector2i.ZERO

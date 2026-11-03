@@ -7,6 +7,7 @@ extends Node2D
 const SCENE := "res://scenes/world/world_map.tscn"
 const ENCOUNTER_CHANCE := 0.12
 const VIEW := Vector2i(480, 270)
+const NIGHT_TINT := Color(0.33, 0.39, 0.7)
 
 var id := ""
 var data := {}
@@ -15,6 +16,8 @@ var player: Player
 var npcs := {}
 var things := {}
 var warps := {}
+## Cells that run an event when you step on them (map "triggers").
+var triggers := {}
 var rng := RandomNumberGenerator.new()
 
 var _entities: Node2D
@@ -45,6 +48,14 @@ func _ready() -> void:
 	Tiles.render(self, ground, overlay, _entities)
 	for w in data.get("warps", []):
 		warps[Vector2i(w.at[0], w.at[1])] = w
+	for t in data.get("triggers", []):
+		for cell in t.cells:
+			triggers[Vector2i(cell[0], cell[1])] = t.event
+	# Night maps get a dark blue tint (the dialog and menus aren't affected).
+	if data.get("night", false):
+		var tint := CanvasModulate.new()
+		tint.color = NIGHT_TINT
+		add_child(tint)
 	for t in data.get("things", []):
 		things[Vector2i(t.at[0], t.at[1])] = t.event
 	for g in data.get("gates", []):
@@ -136,6 +147,9 @@ func _on_stepped(c: Vector2i) -> void:
 		player.frozen = true
 		Audio.play_sfx("door")
 		WorldMap.go(w.to, Vector2i(w.spawn[0], w.spawn[1]), w.get("facing", "down"))
+		return
+	if triggers.has(c):
+		await run_event(triggers[c])
 		return
 	if tile(c) == "," and data.has("encounters") and rng.randf() < ENCOUNTER_CHANCE:
 		var pick := Data.random_encounter(data.encounters, rng)

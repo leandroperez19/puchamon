@@ -386,6 +386,36 @@ func _run() -> void:
 	_check(Dialog._text.text.begins_with("«Puente") or Dialog._text.text.begins_with("Alguien"), "the bridge sign reads (%s)" % Dialog._text.text.left(30))
 	await _wait_idle()
 
+	# Route 3: Bello Monte's road north needs its chapa; then the night savanna,
+	# where the Silbón whistles the first time.
+	GameState.flags.erase("badge_bellomonte")
+	m = await _go("bello_monte", Vector2i(24, 1), "up")
+	_check(m.tile(Vector2i(24, 0)) == "R", "Bello Monte: the road north is closed without the chapa")
+	GameState.set_flag("badge_bellomonte")
+	GameState.curses.clear()
+	m = await _go("bello_monte", Vector2i(24, 1), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("route3")
+	_check(m.id == "route3" and m.data.get("night", false) and GameState.flag("route3_visited"),
+			"Route 3: the night savanna, and the Silbón whistled (cursed: %s)" % Relics.has_curse("silbon"))
+
+	# The Sayona always comes for whoever flirted with Lubinoso.
+	GameState.set_flag("flirted_lubinoso")
+	GameState.curses.clear()
+	m = await _go("route3", Vector2i(7, 13), "up")
+	await _hold("move_up", 0.3)
+	await _wait_idle()
+	_check(Relics.has_curse("sayona"), "the Sayona curses whoever flirted with Lubinoso")
+	GameState.curses.clear()
+
+	# Rafa, the perrocalientero: a blessing stand.
+	m = await _go("route3", Vector2i(6, 17), "left")
+	choice_queue = [0]
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.flag("stand_route3"), "Rafa's stand gives a blessing")
+	choice_queue.clear()
+
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
 	GameState.flags.erase("apagon_route1")

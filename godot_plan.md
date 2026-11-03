@@ -788,3 +788,20 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - Each new route gets a food vendor offering a pick of 3 blessings, like the
   arepa lady on Route 1. Route 3 (night): Rafa, the perrocalientero ("¿Con
   todo, corazón?"). Route 4: a cachapera. Later: raspadero, guarapo guy.
+
+### M3 part 2a: Route 3, Sabana de Noche (2026-11-02)
+- Bello Monte's road north (top right) opens with its chapa and leads to
+  Route 3: a night map ("night": true in the map JSON tints it dark blue),
+  music "Dark Forest".
+- The Silbón: the first time you enter, his whistle plays (tools/
+  make_whistle.py synthesizes do-re-mi-fa-sol-la-si). Close-sounding = he's
+  far, nothing happens; far-sounding = he's near, curse.
+- The Sayona: a step trigger at the bend ("triggers" in the map JSON). Always
+  for anyone who flirted with Lubinoso (flag flirted_lubinoso), 35% otherwise,
+  once per save.
+- Rafa the perrocalientero: a blessing stand (Events._blessing_stand, shared
+  with the arepa lady). Trainers: a coplero and a mototaxista. Night
+  encounters: Ziksudo, Bonifacio, Tuteke, Brasito, León, rare La Misu...
+- The road north (to Route 4) is blocked by a landslide for now (flag
+  route4_open).
+- Art needed: Rafa, the coplero, the mototaxista, La Sayona (portrait).

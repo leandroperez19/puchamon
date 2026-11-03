@@ -26,7 +26,9 @@
 		"route2_fisher": {"name": "Pescador", "team": [["gotin", 11], ["charcoto", 12]], "reward": 220},
 		"route2_girl": {"name": "Muchacha del río", "team": [["plumazo", 11], ["brotito", 12]], "reward": 220},
 		"manuel": {"name": "Manuel", "team": [["pelusin", 13], ["voltilla", 14]], "reward": 300},
-		"ruben": {"name": "Rubén", "team": [["bonifacio", 14], ["valentin", 16]], "reward": 300}
+		"ruben": {"name": "Rubén", "team": [["bonifacio", 14], ["valentin", 16]], "reward": 300},
+		"route3_coplero": {"name": "Coplero", "team": [["leon", 17], ["plumazo", 16]], "reward": 260},
+		"route3_mototaxi": {"name": "Mototaxista", "team": [["tuteke", 16], ["ziksudo", 16], ["brasito", 17]], "reward": 260}
 	},
 
 	"encounters": {
@@ -40,6 +42,16 @@
 			{"species": "periku", "min": 10, "max": 12, "weight": 8},
 			{"species": "tuteke", "min": 10, "max": 12, "weight": 8},
 			{"species": "pulpocho", "min": 12, "max": 13, "weight": 5}
+		],
+		"route3": [
+			{"species": "ziksudo", "min": 14, "max": 17, "weight": 25},
+			{"species": "pelusin", "min": 14, "max": 16, "weight": 12},
+			{"species": "charcoto", "min": 14, "max": 16, "weight": 12},
+			{"species": "bonifacio", "min": 14, "max": 16, "weight": 12},
+			{"species": "tuteke", "min": 15, "max": 17, "weight": 10},
+			{"species": "brasito", "min": 14, "max": 16, "weight": 10},
+			{"species": "leon", "min": 16, "max": 18, "weight": 8},
+			{"species": "misu", "min": 18, "max": 18, "weight": 3}
 		],
 		"route1": [
 			{"species": "pelusin", "min": 3, "max": 5, "weight": 35},

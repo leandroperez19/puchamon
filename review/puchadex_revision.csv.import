@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cgpw3wxll6gj7"
+
+[deps]
+
+files=["res://review/puchadex_revision.Nombre.translation", "res://review/puchadex_revision.Tipo.translation", "res://review/puchadex_revision.Evoluciona a.translation", "res://review/puchadex_revision.Texto actual del Puchadex.translation"]
+
+source_file="res://review/puchadex_revision.csv"
+dest_files=["res://review/puchadex_revision.Nombre.translation", "res://review/puchadex_revision.Tipo.translation", "res://review/puchadex_revision.Evoluciona a.translation", "res://review/puchadex_revision.Texto actual del Puchadex.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
