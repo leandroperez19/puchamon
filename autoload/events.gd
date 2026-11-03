@@ -68,19 +68,29 @@ func door_locked(_map: WorldMap, _npc: Actor) -> void:
 
 
 ## The house by the start: a nod to a friend who plays cuatro in the orchestra.
+const JOROPO := "res://assets/audio/music/joropo.ogg"
+
+
 ## Jhosttyn's house ("el Cuatrico", he plays cuatro in the national
 ## orchestra). Locked, unless you carry a curse: then he opens and plays the
 ## mal de ojo away. The coplero on Route 3 hints at it.
-func door_cuatro(_map: WorldMap, _npc: Actor) -> void:
+func door_cuatro(map: WorldMap, _npc: Actor) -> void:
 	if GameState.curses.is_empty():
 		await Dialog.say("DOOR_CUATRO")
 		return
 	await Dialog.say("JHOSTTYN_OPENS")
 	await Dialog.say("JHOSTTYN_HELLO", "jhosttyn")
-	Audio.play_sfx("blessing")
+	# A real joropo while he plays, if we have one (assets/audio/music/joropo.ogg).
+	var joropo := ResourceLoader.exists(JOROPO)
+	if joropo:
+		Audio.play_music(JOROPO, 0.2)
+	else:
+		Audio.play_sfx("blessing")
 	await Dialog.say("JHOSTTYN_PLAYS")
 	GameState.curses.clear()
 	await Dialog.say("JHOSTTYN_CURED", "jhosttyn")
+	if joropo:
+		Audio.play_music(map.data.get("music", ""))
 	SaveManager.autosave()
 
 
