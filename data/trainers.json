@@ -32,7 +32,10 @@
 		"diablo": {"name": "El Diablo", "team": [["zankilldor", 18], ["brasaurio", 19], ["azabache", 21]], "reward": 1200},
 		"route4_gallero": {"name": "Gallero", "team": [["rockillo", 20], ["gallorock", 22]], "reward": 320},
 		"route4_pajarero": {"name": "Pajarero", "team": [["turpy", 20], ["periku", 21], ["plumazo", 21]], "reward": 320},
-		"route4_excursionista": {"name": "Excursionista", "team": [["piedrolo", 21], ["vireleaf", 20], ["leon", 21]], "reward": 320}
+		"route4_excursionista": {"name": "Excursionista", "team": [["piedrolo", 21], ["vireleaf", 20], ["leon", 21]], "reward": 320},
+		"route5_gocho": {"name": "Gocho", "team": [["turpy", 24], ["gallorock", 25], ["piedrolo", 25]], "reward": 380},
+		"route5_ciclista": {"name": "Ciclista", "team": [["voltilla", 24], ["periku", 25], ["leon", 25]], "reward": 380},
+		"tunnel_camionero": {"name": "Camionero", "team": [["crocantin", 26], ["brasaurio", 26], ["gotarron", 27]], "reward": 420}
 	},
 
 	"encounters": {
@@ -67,6 +70,28 @@
 			{"species": "leon", "min": 20, "max": 22, "weight": 8},
 			{"species": "gallorock", "min": 22, "max": 23, "weight": 3},
 			{"species": "virefox", "min": 22, "max": 23, "weight": 2}
+		],
+		"route5": [
+			{"species": "rockillo", "min": 23, "max": 25, "weight": 15},
+			{"species": "turpy", "min": 23, "max": 25, "weight": 12},
+			{"species": "plumazo", "min": 24, "max": 26, "weight": 12},
+			{"species": "vireleaf", "min": 23, "max": 25, "weight": 10},
+			{"species": "leon", "min": 24, "max": 26, "weight": 10},
+			{"species": "voltilla", "min": 24, "max": 26, "weight": 10},
+			{"species": "periku", "min": 24, "max": 26, "weight": 10},
+			{"species": "crocantin", "min": 23, "max": 25, "weight": 10},
+			{"species": "gallorock", "min": 25, "max": 26, "weight": 6},
+			{"species": "virefox", "min": 25, "max": 26, "weight": 5}
+		],
+		"tunnel": [
+			{"species": "piedrolo", "min": 25, "max": 27, "weight": 20},
+			{"species": "rockillo", "min": 25, "max": 27, "weight": 15},
+			{"species": "charcoto", "min": 25, "max": 27, "weight": 12},
+			{"species": "ziksudo", "min": 25, "max": 27, "weight": 12},
+			{"species": "crocantin", "min": 25, "max": 27, "weight": 12},
+			{"species": "bonifacio", "min": 25, "max": 27, "weight": 10},
+			{"species": "brasito", "min": 25, "max": 27, "weight": 10},
+			{"species": "misu", "min": 27, "max": 27, "weight": 4}
 		],
 		"route1": [
 			{"species": "pelusin", "min": 3, "max": 5, "weight": 35},

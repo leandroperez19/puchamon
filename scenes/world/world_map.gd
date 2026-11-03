@@ -8,6 +8,7 @@ const SCENE := "res://scenes/world/world_map.tscn"
 const ENCOUNTER_CHANCE := 0.12
 const VIEW := Vector2i(480, 270)
 const NIGHT_TINT := Color(0.33, 0.39, 0.7)
+const CAVE_TINT := Color(0.42, 0.38, 0.36)
 
 var id := ""
 var data := {}
@@ -63,7 +64,11 @@ func _ready() -> void:
 		for cell in t.cells:
 			triggers[Vector2i(cell[0], cell[1])] = t.event
 	# Night maps get a dark blue tint (the dialog and menus aren't affected).
-	if data.get("night", false) or (world_is_night() and not rows.any(func(r): return "X" in r)):
+	if data.get("cave", false):
+		var dark := CanvasModulate.new()
+		dark.color = CAVE_TINT
+		add_child(dark)
+	elif data.get("night", false) or (world_is_night() and not rows.any(func(r): return "X" in r)):
 		var tint := CanvasModulate.new()
 		tint.color = NIGHT_TINT
 		add_child(tint)
@@ -162,7 +167,9 @@ func _on_stepped(c: Vector2i) -> void:
 	if triggers.has(c):
 		await run_event(triggers[c])
 		return
-	if tile(c) == "," and data.has("encounters") and rng.randf() < ENCOUNTER_CHANCE:
+	# Wild Puchamon live in tall grass, and anywhere off the road in a cave.
+	var wild_spot: bool = tile(c) == "," or (data.get("cave", false) and tile(c) == ".")
+	if wild_spot and data.has("encounters") and rng.randf() < ENCOUNTER_CHANCE:
 		var pick := Data.random_encounter(data.encounters, rng)
 		await wild_battle(pick[0], pick[1])
 

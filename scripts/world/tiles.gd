@@ -76,6 +76,7 @@ const PLAZA := Vector2i(1, 1)       # interior floor sheet: stone bricks
 const WOOD := Vector2i(12, 1)       # interior floor sheet: parquet
 const CARPET := Vector2i(5, 1)      # interior floor sheet: patterned
 const TALL_GRASS := Vector2i(7, 11)
+const DIRT := Vector2i(1, 8)
 const BUSH := Vector2i(1, 10)
 const ROCK := Vector2i(6, 12)
 
@@ -122,6 +123,8 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 	overlay.tile_set = tileset()
 	var size := map.size_cells()
 	var interior := map.rows.any(func(r): return "X" in r)
+	# Caves (El Túnel): bare dirt everywhere instead of grass.
+	var cave: bool = map.data.get("cave", false)
 	for y in size.y:
 		for x in size.x:
 			var c := Vector2i(x, y)
@@ -141,7 +144,7 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 					# Dirt under roadblocks on a road; grass under boulders in a field.
 					var on_road := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
 							func(d): return map.tile(c + d) in ["_", "D"])
-					_put(ground, c, 1, Vector2i(1, 8) if on_road else GRASS[h % GRASS.size()])
+					_put(ground, c, 1, Vector2i(1, 8) if on_road or cave else GRASS[h % GRASS.size()])
 					_put(overlay, c, 2, ROCK)
 				"w", "C", "X", "O":
 					_put(ground, c, 6, WOOD)
@@ -153,7 +156,7 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 					else:
 						_put(ground, c, 1, GRASS[0])
 				_:
-					_put(ground, c, 1, GRASS[h % GRASS.size()])
+					_put(ground, c, 1, DIRT if cave else GRASS[h % GRASS.size()])
 			match ch:
 				",":
 					_put(overlay, c, 2, TALL_GRASS)

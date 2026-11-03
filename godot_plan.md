@@ -850,3 +850,14 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - The road north (Route 5 / El Túnel) is closed for now (flag route5_open).
 - Ideas for art: Crispo's casa de zinc and a gas station as custom building
   stamps (like La Perra que Llora); the gas line and neighbors reuse art.
+
+### M3 part 3b: Route 5 and El Túnel (2026-11-03)
+- El Progreso's road north opens with its chapa (a guard: "Órdenes de
+  arriba") and climbs Route 5, "Subida a los Andes": switchbacks, pines, a
+  fresas con crema blessing stand, a gocho and a ciclista. Wild lv 23-26.
+- El Túnel: a cave map ("cave": true → dirt floor, dark tint, wild
+  Puchamon anywhere off the road; the road is paved "P"). A camionero whose
+  gas truck broke down ("si llego, se acaba la cola"). Wild lv 25-27.
+- The far end of the tunnel looks out on G8 Land, closed by a landslide
+  ("Pronto. Toche."; flag g8land_open) until M4.
+- Art needed: the fresera, the gocho, the ciclista, the camionero.

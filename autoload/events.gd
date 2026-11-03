@@ -440,8 +440,8 @@ func sign_bodega_progreso(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_BODEGA_PROGRESO")
 
 
-func progreso_north_block(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("PROGRESO_NORTH_BLOCK")
+func progreso_north_gate(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PROGRESO_NORTH_GATE")
 
 
 func progreso_obrero(_map: WorldMap, _npc: Actor) -> void:
@@ -479,6 +479,37 @@ func gas_queue(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_GASOLINA")})
 	await Dialog.say("RELIC_GASOLINA_DESC")
 	SaveManager.autosave()
+
+
+# ---------------------------------------------------------------- Route 5 and El Túnel
+
+func sign_route5(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_ROUTE5")
+
+
+func sign_tunel(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_TUNEL")
+
+
+func tunnel_north_block(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("TUNNEL_NORTH_BLOCK")
+
+
+## The fresas con crema stand on the way up to the Andes: a blessing stand.
+func fresas_stand(map: WorldMap, _npc: Actor) -> void:
+	await _blessing_stand(map, "stand_route5", "fresera", "FRESAS_")
+
+
+func route5_gocho(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route5_gocho", "gocho")
+
+
+func route5_ciclista(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "route5_ciclista", "ciclista")
+
+
+func tunnel_camionero(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "tunnel_camionero", "camionero")
 
 
 # ---------------------------------------------------------------- Bello Monte
