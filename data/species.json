@@ -135,5 +135,18 @@
 		"evolves": {"into": "leitur", "level": 22}},
 	"leitur": {"name": "Leitur", "types": ["volt", "wind"], "trait": "macho_alfa", "hidden_trait": "chispa",
 		"base": [70, 104, 64, 118], "exp": 160, "catch_rate": 0.1,
-		"learnset": [[1, "peck"], [1, "zap"], [1, "gust"], [1, "thunder_coil"], [22, "picado_celestial"]]}
+		"learnset": [[1, "peck"], [1, "zap"], [1, "gust"], [1, "thunder_coil"], [22, "picado_celestial"]]},
+
+	"_vire": "The dandelion (diente de león) line: Vireleaf evolves into Virefox, then Virelion.",
+	"vireleaf": {"name": "Vireleaf", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "autocuidado",
+		"base": [46, 50, 46, 62], "exp": 62, "catch_rate": 0.4,
+		"learnset": [[1, "leaf_toss"], [1, "scratch"], [5, "gust"], [9, "mango_biche"], [13, "swipe"]],
+		"evolves": {"into": "virefox", "level": 16}},
+	"virefox": {"name": "Virefox", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "autocuidado",
+		"base": [64, 72, 60, 86], "exp": 140, "catch_rate": 0.2,
+		"learnset": [[1, "leaf_toss"], [1, "gust"], [1, "mango_biche"], [1, "swipe"], [20, "thorn_storm"], [26, "peck"]],
+		"evolves": {"into": "virelion", "level": 32}},
+	"virelion": {"name": "Virelion", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "autocuidado",
+		"base": [90, 96, 80, 96], "exp": 220, "catch_rate": 0.05,
+		"learnset": [[1, "thorn_storm"], [1, "gust"], [1, "mango_biche"], [1, "peck"], [32, "vendaval"]]}
 }
