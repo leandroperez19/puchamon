@@ -213,7 +213,8 @@ func _run() -> void:
 	var seen := GameState.dex_seen.duplicate()
 	GameState.dex_seen.clear()
 	var seen_before := 0
-	for i in 12:
+	# Encounters are random, so give it plenty of steps.
+	for i in 30:
 		await _hold("move_right" if i % 2 == 0 else "move_left", 0.7)
 		await _wait_idle(60)
 		if GameState.dex_seen.size() > seen_before:
