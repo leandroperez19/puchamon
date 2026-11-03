@@ -68,8 +68,20 @@ func door_locked(_map: WorldMap, _npc: Actor) -> void:
 
 
 ## The house by the start: a nod to a friend who plays cuatro in the orchestra.
+## Jhosttyn's house ("el Cuatrico", he plays cuatro in the national
+## orchestra). Locked, unless you carry a curse: then he opens and plays the
+## mal de ojo away. The coplero on Route 3 hints at it.
 func door_cuatro(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("DOOR_CUATRO")
+	if GameState.curses.is_empty():
+		await Dialog.say("DOOR_CUATRO")
+		return
+	await Dialog.say("JHOSTTYN_OPENS")
+	await Dialog.say("JHOSTTYN_HELLO", "jhosttyn")
+	Audio.play_sfx("blessing")
+	await Dialog.say("JHOSTTYN_PLAYS")
+	GameState.curses.clear()
+	await Dialog.say("JHOSTTYN_CURED", "jhosttyn")
+	SaveManager.autosave()
 
 
 # ---------------------------------------------------------------- Route 1
@@ -285,7 +297,7 @@ func sayona(map: WorldMap, _npc: Actor) -> void:
 	Audio.stop_music()
 	Audio.play_sfx("sayona")
 	await Dialog.say("SAYONA_APPEARS")
-	await Dialog.say("SAYONA_FLIRTED" if flirted else "SAYONA_LINE", "sayona")
+	await Dialog.say("SAYONA_FLIRTED" if flirted else "SAYONA_LINE", "sayona", "happy" if flirted else "serious")
 	Relics.add_curse("sayona")
 	await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_SAYONA")})
 	await Dialog.say("RELIC_SAYONA_DESC")

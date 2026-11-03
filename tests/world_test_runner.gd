@@ -89,6 +89,14 @@ func _wait_for_map(map_id: String, old: Node = null) -> WorldMap:
 	return m
 
 
+## Where a map's "thing" with this event is.
+func _thing_cell(map_id: String, event: String) -> Vector2i:
+	for t in Data._load_json("res://data/maps/%s.json" % map_id).get("things", []):
+		if t.event == event:
+			return Vector2i(t.at[0], t.at[1])
+	return Vector2i(-1, -1)
+
+
 func _busy() -> bool:
 	var m := _map()
 	return not (m and is_instance_valid(m.player) and not m.player.frozen and not Dialog.active
@@ -419,6 +427,14 @@ func _run() -> void:
 	await _wait_idle()
 	_check(GameState.flag("stand_route3"), "Rafa's stand gives a blessing")
 	choice_queue.clear()
+
+	# Jhosttyn, el Cuatrico: with a curse on you, his door opens and he plays it away.
+	Relics.add_curse("silbon")
+	var cuatro: Vector2i = _thing_cell("los_proceres", "door_cuatro")
+	m = await _go("los_proceres", cuatro + Vector2i.DOWN, "up")
+	_tap("accept")
+	await _wait_idle()
+	_check(GameState.curses.is_empty(), "Jhosttyn plays the curse away")
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")

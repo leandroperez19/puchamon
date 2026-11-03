@@ -804,4 +804,6 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
   encounters: Ziksudo, Bonifacio, Tuteke, Brasito, León, rare La Misu...
 - The road north (to Route 4) is blocked by a landslide for now (flag
   route4_open).
-- Art needed: Rafa, the coplero, the mototaxista, La Sayona (portrait).
+- Art: Rafa, the coplero, the mototaxista and La Sayona (portraits) are in.
+- Jhosttyn (el Cuatrico): his door in Avenida Unda opens when you carry a
+  curse, and he plays it away. The coplero hints at it. Jhosttyn has no art yet.
