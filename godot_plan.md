@@ -836,3 +836,17 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - The road to El Progreso is closed («Obras en progreso desde 1998»; flag
   progreso_open) until M3 part 3.
 - Art: the cachapera, the gallero, the pajarero and the excursionista are in.
+
+### M3 part 3a: El Progreso (2026-11-03)
+- Route 4's top leads to El Progreso, Crispo's town (town 3, gym tier 2,
+  badge_progreso). Leader: Crispo, or Manuel when you play Crispo.
+- Centro (new respawn point), El Portu's third branch (shop_style
+  "progreso" -> PORTU3_ lines), and the leader's house (sign: "Es de zinc,
+  pero es de él").
+- The gas line: four people waiting at the pump. Join it (once) for the
+  gasolina curse (go last next battle, then 10% faster for 3 battles).
+- NPCs: an obrero on phase one since 1998, a neighbor about Crispo (only
+  works out; to Crispo: "tu mamá dice que vayas a buscar trabajo").
+- The road north (Route 5 / El Túnel) is closed for now (flag route5_open).
+- Ideas for art: Crispo's casa de zinc and a gas station as custom building
+  stamps (like La Perra que Llora); the gas line and neighbors reuse art.

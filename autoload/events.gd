@@ -418,6 +418,69 @@ func route4_excursionista(map: WorldMap, _npc: Actor) -> void:
 	await _route_trainer(map, "route4_excursionista", "excursionista")
 
 
+# ---------------------------------------------------------------- El Progreso
+
+func progreso_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_progreso"):
+		return
+	GameState.set_flag("visited_progreso")
+	await Dialog.say("PROGRESO_INTRO")
+	SaveManager.autosave()
+
+
+func sign_progreso(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_PROGRESO")
+
+
+func sign_bomba(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_BOMBA")
+
+
+func sign_bodega_progreso(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SIGN_BODEGA_PROGRESO")
+
+
+func progreso_north_block(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PROGRESO_NORTH_BLOCK")
+
+
+func progreso_obrero(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PROGRESO_OBRERO")
+
+
+func progreso_neighbor(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PROGRESO_NEIGHBOR", "neighbor")
+
+
+func gas_wait_1(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("GAS_WAIT_1", "oldman")
+
+
+func gas_wait_2(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("GAS_WAIT_2", "neighbor")
+
+
+func gas_wait_3(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("GAS_WAIT_3", "phone_guy")
+
+
+## The back of the gas line. You can join it (once): the gasolina curse, you
+## go last next battle, but then your tank is full (10% faster for 3 battles).
+func gas_queue(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("gas_queue_done"):
+		await Dialog.say("GAS_QUEUE_AFTER", "mototaxi")
+		return
+	if await Dialog.choose(["GAS_QUEUE_JOIN", "GAS_QUEUE_NO"], "GAS_QUEUE_HELLO", "mototaxi", "", 1) != 0:
+		await Dialog.say("GAS_QUEUE_NO_REPLY", "mototaxi")
+		return
+	GameState.set_flag("gas_queue_done")
+	await Dialog.say("GAS_QUEUE_WAIT")
+	Relics.add_curse("gasolina")
+	await Dialog.say("CURSE_GOT", "", "", {"name": tr("RELIC_GASOLINA")})
+	await Dialog.say("RELIC_GASOLINA_DESC")
+	SaveManager.autosave()
+
+
 # ---------------------------------------------------------------- Bello Monte
 
 const BLACK_MARKET_PRICE := 150
@@ -578,10 +641,13 @@ func _pick_relic(offer: Array) -> int:
 const SHOP_ITEMS := {"potion": 60, "ball": 50, "remedy": 80}
 
 
-## El Portu's shops. A map with "shop_style": "licor" is his licorería in
-## Bello Monte: same items, its own hello and goodbye (LICOR_HELLO, LICOR_BYE).
+## El Portu's shops. A map's "shop_style" picks his hello and goodbye: the
+## licorería in Bello Monte (LICOR_), his third branch in El Progreso (PORTU3_).
+const SHOP_GREETINGS := {"licor": "LICOR_", "progreso": "PORTU3_"}
+
+## Same items everywhere.
 func shop(map: WorldMap, _npc: Actor) -> void:
-	var greet := "LICOR_" if map.data.get("shop_style", "") == "licor" else "SHOP_"
+	var greet: String = SHOP_GREETINGS.get(map.data.get("shop_style", ""), "SHOP_")
 	await Dialog.say(greet + "HELLO", "portu", "happy")
 	var ids := SHOP_ITEMS.keys()
 	# El Portu explains each item once per visit, taking everything literally.

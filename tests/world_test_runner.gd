@@ -372,12 +372,13 @@ func _run() -> void:
 	GameState.party[0] = Monster.create("perro_gei", 30)
 	m = await _go("gym_bellomonte", Vector2i(5, 3), "up")
 	var leader: Node = m.npcs.values()[0] if m.npcs.size() > 0 else null
+	var leader_look: String = leader.get_meta("look") if leader else "?"
 	_tap("accept")
 	await _wait_idle(90)
-	_check(leader != null and leader.get_meta("look") == "pollo", "Crispo's Bello Monte leader is Pollo")
+	_check(leader_look == "pollo", "Crispo's Bello Monte leader is Pollo")
 	m = await _go("bello_monte", Vector2i(14, 23), "up")
 	_check(m.npcs.has(Vector2i(16, 6)), "Rubén waits outside for a fight when you're not Pollo")
-	_check(GameState.flag("badge_bellomonte"), "beat Bello Monte's leader (%s) and got the chapa" % (leader.get_meta("look") if leader else "?"))
+	_check(GameState.flag("badge_bellomonte"), "beat Bello Monte's leader (%s) and got the chapa" % leader_look)
 
 	# La Perra que Llora: El Portu's licorería sells the same things.
 	m = await _go("bodega_bellomonte", Vector2i(5, 6), "up")
@@ -479,7 +480,35 @@ func _run() -> void:
 	_check(GameState.flag("stand_route4"), "the cachapera's stand gives a blessing")
 	choice_queue.clear()
 	m = await _go("route4", Vector2i(7, 1), "up")
-	_check(m.tile(Vector2i(7, 0)) == "R", "the road to El Progreso is still closed")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("el_progreso")
+	_check(m.id == "el_progreso" and GameState.flag("visited_progreso"), "the top of Route 4 leads to El Progreso")
+
+	# El Progreso: its Centro is the new respawn point; the leader is Crispo
+	# (Manuel when you play Crispo).
+	m = await _go("heal_center_progreso", Vector2i(5, 4), "up")
+	_check(GameState.respawn.map == "heal_center_progreso", "El Progreso's Centro is the new respawn point")
+	m = await _go("gym_progreso", Vector2i(5, 8), "up")
+	var leader3: Node = m.npcs.values()[0] if m.npcs.size() > 0 else null
+	_check(leader3 != null and leader3.get_meta("look") == Data.leaders_for(GameState.player_id)[2],
+			"El Progreso's leader is %s" % (leader3.get_meta("look") if leader3 else "?"))
+	GameState.party[0] = Monster.create("alpha", 60)
+	m = await _go("gym_progreso", Vector2i(5, 3), "up")
+	_tap("accept")
+	await _wait_idle(90)
+	_check(GameState.flag("badge_progreso"), "beat El Progreso's leader and got the chapa")
+
+	# The gas line: join it and you get the gasolina curse (once).
+	GameState.curses.clear()
+	m = await _go("el_progreso", Vector2i(22, 12), "right")
+	choice_queue = [0]
+	_tap("accept")
+	await _wait_idle()
+	_check(Relics.has_curse("gasolina"), "joining the gas line gives the gasolina curse")
+	choice_queue.clear()
+	GameState.curses.clear()
+	m = await _go("el_progreso", Vector2i(24, 1), "up")
+	_check(m.tile(Vector2i(24, 0)) == "R", "the road to El Túnel is still closed")
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")
