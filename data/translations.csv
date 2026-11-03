@@ -526,3 +526,6 @@
 "DEX_ROCKILLO","Un pollito de pelea criado entre piedras. Todavía no canta, pero ya se cree el dueño del corral.","A fighting chick raised among rocks. He can't crow yet, but he already thinks he owns the yard."
 "DEX_GALLOROCK","Gallo de pelea con plumas de piedra. Dicen que nunca ha perdido una pelea, porque nadie se le ha querido parar al frente.","A fighting rooster with feathers of stone. They say he's never lost a fight, because nobody dares to face him."
 "DEX_PERIKU","Un periquito con plumas de hoja que repite todo lo que oye. Por eso nadie chismea cerca de él.","A little parrot with leaf feathers that repeats everything it hears. That's why nobody gossips near it."
+"MOVE_PICADA","Picada","Bite"
+"DEX_ZIKSUDO","Zancudo del llano que pica de noche. Dicen que trae fiebre, pero él dice que eso es puro chisme.","A llanos mosquito that bites at night. They say it brings fever, but it says that's just gossip."
+"DEX_ZANKILLDOR","Lo que pasa cuando un Ziksudo sobrevive a la fumigación. Ahora el que fumiga es él.","What happens when a Ziksudo survives the fumigation. Now it does the fumigating."

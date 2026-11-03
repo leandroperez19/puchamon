@@ -32,5 +32,6 @@
 	"night_howl": {"type": "spooky", "power": 65, "accuracy": 90},
 	"alpha_howl": {"type": "spooky", "power": 90, "accuracy": 85},
 	"gust": {"type": "wind", "power": 40, "accuracy": 100},
-	"peck": {"type": "wind", "power": 55, "accuracy": 95}
+	"peck": {"type": "wind", "power": 55, "accuracy": 95},
+	"picada": {"type": "wind", "power": 45, "accuracy": 100, "status": "poison", "status_chance": 30}
 }

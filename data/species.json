@@ -116,5 +116,12 @@
 		"learnset": [[1, "pebble_throw"], [1, "cluck"], [1, "peck"], [1, "shell_bash"], [18, "quake_stomp"], [24, "gust"]]},
 	"periku": {"name": "Periku", "types": ["leaf", "wind"], "trait": "fotosintesis", "hidden_trait": "suertudo",
 		"base": [54, 62, 50, 80], "exp": 68, "catch_rate": 0.35,
-		"learnset": [[1, "leaf_toss"], [1, "peck"], [6, "gust"], [10, "chinchorro"], [15, "thorn_storm"]]}
+		"learnset": [[1, "leaf_toss"], [1, "peck"], [6, "gust"], [10, "chinchorro"], [15, "thorn_storm"]]},
+	"ziksudo": {"name": "Ziksudo", "types": ["wind"], "trait": "ojo_rojo", "hidden_trait": "bajon",
+		"base": [40, 52, 36, 78], "exp": 58, "catch_rate": 0.5,
+		"learnset": [[1, "picada"], [1, "glare"], [5, "gust"], [9, "injection"], [14, "spook"]],
+		"evolves": {"into": "zankilldor", "level": 20}},
+	"zankilldor": {"name": "Zankilldor", "types": ["wind", "spooky"], "trait": "ojo_rojo", "hidden_trait": "bajon",
+		"base": [66, 90, 56, 100], "exp": 150, "catch_rate": 0.15,
+		"learnset": [[1, "picada"], [1, "gust"], [1, "injection"], [1, "spook"], [20, "night_howl"], [26, "peck"]]}
 }
