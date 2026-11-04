@@ -142,10 +142,9 @@ static func render(map: WorldMap, ground: TileMapLayer, overlay: TileMapLayer, e
 					_put(ground, c, 6, PLAZA)
 					entities.add_child(stamp("statue", c + Vector2i.UP))
 				"R":
-					# Dirt under roadblocks on a road; grass under boulders in a field.
-					var on_road := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
-							func(d): return map.tile(c + d) in ["_", "D"])
-					_put(ground, c, 1, Vector2i(1, 8) if on_road or cave else GRASS[h % GRASS.size()])
+					# Dirt under roadblocks across a road; grass under boulders
+					# beside it or in a field.
+					_put(ground, c, 1, Vector2i(1, 8) if _rock_on_road(map, c) or cave else GRASS[h % GRASS.size()])
 					_put(overlay, c, 2, ROCK)
 				"w", "C", "X", "O":
 					_put(ground, c, 6, WOOD)
@@ -187,7 +186,10 @@ static func _edge_piece(map: WorldMap, c: Vector2i, same: Array, origin: Vector2
 		# Off the map counts as more of the same, so exits run off-screen.
 		if p.x < 0 or p.y < 0 or p.x >= size.x or p.y >= size.y:
 			return true
-		return map.tile(p) in same
+		var t := map.tile(p)
+		if t == "R" and "R" in same:
+			return _rock_on_road(map, p)
+		return t in same
 	var top: bool = not is_same.call(c + Vector2i.UP)
 	var bottom: bool = not is_same.call(c + Vector2i.DOWN)
 	var left: bool = not is_same.call(c + Vector2i.LEFT)
@@ -202,6 +204,21 @@ static func _edge_piece(map: WorldMap, c: Vector2i, same: Array, origin: Vector2
 	var col := 0 if left else (2 if right else 1)
 	var row := 0 if top else (2 if bottom else 1)
 	return origin + Vector2i(col, row)
+
+
+## A rock that blocks a road: the road (or the map's edge, for a closed exit)
+## goes on from both of its sides, across or along. A rock that only touches
+## the road is a boulder beside it.
+static func _rock_on_road(map: WorldMap, c: Vector2i) -> bool:
+	var size := map.size_cells()
+	var road := func(p: Vector2i) -> bool:
+		if p.x < 0 or p.y < 0 or p.x >= size.x or p.y >= size.y:
+			return true
+		return map.tile(p) in ["_", "D", "P"]
+	var touches: bool = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
+			func(d: Vector2i) -> bool: return map.tile(c + d) in ["_", "D", "P"])
+	return touches and ((road.call(c + Vector2i.UP) and road.call(c + Vector2i.DOWN))
+			or (road.call(c + Vector2i.LEFT) and road.call(c + Vector2i.RIGHT)))
 
 
 ## Room walls (interior maps are rectangles framed by X).
