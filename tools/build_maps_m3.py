@@ -275,8 +275,7 @@ save("data/maps/route4.json", {
 
 
 # ---------------------------------------------------------------- El Progreso
-# Crispo's urbanización: a normal town, with normal houses, and a normal gas
-# line that goes around the block. "Obras en progreso desde 1998."
+# Crispo's urbanización (or barrio?), with a line outside the CDI.
 W, H = 30, 26
 g = grid(W, H)
 border(g)
@@ -297,7 +296,7 @@ rect(g, 5, 12, 9, 1, "_")
 rect(g, left_house[0], left_house[1] + 1, 1, 2, "_")
 rect(g, right_house[0], right_house[1] + 1, 1, 2, "_")
 rect(g, 16, 5, 7, 1, "_")
-# The gas station: a street east with the line along it, the pump at the end.
+# The CDI: a street east with the line along it, the CDI's sign at the end.
 rect(g, 16, 12, 12, 1, "_")
 g[11][27] = "S"
 # The road north (Route 5), closed for now.
@@ -331,12 +330,11 @@ save("data/maps/el_progreso.json", {
         {"at": list(shop_door), "to": "bodega_progreso", "spawn": [5, 6], "facing": "up"},
     ],
     "npcs": [
-        # The gas line: first in line by the pump, last one at the back.
-        {"id": "gas_1", "look": "oldman", "at": [26, 12], "facing": "right", "event": "gas_wait_1"},
-        {"id": "gas_2", "look": "neighbor", "at": [25, 12], "facing": "right", "event": "gas_wait_2"},
-        {"id": "gas_3", "look": "phone_guy", "at": [24, 12], "facing": "right", "event": "gas_wait_3"},
-        {"id": "gas_last", "look": "mototaxi", "at": [23, 12], "facing": "right", "event": "gas_queue"},
-        {"id": "obrero", "look": "excursionista", "at": [11, 21], "facing": "up", "event": "progreso_obrero"},
+        # The CDI line: first in line by the door, last one at the back.
+        {"id": "cdi_1", "look": "oldman", "at": [26, 12], "facing": "right", "event": "cdi_line_1"},
+        {"id": "cdi_2", "look": "neighbor", "at": [25, 12], "facing": "right", "event": "cdi_line_2"},
+        {"id": "cdi_3", "look": "phone_guy", "at": [24, 12], "facing": "right", "event": "cdi_line_3"},
+        {"id": "cdi_last", "look": "mototaxi", "at": [23, 12], "facing": "right", "event": "cdi_line_last"},
         {"id": "crispo_neighbor", "look": "lady", "at": [17, 6], "facing": "left", "event": "progreso_neighbor"},
     ],
     "things": [
@@ -344,7 +342,7 @@ save("data/maps/el_progreso.json", {
         {"at": [12, 5], "event": "sign_gym"},
         {"at": [8, 19], "event": "sign_center"},
         {"at": [20, 19], "event": "sign_bodega_progreso"},
-        {"at": [27, 11], "event": "sign_bomba"},
+        {"at": [27, 11], "event": "sign_cdi"},
         {"at": list(left_house), "event": "door_locked"},
         {"at": list(right_house), "event": "door_locked"},
     ],

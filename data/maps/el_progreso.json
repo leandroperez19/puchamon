@@ -229,54 +229,44 @@
 	],
 	"npcs": [
 		{
-			"id": "gas_1",
+			"id": "cdi_1",
 			"look": "oldman",
 			"at": [
 				26,
 				12
 			],
 			"facing": "right",
-			"event": "gas_wait_1"
+			"event": "cdi_line_1"
 		},
 		{
-			"id": "gas_2",
+			"id": "cdi_2",
 			"look": "neighbor",
 			"at": [
 				25,
 				12
 			],
 			"facing": "right",
-			"event": "gas_wait_2"
+			"event": "cdi_line_2"
 		},
 		{
-			"id": "gas_3",
+			"id": "cdi_3",
 			"look": "phone_guy",
 			"at": [
 				24,
 				12
 			],
 			"facing": "right",
-			"event": "gas_wait_3"
+			"event": "cdi_line_3"
 		},
 		{
-			"id": "gas_last",
+			"id": "cdi_last",
 			"look": "mototaxi",
 			"at": [
 				23,
 				12
 			],
 			"facing": "right",
-			"event": "gas_queue"
-		},
-		{
-			"id": "obrero",
-			"look": "excursionista",
-			"at": [
-				11,
-				21
-			],
-			"facing": "up",
-			"event": "progreso_obrero"
+			"event": "cdi_line_last"
 		},
 		{
 			"id": "crispo_neighbor",
@@ -323,7 +313,7 @@
 				27,
 				11
 			],
-			"event": "sign_bomba"
+			"event": "sign_cdi"
 		},
 		{
 			"at": [

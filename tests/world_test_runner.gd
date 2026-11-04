@@ -498,15 +498,12 @@ func _run() -> void:
 	await _wait_idle(90)
 	_check(GameState.flag("badge_progreso"), "beat El Progreso's leader and got the chapa")
 
-	# The gas line: join it and you get the gasolina curse (once).
+	# The CDI line: the last one in line just talks, no curse.
 	GameState.curses.clear()
 	m = await _go("el_progreso", Vector2i(22, 12), "right")
-	choice_queue = [0]
 	_tap("accept")
 	await _wait_idle()
-	_check(Relics.has_curse("gasolina"), "joining the gas line gives the gasolina curse")
-	choice_queue.clear()
-	GameState.curses.clear()
+	_check(GameState.curses.is_empty() and not Dialog.active, "the last one in the CDI line just talks")
 	GameState.flags.erase("badge_progreso")
 	m = await _go("el_progreso", Vector2i(24, 1), "up")
 	_check(m.tile(Vector2i(24, 0)) == "R", "El Progreso: the road north is closed without the chapa")
