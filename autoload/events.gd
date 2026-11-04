@@ -462,6 +462,10 @@ func cdi_line_3(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("CDI_LINE_3", "phone_guy")
 
 
+func cdi_door(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("CDI_DOOR")
+
+
 func cdi_line_last(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("CDI_LINE_LAST", "mototaxi")
 

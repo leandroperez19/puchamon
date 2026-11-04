@@ -67,6 +67,7 @@ const STAMPS := {
 ## until the image exists].
 const CUSTOM_STAMPS := {
 	"licoreria": ["res://assets/buildings/licoreria.png", Vector2i(4, 4), "shop_blue"],
+	"cdi": ["res://assets/buildings/cdi.png", Vector2i(5, 4), "shop_blue"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),

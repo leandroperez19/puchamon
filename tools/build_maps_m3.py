@@ -296,13 +296,16 @@ rect(g, 5, 12, 9, 1, "_")
 rect(g, left_house[0], left_house[1] + 1, 1, 2, "_")
 rect(g, right_house[0], right_house[1] + 1, 1, 2, "_")
 rect(g, 16, 5, 7, 1, "_")
-# The CDI: a street east with the line along it, the CDI's sign at the end.
+# The CDI: a street east with the line along it up to its door. Its art is
+# 5x4 tiles with the door in the third column.
 rect(g, 16, 12, 12, 1, "_")
-g[11][27] = "S"
+stamp(g, stamps, "cdi", 23, 8, 5, 4)
+g[11][25] = "D"
+g[11][28] = "S"
 # The road north (Route 5), closed for now.
 rect(g, 24, 0, 2, 5, "_")
 rect(g, 23, 5, 1, 1, "_")
-for sprite, x, y in [("tree", 1, 2), ("pine", 9, 2), ("tree", 26, 7), ("tree", 1, 13), ("pine", 26, 14),
+for sprite, x, y in [("tree", 1, 2), ("pine", 9, 2), ("tree", 26, 6), ("tree", 1, 13), ("pine", 26, 14),
                      ("pine", 9, 22), ("tree", 19, 22), ("tree", 9, 7)]:
     stamp(g, stamps, sprite, x, y, 2, 2)
 for x, y in [(11, 15), (18, 9), (3, 21), (12, 23), (25, 21)]:
@@ -331,10 +334,10 @@ save("data/maps/el_progreso.json", {
     ],
     "npcs": [
         # The CDI line: first in line by the door, last one at the back.
-        {"id": "cdi_1", "look": "oldman", "at": [26, 12], "facing": "right", "event": "cdi_line_1"},
-        {"id": "cdi_2", "look": "neighbor", "at": [25, 12], "facing": "right", "event": "cdi_line_2"},
-        {"id": "cdi_3", "look": "phone_guy", "at": [24, 12], "facing": "right", "event": "cdi_line_3"},
-        {"id": "cdi_last", "look": "mototaxi", "at": [23, 12], "facing": "right", "event": "cdi_line_last"},
+        {"id": "cdi_1", "look": "oldman", "at": [25, 12], "facing": "up", "event": "cdi_line_1"},
+        {"id": "cdi_2", "look": "neighbor", "at": [24, 12], "facing": "right", "event": "cdi_line_2"},
+        {"id": "cdi_3", "look": "phone_guy", "at": [23, 12], "facing": "right", "event": "cdi_line_3"},
+        {"id": "cdi_last", "look": "mototaxi", "at": [22, 12], "facing": "right", "event": "cdi_line_last"},
         {"id": "crispo_neighbor", "look": "lady", "at": [17, 6], "facing": "left", "event": "progreso_neighbor"},
     ],
     "things": [
@@ -342,7 +345,8 @@ save("data/maps/el_progreso.json", {
         {"at": [12, 5], "event": "sign_gym"},
         {"at": [8, 19], "event": "sign_center"},
         {"at": [20, 19], "event": "sign_bodega_progreso"},
-        {"at": [27, 11], "event": "sign_cdi"},
+        {"at": [28, 11], "event": "sign_cdi"},
+        {"at": [25, 11], "event": "cdi_door"},
         {"at": list(left_house), "event": "door_locked"},
         {"at": list(right_house), "event": "door_locked"},
     ],

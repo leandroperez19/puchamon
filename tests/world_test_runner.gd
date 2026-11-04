@@ -500,7 +500,7 @@ func _run() -> void:
 
 	# The CDI line: the last one in line just talks, no curse.
 	GameState.curses.clear()
-	m = await _go("el_progreso", Vector2i(22, 12), "right")
+	m = await _go("el_progreso", Vector2i(21, 12), "right")
 	_tap("accept")
 	await _wait_idle()
 	_check(GameState.curses.is_empty() and not Dialog.active, "the last one in the CDI line just talks")
