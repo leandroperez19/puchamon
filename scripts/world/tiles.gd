@@ -68,6 +68,10 @@ const STAMPS := {
 const CUSTOM_STAMPS := {
 	"licoreria": ["res://assets/buildings/licoreria.png", Vector2i(4, 4), "shop_blue"],
 	"cdi": ["res://assets/buildings/cdi.png", Vector2i(5, 4), "shop_blue"],
+	"burgen_kid": ["res://assets/buildings/burgen_kid.png", Vector2i(6, 4), "shop_blue"],
+	"garzon": ["res://assets/buildings/garzon.png", Vector2i(5, 3), "shop_blue"],
+	"skate_park": ["res://assets/buildings/skate_park.png", Vector2i(4, 3), "house_beige"],
+	"templo_coromoto": ["res://assets/buildings/templo_coromoto.png", Vector2i(8, 7), "house_beige"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),

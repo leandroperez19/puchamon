@@ -418,6 +418,20 @@ func route4_excursionista(map: WorldMap, _npc: Actor) -> void:
 	await _route_trainer(map, "route4_excursionista", "excursionista")
 
 
+## Burgen Kid in Bello Monte. The cashier knows Pollo; everyone else gets
+## asked about him.
+func burgen_kid(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("BURGEN_KID")
+
+
+func garzon_door(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("GARZON_DOOR")
+
+
+func skate_park(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SKATE_PARK")
+
+
 # ---------------------------------------------------------------- El Progreso
 
 func progreso_enter(_map: WorldMap, _npc: Actor) -> void:

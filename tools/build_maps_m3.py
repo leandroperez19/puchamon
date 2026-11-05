@@ -68,8 +68,15 @@ center_door = house(g, stamps, "house_red", 4, 16)
 stamp(g, stamps, "licoreria", 21, 15, 4, 4)
 g[18][23] = "D"
 shop_door = (23, 18)
-left_house = house(g, stamps, "house_beige", 4, 8)
-right_house = house(g, stamps, "house_beige", 21, 8)
+# Burgen Kid: an open kiosk, 6x4 tiles, counter in the middle. El Garzón:
+# 5x3 tiles, its doors on the right.
+stamp(g, stamps, "burgen_kid", 2, 7, 6, 4)
+g[10][5] = "D"
+left_house = (5, 10)
+stamp(g, stamps, "garzon", 21, 8, 5, 3)
+g[10][24] = "D"
+right_house = (24, 10)
+rect(g, 22, 12, 3, 1, "_")
 # Main street straight up the hill to the leader's house, with side alleys.
 rect(g, 14, 5, 2, H - 5, "_")
 rect(g, gym_door[0], gym_door[1] + 1, 1, 1, "_")
@@ -80,7 +87,7 @@ rect(g, shop_door[0], shop_door[1] + 1, 1, 3, "_")
 rect(g, 5, 12, 9, 1, "_")
 rect(g, left_house[0], left_house[1] + 1, 1, 2, "_")
 rect(g, 16, 12, 7, 1, "_")
-rect(g, right_house[0], right_house[1] + 1, 1, 2, "_")
+rect(g, right_house[0], right_house[1] + 1, 1, 1, "_")
 # The road north, out to the savanna (Route 3); closed until you have the chapa.
 rect(g, 16, 5, 9, 1, "_")
 rect(g, 24, 0, 2, 5, "_")
@@ -130,8 +137,8 @@ save("data/maps/bello_monte.json", {
         {"at": [8, 19], "event": "sign_center"},
         {"at": [16, 14], "event": "sign_streetlight"},
         {"at": [20, 19], "event": "sign_licoreria"},
-        {"at": list(left_house), "event": "door_locked"},
-        {"at": list(right_house), "event": "door_locked"},
+        {"at": list(left_house), "event": "burgen_kid"},
+        {"at": list(right_house), "event": "garzon_door"},
     ],
 })
 
@@ -284,7 +291,8 @@ gym_door = house(g, stamps, "house_beige", 13, 2)
 center_door = house(g, stamps, "house_red", 4, 16)
 shop_door = house(g, stamps, "shop_blue", 22, 16, w=3)
 left_house = house(g, stamps, "house_orange", 4, 8)
-right_house = house(g, stamps, "house_orange", 19, 2)
+stamp(g, stamps, "skate_park", 19, 2, 4, 3)
+right_house = (20, 4)
 # Main street up to the leader's house, side streets to the Centro and the bodega.
 rect(g, 14, 5, 2, H - 5, "_")
 rect(g, gym_door[0], gym_door[1] + 1, 1, 1, "_")
@@ -294,7 +302,7 @@ rect(g, 16, 20, 8, 1, "_")
 rect(g, shop_door[0], shop_door[1] + 1, 1, 3, "_")
 rect(g, 5, 12, 9, 1, "_")
 rect(g, left_house[0], left_house[1] + 1, 1, 2, "_")
-rect(g, right_house[0], right_house[1] + 1, 1, 2, "_")
+rect(g, right_house[0], right_house[1] + 1, 1, 1, "_")
 rect(g, 16, 5, 7, 1, "_")
 # The CDI: a street east with the line along it up to its door. Its art is
 # 5x4 tiles with the door in the third column.
@@ -348,7 +356,7 @@ save("data/maps/el_progreso.json", {
         {"at": [28, 11], "event": "sign_cdi"},
         {"at": [25, 11], "event": "cdi_door"},
         {"at": list(left_house), "event": "door_locked"},
-        {"at": list(right_house), "event": "door_locked"},
+        {"at": list(right_house), "event": "skate_park"},
     ],
 })
 progreso_doors = (gym_door, center_door, shop_door)
