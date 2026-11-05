@@ -338,7 +338,7 @@ save("data/maps/el_progreso.json", {
         {"id": "cdi_2", "look": "neighbor", "at": [24, 12], "facing": "right", "event": "cdi_line_2"},
         {"id": "cdi_3", "look": "phone_guy", "at": [23, 12], "facing": "right", "event": "cdi_line_3"},
         {"id": "cdi_last", "look": "mototaxi", "at": [22, 12], "facing": "right", "event": "cdi_line_last"},
-        {"id": "crispo_neighbor", "look": "lady", "at": [17, 6], "facing": "left", "event": "progreso_neighbor"},
+        {"id": "crispo_neighbor", "look": "vecina", "at": [17, 6], "facing": "left", "event": "progreso_neighbor"},
     ],
     "things": [
         {"at": [13, 22], "event": "sign_progreso"},

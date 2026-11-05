@@ -445,7 +445,7 @@ func progreso_north_gate(_map: WorldMap, _npc: Actor) -> void:
 
 
 func progreso_neighbor(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("PROGRESO_NEIGHBOR", "neighbor")
+	await Dialog.say("PROGRESO_NEIGHBOR", "vecina")
 
 
 ## The line outside El Progreso's CDI. Everybody came for something; the
