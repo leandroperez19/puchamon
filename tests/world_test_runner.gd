@@ -504,6 +504,21 @@ func _run() -> void:
 	_tap("accept")
 	await _wait_idle()
 	_check(GameState.curses.is_empty() and not Dialog.active, "the last one in the CDI line just talks")
+
+	# Fe y Alegría: El Progreso's school gate leads in; the front entrance goes
+	# through to the back hallway; the street gate leads back out.
+	m = await _go("el_progreso", Vector2i(6, 11), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("fe_y_alegria")
+	_check(m.id == "fe_y_alegria", "El Progreso's school gate leads to Fe y Alegría")
+	m = await _go("fe_y_alegria", Vector2i(24, 32), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("fe_y_alegria")
+	_check(m.player.cell == Vector2i(24, 26), "the school's entrance leads through to the back hallway")
+	m = await _go("fe_y_alegria", Vector2i(24, 36), "down")
+	await _hold("move_down", 0.4)
+	m = await _wait_for_map("el_progreso")
+	_check(m.id == "el_progreso", "the school's street gate leads back to El Progreso")
 	GameState.flags.erase("badge_progreso")
 	m = await _go("el_progreso", Vector2i(24, 1), "up")
 	_check(m.tile(Vector2i(24, 0)) == "R", "El Progreso: the road north is closed without the chapa")

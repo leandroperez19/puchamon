@@ -290,7 +290,10 @@ stamps = []
 gym_door = house(g, stamps, "house_beige", 13, 2)
 center_door = house(g, stamps, "house_red", 4, 16)
 shop_door = house(g, stamps, "shop_blue", 22, 16, w=3)
-left_house = house(g, stamps, "house_orange", 4, 8)
+# The gate of Fe y Alegría, the friends' school: 4x2 tiles, gate in the middle.
+stamp(g, stamps, "fya_porton", 4, 9, 4, 2)
+g[10][6] = "D"
+school_gate = (6, 10)
 stamp(g, stamps, "skate_park", 19, 2, 4, 3)
 right_house = (20, 4)
 # Main street up to the leader's house, side streets to the Centro and the bodega.
@@ -301,7 +304,7 @@ rect(g, center_door[0], center_door[1] + 1, 1, 3, "_")
 rect(g, 16, 20, 8, 1, "_")
 rect(g, shop_door[0], shop_door[1] + 1, 1, 3, "_")
 rect(g, 5, 12, 9, 1, "_")
-rect(g, left_house[0], left_house[1] + 1, 1, 2, "_")
+rect(g, school_gate[0], school_gate[1] + 1, 1, 1, "_")
 rect(g, right_house[0], right_house[1] + 1, 1, 1, "_")
 rect(g, 16, 5, 7, 1, "_")
 # The CDI: a street east with the line along it up to its door. Its art is
@@ -339,6 +342,7 @@ save("data/maps/el_progreso.json", {
         {"at": list(gym_door), "to": "gym_progreso", "spawn": [5, 8], "facing": "up"},
         {"at": list(center_door), "to": "heal_center_progreso", "spawn": [5, 6], "facing": "up"},
         {"at": list(shop_door), "to": "bodega_progreso", "spawn": [5, 6], "facing": "up"},
+        {"at": list(school_gate), "to": "fe_y_alegria", "spawn": [24, 36], "facing": "up"},
     ],
     "npcs": [
         # The CDI line: first in line by the door, last one at the back.
@@ -355,11 +359,115 @@ save("data/maps/el_progreso.json", {
         {"at": [20, 19], "event": "sign_bodega_progreso"},
         {"at": [28, 11], "event": "sign_cdi"},
         {"at": [25, 11], "event": "cdi_door"},
-        {"at": list(left_house), "event": "door_locked"},
         {"at": list(right_house), "event": "skate_park"},
     ],
 })
 progreso_doors = (gym_door, center_door, shop_door)
+
+
+# ---------------------------------------------------------------- Fe y Alegría
+# The friends' school (U.E. Padre José María Vélaz), drawn upside down from the
+# real one so every front faces the player: the street gate and the yard with
+# Padre Vélaz's bust at the bottom, then the front building (walk through its
+# entrance to the back hallway), the library, 5to/6to de primaria, and the
+# cancha techada in the middle with the caney beside it. The cantina and
+# Coordinación sit east of the capilla's end; the classroom wings close the
+# ring: primaria on the west, secundaria on the east and along the top.
+W, H = 50, 38
+g = grid(W, H)
+border(g)
+stamps = []
+# Secundaria along the top (3ro A to 6to U), the fountain and bathrooms in the
+# corner, and the covered hallway in front.
+stamp(g, stamps, "fya_aulas", 5, 1, 17, 4)
+stamp(g, stamps, "fya_aulas", 22, 1, 17, 4)
+stamp(g, stamps, "fya_banos", 39, 2, 6, 3)
+# Primaria down the west side, the rest of secundaria down the east side; their
+# doors and hallways face east.
+for y in (1, 9, 17):
+    stamp(g, stamps, "fya_aulas_v", 1, y, 3, 8)
+for y in (6, 14):
+    stamp(g, stamps, "fya_aulas_v", 45, y, 3, 8)
+rect(g, 4, 1, 1, 26, "P")
+rect(g, 5, 5, 44, 1, "P")
+rect(g, 48, 5, 1, 22, "P")
+rect(g, 4, 26, 45, 1, "P")
+# The middle: the cancha, 5to/6to facing the library, the caney.
+stamp(g, stamps, "fya_cancha", 19, 7, 12, 6)
+stamp(g, stamps, "fya_aulas_2", 20, 15, 9, 4)
+stamp(g, stamps, "fya_biblioteca", 22, 22, 6, 4)
+stamp(g, stamps, "fya_caney", 34, 15, 5, 4)
+# The cantina (window and tables) and Coordinación, by the end of the hallway.
+stamp(g, stamps, "fya_cantina", 33, 21, 9, 4)
+stamp(g, stamps, "fya_coordinacion", 42, 22, 6, 3)
+rect(g, 33, 25, 15, 1, "P")
+# The front building; its entrance (two columns in the middle) goes through.
+stamp(g, stamps, "fya_frente", 17, 27, 16, 5)
+for x in (24, 25):
+    g[27][x] = "D"
+    g[31][x] = "D"
+# Outside: the gravel yard, the covered corridor to the street gate, the bust.
+rect(g, 1, 27, 16, 5, "T")
+rect(g, 33, 27, 16, 5, "T")
+rect(g, 1, 32, 12, 5, "T")
+rect(g, 37, 32, 12, 5, "T")
+rect(g, 13, 32, 24, 5, "_")
+rect(g, 24, 32, 2, 6, "P")
+stamp(g, stamps, "fya_busto", 19, 32, 2, 3)
+for sprite, x, y in [("tree", 14, 33), ("tree", 33, 33), ("tree", 7, 8), ("tree", 12, 11), ("tree", 7, 15),
+                     ("tree", 13, 18), ("tree", 8, 22), ("tree", 33, 8), ("tree", 40, 10), ("tree", 40, 17),
+                     ("tree", 2, 28), ("tree", 9, 29), ("tree", 39, 28), ("tree", 44, 33), ("tree", 4, 34)]:
+    stamp(g, stamps, sprite, x, y, 2, 2)
+for x, y in [(16, 9), (10, 20), (31, 19), (17, 24), (37, 12)]:
+    g[y][x] = "F"
+
+
+def room(at, key):
+    return {"at": list(at), "event": "say:FYA_" + key}
+
+
+school_things = [
+    room((19, 34), "BUST"), room((20, 34), "BUST"),
+    room((23, 31), "GRADES"), room((26, 31), "DIRECCION"),
+    room((18, 27), "PREESCOLAR"), room((21, 27), "COMPUTACION"),
+    room((28, 27), "SALON_MULTIPLE"), room((31, 27), "CAPILLA"),
+    room((25, 25), "BIBLIOTECA"),
+    room((21, 18), "PRIMARIA_5"), room((25, 18), "PRIMARIA_6"),
+    room((24, 12), "CANCHA"), room((25, 12), "CANCHA"),
+    room((36, 18), "CANEY"),
+    room((35, 24), "CANTINA"), room((45, 24), "COORDINACION"),
+]
+# Top wing, west to east; doors at columns 1, 5, 9 and 13 of each block.
+for x, key in zip((6, 10, 14, 18, 23, 27, 31, 35),
+                  ("6TO_U", "5TO_U", "4TO_U", "QUIMICA", "DEPOSITO", "BIOLOGIA", "3RO_B", "3RO_A")):
+    school_things.append(room((x, 4), key))
+school_things += [room((39, 4), "BANO_VARONES"), room((40, 4), "BANO_VARONES"), room((41, 4), "BEBEDERO"),
+                  room((42, 4), "BEBEDERO"), room((43, 4), "BANO_HEMBRAS"), room((44, 4), "BANO_HEMBRAS")]
+# Side wings: doors on rows 3, 4 and 6 of each block, top to bottom.
+for y0, keys in [(1, ("DEPOSITO", "PRIMARIA_1", "PRIMARIA_2")), (9, ("PRIMARIA_3", "PRIMARIA_4", "COMEDOR")),
+                 (17, ("COMEDOR", "BANOS_PRIMARIA", "BANOS_PRIMARIA"))]:
+    for dy, key in zip((3, 4, 6), keys):
+        school_things.append(room((3, y0 + dy), key))
+for y0, keys in [(6, ("DEPOSITO", "2DO_B", "2DO_A")), (14, ("1RO_B", "1RO_A", "PROFESORES"))]:
+    for dy, key in zip((3, 4, 6), keys):
+        school_things.append(room((47, y0 + dy), key))
+
+save("data/maps/fe_y_alegria.json", {
+    "_legend": "Generated by tools/build_maps_m3.py; see scripts/world/tiles.gd. Coordinates are [column, row].",
+    "name": "Fe y Alegría",
+    "music": "res://assets/audio/music/town_progreso.ogg",
+    "rows": g,
+    "stamps": stamps,
+    "warps": [
+        {"at": [24, 37], "to": "el_progreso", "spawn": [6, 11], "facing": "down"},
+        {"at": [25, 37], "to": "el_progreso", "spawn": [6, 11], "facing": "down"},
+        {"at": [24, 31], "to": "fe_y_alegria", "spawn": [24, 26], "facing": "up"},
+        {"at": [25, 31], "to": "fe_y_alegria", "spawn": [25, 26], "facing": "up"},
+        {"at": [24, 27], "to": "fe_y_alegria", "spawn": [24, 32], "facing": "down"},
+        {"at": [25, 27], "to": "fe_y_alegria", "spawn": [25, 32], "facing": "down"},
+    ],
+    "things": school_things,
+})
 
 
 # ---------------------------------------------------------------- Route 5: Subida a los Andes
@@ -507,7 +615,7 @@ with open("data/maps/gym_progreso.json", "w", encoding="utf-8") as f:
     f.write("\n")
 
 print("maps written")
-for name in ["route2", "bello_monte", "route3", "mata_diablo", "route4", "el_progreso", "route5", "el_tunel"]:
+for name in ["route2", "bello_monte", "route3", "mata_diablo", "route4", "el_progreso", "fe_y_alegria", "route5", "el_tunel"]:
     rows = json.load(open(f"data/maps/{name}.json", encoding="utf-8"))["rows"]
     print(name)
     print("\n".join(rows))

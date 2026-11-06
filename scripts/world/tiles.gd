@@ -72,6 +72,19 @@ const CUSTOM_STAMPS := {
 	"garzon": ["res://assets/buildings/garzon.png", Vector2i(5, 3), "shop_blue"],
 	"skate_park": ["res://assets/buildings/skate_park.png", Vector2i(4, 3), "house_beige"],
 	"templo_coromoto": ["res://assets/buildings/templo_coromoto.png", Vector2i(8, 7), "house_beige"],
+	# Fe y Alegría (the school off El Progreso).
+	"fya_porton": ["res://assets/buildings/fya_porton.png", Vector2i(4, 2), "house_beige"],
+	"fya_frente": ["res://assets/buildings/fya_frente.png", Vector2i(16, 5), "house_beige"],
+	"fya_busto": ["res://assets/buildings/fya_busto.png", Vector2i(2, 3), "statue"],
+	"fya_biblioteca": ["res://assets/buildings/fya_biblioteca.png", Vector2i(6, 4), "house_beige"],
+	"fya_cantina": ["res://assets/buildings/fya_cantina.png", Vector2i(9, 4), "shop_blue"],
+	"fya_coordinacion": ["res://assets/buildings/fya_coordinacion.png", Vector2i(6, 3), "house_beige"],
+	"fya_aulas": ["res://assets/buildings/fya_aulas.png", Vector2i(17, 4), "house_orange"],
+	"fya_aulas_2": ["res://assets/buildings/fya_aulas_2.png", Vector2i(9, 4), "house_orange"],
+	"fya_aulas_v": ["res://assets/buildings/fya_aulas_v.png", Vector2i(3, 8), "house_orange"],
+	"fya_banos": ["res://assets/buildings/fya_banos.png", Vector2i(6, 3), "house_beige"],
+	"fya_cancha": ["res://assets/buildings/fya_cancha.png", Vector2i(12, 6), "house_beige"],
+	"fya_caney": ["res://assets/buildings/fya_caney.png", Vector2i(5, 4), "house_beige"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),

@@ -17,6 +17,10 @@ static func alive(map: WorldMap) -> bool:
 
 
 func run(event_id: String, map: WorldMap, npc: Actor = null) -> void:
+	# "say:KEY" just shows that line (classroom doors, plaques...).
+	if event_id.begins_with("say:"):
+		await Dialog.say(event_id.substr(4))
+		return
 	if event_id == "" or not has_method(event_id):
 		push_warning("Unknown event: " + event_id)
 		return
