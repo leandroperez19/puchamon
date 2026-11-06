@@ -366,41 +366,42 @@ progreso_doors = (gym_door, center_door, shop_door)
 
 
 # ---------------------------------------------------------------- Fe y Alegría
-# The friends' school (U.E. Padre José María Vélaz), drawn upside down from the
+# The friends' school (U.E. Padre José María Vélaz), turned around from the
 # real one so every front faces the player: the street gate and the yard with
 # Padre Vélaz's bust at the bottom, then the front building (walk through its
 # entrance to the back hallway), the library, 5to/6to de primaria, and the
 # cancha techada in the middle with the caney beside it. The cantina and
-# Coordinación sit east of the capilla's end; the classroom wings close the
-# ring: primaria on the west, secundaria on the east and along the top.
+# Coordinación sit by the capilla's end; the classroom wings close the ring:
+# secundaria on the left and along the top, primaria on the right, every door
+# facing in.
 W, H = 50, 38
 g = grid(W, H)
 border(g)
 stamps = []
-# Secundaria along the top (3ro A to 6to U), the fountain and bathrooms in the
-# corner, and the covered hallway in front.
-stamp(g, stamps, "fya_aulas", 5, 1, 17, 4)
-stamp(g, stamps, "fya_aulas", 22, 1, 17, 4)
-stamp(g, stamps, "fya_banos", 39, 2, 6, 3)
-# Primaria down the west side, the rest of secundaria down the east side; their
-# doors and hallways face east.
-for y in (1, 9, 17):
+# The fountain and bathrooms in the top-left corner, secundaria along the top
+# (3ro A to 6to U), and the covered hallway in front.
+stamp(g, stamps, "fya_banos", 5, 2, 6, 3)
+stamp(g, stamps, "fya_aulas", 11, 1, 17, 4)
+stamp(g, stamps, "fya_aulas", 28, 1, 17, 4)
+# The rest of secundaria down the left side, primaria down the right side.
+for y in (1, 9):
     stamp(g, stamps, "fya_aulas_v", 1, y, 3, 8)
-for y in (6, 14):
-    stamp(g, stamps, "fya_aulas_v", 45, y, 3, 8)
+for y in (1, 9, 17):
+    stamp(g, stamps, "fya_aulas_v_in", 46, y, 3, 8)
 rect(g, 4, 1, 1, 26, "P")
-rect(g, 5, 5, 44, 1, "P")
-rect(g, 48, 5, 1, 22, "P")
-rect(g, 4, 26, 45, 1, "P")
-# The middle: the cancha, 5to/6to facing the library, the caney.
+rect(g, 5, 5, 40, 1, "P")
+rect(g, 45, 1, 1, 26, "P")
+rect(g, 4, 26, 42, 1, "P")
+# The middle: the cancha with the caney beside it, 5to/6to facing the library.
 stamp(g, stamps, "fya_cancha", 19, 7, 12, 6)
+stamp(g, stamps, "fya_caney", 12, 8, 5, 4)
 stamp(g, stamps, "fya_aulas_2", 20, 15, 9, 4)
 stamp(g, stamps, "fya_biblioteca", 22, 22, 6, 4)
-stamp(g, stamps, "fya_caney", 34, 15, 5, 4)
-# The cantina (window and tables) and Coordinación, by the end of the hallway.
-stamp(g, stamps, "fya_cantina", 33, 21, 9, 4)
-stamp(g, stamps, "fya_coordinacion", 42, 22, 6, 3)
-rect(g, 33, 25, 15, 1, "P")
+# Coordinación by the corner, then the cantina's tables and window, by the
+# capilla's end of the hallway.
+stamp(g, stamps, "fya_coordinacion", 5, 22, 6, 3)
+stamp(g, stamps, "fya_cantina", 11, 21, 9, 4)
+rect(g, 5, 25, 15, 1, "P")
 # The front building; its entrance (two columns in the middle) goes through.
 stamp(g, stamps, "fya_frente", 17, 27, 16, 5)
 for x in (24, 25):
@@ -414,11 +415,12 @@ rect(g, 37, 32, 12, 5, "T")
 rect(g, 13, 32, 24, 5, "_")
 rect(g, 24, 32, 2, 6, "P")
 stamp(g, stamps, "fya_busto", 19, 32, 2, 3)
-for sprite, x, y in [("tree", 14, 33), ("tree", 33, 33), ("tree", 7, 8), ("tree", 12, 11), ("tree", 7, 15),
-                     ("tree", 13, 18), ("tree", 8, 22), ("tree", 33, 8), ("tree", 40, 10), ("tree", 40, 17),
-                     ("tree", 2, 28), ("tree", 9, 29), ("tree", 39, 28), ("tree", 44, 33), ("tree", 4, 34)]:
+for sprite, x, y in [("tree", 14, 33), ("tree", 33, 33), ("tree", 7, 8), ("tree", 34, 11), ("tree", 7, 15),
+                     ("tree", 13, 18), ("tree", 36, 22), ("tree", 33, 8), ("tree", 40, 10), ("tree", 40, 17),
+                     ("tree", 2, 28), ("tree", 9, 29), ("tree", 39, 28), ("tree", 44, 33), ("tree", 4, 34),
+                     ("tree", 1, 19)]:
     stamp(g, stamps, sprite, x, y, 2, 2)
-for x, y in [(16, 9), (10, 20), (31, 19), (17, 24), (37, 12)]:
+for x, y in [(17, 15), (10, 19), (31, 19), (30, 23), (37, 14)]:
     g[y][x] = "F"
 
 
@@ -429,28 +431,28 @@ def room(at, key):
 school_things = [
     room((19, 34), "BUST"), room((20, 34), "BUST"),
     room((23, 31), "GRADES"), room((26, 31), "DIRECCION"),
-    room((18, 27), "PREESCOLAR"), room((21, 27), "COMPUTACION"),
-    room((28, 27), "SALON_MULTIPLE"), room((31, 27), "CAPILLA"),
+    room((18, 27), "CAPILLA"), room((21, 27), "SALON_MULTIPLE"),
+    room((28, 27), "COMPUTACION"), room((31, 27), "PREESCOLAR"),
     room((25, 25), "BIBLIOTECA"),
-    room((21, 18), "PRIMARIA_5"), room((25, 18), "PRIMARIA_6"),
+    room((21, 18), "PRIMARIA_6"), room((25, 18), "PRIMARIA_5"),
     room((24, 12), "CANCHA"), room((25, 12), "CANCHA"),
-    room((36, 18), "CANEY"),
-    room((35, 24), "CANTINA"), room((45, 24), "COORDINACION"),
+    room((14, 11), "CANEY"),
+    room((17, 24), "CANTINA"), room((8, 24), "COORDINACION"),
 ]
-# Top wing, west to east; doors at columns 1, 5, 9 and 13 of each block.
-for x, key in zip((6, 10, 14, 18, 23, 27, 31, 35),
-                  ("6TO_U", "5TO_U", "4TO_U", "QUIMICA", "DEPOSITO", "BIOLOGIA", "3RO_B", "3RO_A")):
+school_things += [room((5, 4), "BANO_VARONES"), room((6, 4), "BANO_VARONES"), room((7, 4), "BEBEDERO"),
+                  room((8, 4), "BEBEDERO"), room((9, 4), "BANO_HEMBRAS"), room((10, 4), "BANO_HEMBRAS")]
+# Top wing, left to right; doors at columns 1, 5, 9 and 13 of each block.
+for x, key in zip((12, 16, 20, 24, 29, 33, 37, 41),
+                  ("3RO_A", "3RO_B", "BIOLOGIA", "DEPOSITO", "QUIMICA", "4TO_U", "5TO_U", "6TO_U")):
     school_things.append(room((x, 4), key))
-school_things += [room((39, 4), "BANO_VARONES"), room((40, 4), "BANO_VARONES"), room((41, 4), "BEBEDERO"),
-                  room((42, 4), "BEBEDERO"), room((43, 4), "BANO_HEMBRAS"), room((44, 4), "BANO_HEMBRAS")]
 # Side wings: doors on rows 3, 4 and 6 of each block, top to bottom.
+for y0, keys in [(1, ("DEPOSITO", "2DO_B", "2DO_A")), (9, ("1RO_B", "1RO_A", "PROFESORES"))]:
+    for dy, key in zip((3, 4, 6), keys):
+        school_things.append(room((3, y0 + dy), key))
 for y0, keys in [(1, ("DEPOSITO", "PRIMARIA_1", "PRIMARIA_2")), (9, ("PRIMARIA_3", "PRIMARIA_4", "COMEDOR")),
                  (17, ("COMEDOR", "BANOS_PRIMARIA", "BANOS_PRIMARIA"))]:
     for dy, key in zip((3, 4, 6), keys):
-        school_things.append(room((3, y0 + dy), key))
-for y0, keys in [(6, ("DEPOSITO", "2DO_B", "2DO_A")), (14, ("1RO_B", "1RO_A", "PROFESORES"))]:
-    for dy, key in zip((3, 4, 6), keys):
-        school_things.append(room((47, y0 + dy), key))
+        school_things.append(room((46, y0 + dy), key))
 
 save("data/maps/fe_y_alegria.json", {
     "_legend": "Generated by tools/build_maps_m3.py; see scripts/world/tiles.gd. Coordinates are [column, row].",

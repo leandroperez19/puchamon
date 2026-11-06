@@ -82,6 +82,7 @@ const CUSTOM_STAMPS := {
 	"fya_aulas": ["res://assets/buildings/fya_aulas.png", Vector2i(17, 4), "house_orange"],
 	"fya_aulas_2": ["res://assets/buildings/fya_aulas_2.png", Vector2i(9, 4), "house_orange"],
 	"fya_aulas_v": ["res://assets/buildings/fya_aulas_v.png", Vector2i(3, 8), "house_orange"],
+	"fya_aulas_v_in": ["res://assets/buildings/fya_aulas_v_in.png", Vector2i(3, 8), "house_orange"],
 	"fya_banos": ["res://assets/buildings/fya_banos.png", Vector2i(6, 3), "house_beige"],
 	"fya_cancha": ["res://assets/buildings/fya_cancha.png", Vector2i(12, 6), "house_beige"],
 	"fya_caney": ["res://assets/buildings/fya_caney.png", Vector2i(5, 4), "house_beige"],

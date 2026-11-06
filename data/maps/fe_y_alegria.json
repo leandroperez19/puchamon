@@ -4,32 +4,32 @@
 	"music": "res://assets/audio/music/town_progreso.ogg",
 	"rows": [
 		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-		"T###P##################################..........T",
-		"T###P########################################....T",
-		"T###P########################################....T",
-		"T###P########################################....T",
-		"T###PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPT",
-		"T###P........................................###PT",
-		"T###P..............############..............###PT",
-		"T###P..##..........############..##..........###PT",
-		"T###P..##.......F..############..##..........###PT",
-		"T###P..............############.........##...###PT",
-		"T###P.......##.....############.........##...###PT",
-		"T###P.......##.....############......F.......###PT",
-		"T###P........................................###PT",
-		"T###P........................................###PT",
-		"T###P..##...........#########.....#####......###PT",
-		"T###P..##...........#########.....#####......###PT",
-		"T###P...............#########.....#####.##...###PT",
-		"T###P........##.....#########.....#####.##...###PT",
-		"T###P........##................F.............###PT",
-		"T###P.....F..................................###PT",
-		"T###P............................#########...###PT",
-		"T###P...##............######.....###############PT",
-		"T###P...##............######.....###############PT",
-		"T###P............F....######.....###############PT",
-		"T...P.................######.....PPPPPPPPPPPPPPPPT",
-		"T...PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPT",
+		"T###P......##################################P###T",
+		"T###P########################################P###T",
+		"T###P########################################P###T",
+		"T###P########################################P###T",
+		"T###PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP###T",
+		"T###P........................................P###T",
+		"T###P..............############..............P###T",
+		"T###P..##...#####..############..##..........P###T",
+		"T###P..##...#####..############..##..........P###T",
+		"T###P.......#####..############.........##...P###T",
+		"T###P.......#####..############...##....##...P###T",
+		"T###P..............############...##.........P###T",
+		"T###P........................................P###T",
+		"T###P................................F.......P###T",
+		"T###P..##........F..#########................P###T",
+		"T###P..##...........#########................P###T",
+		"T...P...............#########...........##...P###T",
+		"T...P........##.....#########...........##...P###T",
+		"T##.P.....F..##................F.............P###T",
+		"T##.P........................................P###T",
+		"T...P......#########.........................P###T",
+		"T...P###############..######........##.......P###T",
+		"T...P###############..######..F.....##.......P###T",
+		"T...P###############..######.................P###T",
+		"T...PPPPPPPPPPPPPPPP..######.................P...T",
+		"T...PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP...T",
 		"TTTTTTTTTTTTTTTTT#######DD#######TTTTTTTTTTTTTTTTT",
 		"TT##TTTTTTTTTTTTT################TTTTTT##TTTTTTTTT",
 		"TT##TTTTT##TTTTTT################TTTTTT##TTTTTTTTT",
@@ -44,24 +44,24 @@
 	],
 	"stamps": [
 		{
-			"sprite": "fya_aulas",
-			"at": [
-				5,
-				1
-			]
-		},
-		{
-			"sprite": "fya_aulas",
-			"at": [
-				22,
-				1
-			]
-		},
-		{
 			"sprite": "fya_banos",
 			"at": [
-				39,
+				5,
 				2
+			]
+		},
+		{
+			"sprite": "fya_aulas",
+			"at": [
+				11,
+				1
+			]
+		},
+		{
+			"sprite": "fya_aulas",
+			"at": [
+				28,
+				1
 			]
 		},
 		{
@@ -79,24 +79,24 @@
 			]
 		},
 		{
-			"sprite": "fya_aulas_v",
+			"sprite": "fya_aulas_v_in",
 			"at": [
-				1,
+				46,
+				1
+			]
+		},
+		{
+			"sprite": "fya_aulas_v_in",
+			"at": [
+				46,
+				9
+			]
+		},
+		{
+			"sprite": "fya_aulas_v_in",
+			"at": [
+				46,
 				17
-			]
-		},
-		{
-			"sprite": "fya_aulas_v",
-			"at": [
-				45,
-				6
-			]
-		},
-		{
-			"sprite": "fya_aulas_v",
-			"at": [
-				45,
-				14
 			]
 		},
 		{
@@ -104,6 +104,13 @@
 			"at": [
 				19,
 				7
+			]
+		},
+		{
+			"sprite": "fya_caney",
+			"at": [
+				12,
+				8
 			]
 		},
 		{
@@ -121,24 +128,17 @@
 			]
 		},
 		{
-			"sprite": "fya_caney",
+			"sprite": "fya_coordinacion",
 			"at": [
-				34,
-				15
+				5,
+				22
 			]
 		},
 		{
 			"sprite": "fya_cantina",
 			"at": [
-				33,
+				11,
 				21
-			]
-		},
-		{
-			"sprite": "fya_coordinacion",
-			"at": [
-				42,
-				22
 			]
 		},
 		{
@@ -179,7 +179,7 @@
 		{
 			"sprite": "tree",
 			"at": [
-				12,
+				34,
 				11
 			]
 		},
@@ -200,7 +200,7 @@
 		{
 			"sprite": "tree",
 			"at": [
-				8,
+				36,
 				22
 			]
 		},
@@ -258,6 +258,13 @@
 			"at": [
 				4,
 				34
+			]
+		},
+		{
+			"sprite": "tree",
+			"at": [
+				1,
+				19
 			]
 		}
 	],
@@ -369,28 +376,28 @@
 				18,
 				27
 			],
-			"event": "say:FYA_PREESCOLAR"
+			"event": "say:FYA_CAPILLA"
 		},
 		{
 			"at": [
 				21,
 				27
 			],
-			"event": "say:FYA_COMPUTACION"
+			"event": "say:FYA_SALON_MULTIPLE"
 		},
 		{
 			"at": [
 				28,
 				27
 			],
-			"event": "say:FYA_SALON_MULTIPLE"
+			"event": "say:FYA_COMPUTACION"
 		},
 		{
 			"at": [
 				31,
 				27
 			],
-			"event": "say:FYA_CAPILLA"
+			"event": "say:FYA_PREESCOLAR"
 		},
 		{
 			"at": [
@@ -404,14 +411,14 @@
 				21,
 				18
 			],
-			"event": "say:FYA_PRIMARIA_5"
+			"event": "say:FYA_PRIMARIA_6"
 		},
 		{
 			"at": [
 				25,
 				18
 			],
-			"event": "say:FYA_PRIMARIA_6"
+			"event": "say:FYA_PRIMARIA_5"
 		},
 		{
 			"at": [
@@ -429,122 +436,122 @@
 		},
 		{
 			"at": [
-				36,
-				18
+				14,
+				11
 			],
 			"event": "say:FYA_CANEY"
 		},
 		{
 			"at": [
-				35,
+				17,
 				24
 			],
 			"event": "say:FYA_CANTINA"
 		},
 		{
 			"at": [
-				45,
+				8,
 				24
 			],
 			"event": "say:FYA_COORDINACION"
 		},
 		{
 			"at": [
+				5,
+				4
+			],
+			"event": "say:FYA_BANO_VARONES"
+		},
+		{
+			"at": [
 				6,
 				4
 			],
-			"event": "say:FYA_6TO_U"
+			"event": "say:FYA_BANO_VARONES"
+		},
+		{
+			"at": [
+				7,
+				4
+			],
+			"event": "say:FYA_BEBEDERO"
+		},
+		{
+			"at": [
+				8,
+				4
+			],
+			"event": "say:FYA_BEBEDERO"
+		},
+		{
+			"at": [
+				9,
+				4
+			],
+			"event": "say:FYA_BANO_HEMBRAS"
 		},
 		{
 			"at": [
 				10,
 				4
 			],
-			"event": "say:FYA_5TO_U"
+			"event": "say:FYA_BANO_HEMBRAS"
 		},
 		{
 			"at": [
-				14,
-				4
-			],
-			"event": "say:FYA_4TO_U"
-		},
-		{
-			"at": [
-				18,
-				4
-			],
-			"event": "say:FYA_QUIMICA"
-		},
-		{
-			"at": [
-				23,
-				4
-			],
-			"event": "say:FYA_DEPOSITO"
-		},
-		{
-			"at": [
-				27,
-				4
-			],
-			"event": "say:FYA_BIOLOGIA"
-		},
-		{
-			"at": [
-				31,
-				4
-			],
-			"event": "say:FYA_3RO_B"
-		},
-		{
-			"at": [
-				35,
+				12,
 				4
 			],
 			"event": "say:FYA_3RO_A"
 		},
 		{
 			"at": [
-				39,
+				16,
 				4
 			],
-			"event": "say:FYA_BANO_VARONES"
+			"event": "say:FYA_3RO_B"
 		},
 		{
 			"at": [
-				40,
+				20,
 				4
 			],
-			"event": "say:FYA_BANO_VARONES"
+			"event": "say:FYA_BIOLOGIA"
+		},
+		{
+			"at": [
+				24,
+				4
+			],
+			"event": "say:FYA_DEPOSITO"
+		},
+		{
+			"at": [
+				29,
+				4
+			],
+			"event": "say:FYA_QUIMICA"
+		},
+		{
+			"at": [
+				33,
+				4
+			],
+			"event": "say:FYA_4TO_U"
+		},
+		{
+			"at": [
+				37,
+				4
+			],
+			"event": "say:FYA_5TO_U"
 		},
 		{
 			"at": [
 				41,
 				4
 			],
-			"event": "say:FYA_BEBEDERO"
-		},
-		{
-			"at": [
-				42,
-				4
-			],
-			"event": "say:FYA_BEBEDERO"
-		},
-		{
-			"at": [
-				43,
-				4
-			],
-			"event": "say:FYA_BANO_HEMBRAS"
-		},
-		{
-			"at": [
-				44,
-				4
-			],
-			"event": "say:FYA_BANO_HEMBRAS"
+			"event": "say:FYA_6TO_U"
 		},
 		{
 			"at": [
@@ -558,98 +565,98 @@
 				3,
 				5
 			],
-			"event": "say:FYA_PRIMARIA_1"
+			"event": "say:FYA_2DO_B"
 		},
 		{
 			"at": [
 				3,
 				7
 			],
-			"event": "say:FYA_PRIMARIA_2"
+			"event": "say:FYA_2DO_A"
 		},
 		{
 			"at": [
 				3,
 				12
 			],
-			"event": "say:FYA_PRIMARIA_3"
+			"event": "say:FYA_1RO_B"
 		},
 		{
 			"at": [
 				3,
 				13
 			],
-			"event": "say:FYA_PRIMARIA_4"
+			"event": "say:FYA_1RO_A"
 		},
 		{
 			"at": [
 				3,
 				15
 			],
+			"event": "say:FYA_PROFESORES"
+		},
+		{
+			"at": [
+				46,
+				4
+			],
+			"event": "say:FYA_DEPOSITO"
+		},
+		{
+			"at": [
+				46,
+				5
+			],
+			"event": "say:FYA_PRIMARIA_1"
+		},
+		{
+			"at": [
+				46,
+				7
+			],
+			"event": "say:FYA_PRIMARIA_2"
+		},
+		{
+			"at": [
+				46,
+				12
+			],
+			"event": "say:FYA_PRIMARIA_3"
+		},
+		{
+			"at": [
+				46,
+				13
+			],
+			"event": "say:FYA_PRIMARIA_4"
+		},
+		{
+			"at": [
+				46,
+				15
+			],
 			"event": "say:FYA_COMEDOR"
 		},
 		{
 			"at": [
-				3,
+				46,
 				20
 			],
 			"event": "say:FYA_COMEDOR"
 		},
 		{
 			"at": [
-				3,
+				46,
 				21
 			],
 			"event": "say:FYA_BANOS_PRIMARIA"
 		},
 		{
 			"at": [
-				3,
+				46,
 				23
 			],
 			"event": "say:FYA_BANOS_PRIMARIA"
-		},
-		{
-			"at": [
-				47,
-				9
-			],
-			"event": "say:FYA_DEPOSITO"
-		},
-		{
-			"at": [
-				47,
-				10
-			],
-			"event": "say:FYA_2DO_B"
-		},
-		{
-			"at": [
-				47,
-				12
-			],
-			"event": "say:FYA_2DO_A"
-		},
-		{
-			"at": [
-				47,
-				17
-			],
-			"event": "say:FYA_1RO_B"
-		},
-		{
-			"at": [
-				47,
-				18
-			],
-			"event": "say:FYA_1RO_A"
-		},
-		{
-			"at": [
-				47,
-				20
-			],
-			"event": "say:FYA_PROFESORES"
 		}
 	]
 }
