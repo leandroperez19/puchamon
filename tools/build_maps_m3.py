@@ -429,7 +429,7 @@ def room(at, key):
 
 
 school_things = [
-    room((19, 34), "BUST"), room((20, 34), "BUST"),
+    {"at": [19, 34], "event": "fya_bust"}, {"at": [20, 34], "event": "fya_bust"},
     room((23, 31), "GRADES"), room((26, 31), "DIRECCION"),
     room((18, 27), "CAPILLA"), room((21, 27), "SALON_MULTIPLE"),
     room((28, 27), "COMPUTACION"), room((31, 27), "PREESCOLAR"),
@@ -437,7 +437,7 @@ school_things = [
     room((21, 18), "PRIMARIA_6"), room((25, 18), "PRIMARIA_5"),
     room((24, 12), "CANCHA"), room((25, 12), "CANCHA"),
     room((14, 11), "CANEY"),
-    room((17, 24), "CANTINA"), room((8, 24), "COORDINACION"),
+    {"at": [17, 24], "event": "cantina"}, room((8, 24), "COORDINACION"),
 ]
 school_things += [room((5, 4), "BANO_VARONES"), room((6, 4), "BANO_VARONES"), room((7, 4), "BEBEDERO"),
                   room((8, 4), "BEBEDERO"), room((9, 4), "BANO_HEMBRAS"), room((10, 4), "BANO_HEMBRAS")]
@@ -467,6 +467,16 @@ save("data/maps/fe_y_alegria.json", {
         {"at": [25, 31], "to": "fe_y_alegria", "spawn": [25, 26], "facing": "up"},
         {"at": [24, 27], "to": "fe_y_alegria", "spawn": [24, 32], "facing": "down"},
         {"at": [25, 27], "to": "fe_y_alegria", "spawn": [25, 32], "facing": "down"},
+    ],
+    "npcs": [
+        {"id": "marjham", "look": "marjham", "at": [10, 25], "facing": "down", "event": "marjham"},
+        {"id": "guache", "look": "guache", "at": [5, 9], "facing": "left", "event": "guache"},
+        {"id": "tio_manuel", "look": "tio_manuel", "at": [6, 6], "facing": "down", "event": "tio_manuel"},
+        {"id": "valecillo", "look": "valecillo", "at": [10, 6], "facing": "down", "event": "valecillo"},
+        {"id": "oscar", "look": "oscar", "at": [30, 6], "facing": "down", "event": "oscar"},
+        {"id": "cristancho", "look": "cristancho", "at": [38, 7], "facing": "left", "event": "cristancho"},
+        {"id": "carmelo", "look": "carmelo", "at": [43, 8], "facing": "down", "event": "carmelo"},
+        {"id": "carmen", "look": "carmen", "at": [44, 19], "facing": "up", "event": "carmen"},
     ],
     "things": school_things,
 })

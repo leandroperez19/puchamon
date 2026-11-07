@@ -342,20 +342,102 @@
 			"facing": "down"
 		}
 	],
+	"npcs": [
+		{
+			"id": "marjham",
+			"look": "marjham",
+			"at": [
+				10,
+				25
+			],
+			"facing": "down",
+			"event": "marjham"
+		},
+		{
+			"id": "guache",
+			"look": "guache",
+			"at": [
+				5,
+				9
+			],
+			"facing": "left",
+			"event": "guache"
+		},
+		{
+			"id": "tio_manuel",
+			"look": "tio_manuel",
+			"at": [
+				6,
+				6
+			],
+			"facing": "down",
+			"event": "tio_manuel"
+		},
+		{
+			"id": "valecillo",
+			"look": "valecillo",
+			"at": [
+				10,
+				6
+			],
+			"facing": "down",
+			"event": "valecillo"
+		},
+		{
+			"id": "oscar",
+			"look": "oscar",
+			"at": [
+				30,
+				6
+			],
+			"facing": "down",
+			"event": "oscar"
+		},
+		{
+			"id": "cristancho",
+			"look": "cristancho",
+			"at": [
+				38,
+				7
+			],
+			"facing": "left",
+			"event": "cristancho"
+		},
+		{
+			"id": "carmelo",
+			"look": "carmelo",
+			"at": [
+				43,
+				8
+			],
+			"facing": "down",
+			"event": "carmelo"
+		},
+		{
+			"id": "carmen",
+			"look": "carmen",
+			"at": [
+				44,
+				19
+			],
+			"facing": "up",
+			"event": "carmen"
+		}
+	],
 	"things": [
 		{
 			"at": [
 				19,
 				34
 			],
-			"event": "say:FYA_BUST"
+			"event": "fya_bust"
 		},
 		{
 			"at": [
 				20,
 				34
 			],
-			"event": "say:FYA_BUST"
+			"event": "fya_bust"
 		},
 		{
 			"at": [
@@ -446,7 +528,7 @@
 				17,
 				24
 			],
-			"event": "say:FYA_CANTINA"
+			"event": "cantina"
 		},
 		{
 			"at": [

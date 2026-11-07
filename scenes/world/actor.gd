@@ -38,6 +38,15 @@ const LOOKS := {
 	"gocho": ["8d99ae", "212529"],
 	"ciclista": ["06d6a0", "212529"],
 	"camionero": ["457b9d", "6d4c41"],
+	# Fe y Alegría (placeholders until their art exists).
+	"marjham": ["7b2cbf", "3d2c2e"],
+	"guache": ["f4a261", "212529"],
+	"tio_manuel": ["e9ecef", "343a40"],
+	"valecillo": ["4361ee", "6c584c"],
+	"oscar": ["2a9d8f", "212529"],
+	"cristancho": ["bc6c25", "3d2c2e"],
+	"carmelo": ["588157", "6d4c41"],
+	"carmen": ["e5989b", "3d2c2e"],
 }
 
 var cell := Vector2i.ZERO

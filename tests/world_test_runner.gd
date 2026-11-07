@@ -515,6 +515,18 @@ func _run() -> void:
 	await _hold("move_up", 0.4)
 	m = await _wait_for_map("fe_y_alegria")
 	_check(m.player.cell == Vector2i(24, 26), "the school's entrance leads through to the back hallway")
+	# Ana's cantina: the combo (Bs. 25) heals half on the spot.
+	m = await _go("fe_y_alegria", Vector2i(17, 25), "up")
+	GameState.money = 100
+	var hungry: Monster = GameState.party[0]
+	hungry.hp = 1
+	choice_queue = [0, 3]
+	_tap("accept")
+	await _wait_idle()
+	choice_queue.clear()
+	_check(GameState.money == 75 and hungry.hp == 1 + hungry.max_hp() / 2,
+			"Ana's combo costs Bs. 25 and heals half (money %d, hp %d)" % [GameState.money, hungry.hp])
+	hungry.heal()
 	m = await _go("fe_y_alegria", Vector2i(24, 36), "down")
 	await _hold("move_down", 0.4)
 	m = await _wait_for_map("el_progreso")

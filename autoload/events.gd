@@ -673,6 +673,101 @@ func _pick_relic(offer: Array) -> int:
 	return await Dialog.choose(offer.map(func(id): return "RELIC_" + id.to_upper()))
 
 
+# ---------------------------------------------------------------- Fe y Alegría
+
+## Padre Vélaz's bust: the plaque, and the feeling it used to be on the other side.
+func fya_bust(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("FYA_BUST")
+	await Dialog.say("FYA_BUST_SIDE", GameState.player_id)
+
+
+## What Ana sells at the cantina window: [id, price in Bs]. It's eaten on the
+## spot: the combo heals half, the pizza heals fully (and cures), the
+## pastelitos get the fainted back on their feet.
+const CANTINA := [["combo", 25], ["pizza", 50], ["pastelitos", 50]]
+
+
+func cantina(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("ANA_HELLO", "ana")
+	while true:
+		var labels: Array = CANTINA.map(func(c): return tr("ANA_ITEM").format(
+				{"item": tr("ANA_" + c[0].to_upper()), "price": c[1]}))
+		labels.append("ANA_LEAVE")
+		var prompt := tr("SHOP_PROMPT").format({"money": GameState.money})
+		var i: int = await Dialog.choose(labels, prompt, "ana", "", labels.size() - 1)
+		if i == labels.size() - 1:
+			break
+		var food: String = CANTINA[i][0]
+		var price: int = CANTINA[i][1]
+		if GameState.money < price:
+			await Dialog.say("ANA_BROKE", "ana")
+			continue
+		GameState.money -= price
+		Audio.play_sfx("coin")
+		for m in GameState.party:
+			match food:
+				"combo":
+					if m.hp > 0:
+						m.hp = mini(m.max_hp(), m.hp + m.max_hp() / 2)
+				"pizza":
+					if m.hp > 0:
+						m.hp = m.max_hp()
+						m.status = ""
+				"pastelitos":
+					if m.hp <= 0:
+						m.hp = maxi(1, m.max_hp() / 2)
+		await Dialog.say("ANA_EAT_" + food.to_upper())
+	await Dialog.say("ANA_BYE", "ana")
+	SaveManager.autosave()
+
+
+## The subdirectora outside Coordinación remembers each of them.
+func marjham(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("MARJHAM", "marjham")
+
+
+## El Guache: a great teacher, remembered for the names he shouts. A new one
+## each time you talk to him.
+var _guache_turn := 0
+
+
+func guache(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("GUACHE_%d" % (_guache_turn % 5 + 1), "guache")
+	_guache_turn += 1
+
+
+func tio_manuel(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("TIO_MANUEL", "tio_manuel")
+
+
+func valecillo(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("VALECILLO", "valecillo")
+
+
+## Oscar asks around; El G8 gets some hygiene advice first.
+var _oscar_turn := 0
+
+
+func oscar(_map: WorldMap, _npc: Actor) -> void:
+	var keys := ["OSCAR_ZORRO", "OSCAR_SIMON"]
+	if GameState.player_id == "g8":
+		keys.push_front("OSCAR_G8")
+	await Dialog.say(keys[_oscar_turn % keys.size()], "oscar")
+	_oscar_turn += 1
+
+
+func cristancho(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("CRISTANCHO", "cristancho")
+
+
+func carmelo(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("CARMELO", "carmelo")
+
+
+func carmen(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("CARMEN", "carmen")
+
+
 # ---------------------------------------------------------------- Bodega
 
 ## What El Portu sells: item id -> price in Bs.
