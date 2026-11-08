@@ -47,6 +47,8 @@ const LOOKS := {
 	"cristancho": ["bc6c25", "3d2c2e"],
 	"carmelo": ["588157", "6d4c41"],
 	"carmen": ["e5989b", "3d2c2e"],
+	"jesus_malo": ["e63946", "212529"],
+	"yisu": ["f1faee", "1d3557"],
 }
 
 var cell := Vector2i.ZERO

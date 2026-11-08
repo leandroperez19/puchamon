@@ -776,6 +776,78 @@ func carmen(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("CARMEN", "carmen")
 
 
+## The cancha tournament, run by Jesús el malo (bad grades, good guy): the
+## whole gang but you, one round each time you talk to him, so you can eat at
+## Ana's in between. Then the final against Yisu el bueno? (who stole El G8's
+## Canaima), and the Canaima as the prize. Needs El Progreso's chapa.
+const TOURNAMENT := ["crispo", "pollo", "g8", "liandro", "ruben", "manuel"]
+
+
+func _tournament_left() -> Array:
+	return TOURNAMENT.filter(func(id): return id != GameState.player_id and not GameState.flag("fya_beat_" + id))
+
+
+func jesus_malo(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("fya_champion"):
+		await Dialog.say("JESUS_MALO_DONE", "jesus_malo")
+		return
+	if not GameState.flag("badge_progreso"):
+		await Dialog.say("JESUS_MALO_NO_BADGE", "jesus_malo")
+		return
+	var left := _tournament_left()
+	if left.is_empty():
+		await Dialog.say("JESUS_MALO_FINAL", "jesus_malo")
+		return
+	if not GameState.flag("fya_signed_up"):
+		await Dialog.say("JESUS_MALO_HELLO", "jesus_malo")
+		var i: int = await Dialog.choose(["JESUS_MALO_YES", "JESUS_MALO_NO"], "", "jesus_malo", "", 1)
+		if i != 0:
+			return
+		GameState.set_flag("fya_signed_up")
+	var rival: String = left[0]
+	var rival_name := tr(Data.leader_name_key(rival))
+	await Dialog.say("JESUS_MALO_NEXT", "jesus_malo", "", {"name": rival_name, "left": left.size()})
+	await Dialog.say("FYA_T_INTRO." + rival, rival)
+	var trainer: Dictionary = Data.trainers.trainers["fya_" + rival].duplicate()
+	trainer.name = rival_name
+	if not alive(map):
+		return
+	var outcome: int = await map.trainer_battle(trainer, rival)
+	if outcome == BattleEngine.Outcome.WON:
+		GameState.set_flag("fya_beat_" + rival)
+		await Dialog.say("FYA_T_LOSE." + rival, rival)
+		SaveManager.autosave()
+
+
+func yisu(map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("fya_champion"):
+		await Dialog.say("YISU_AFTER", "yisu")
+		return
+	if not GameState.flag("badge_progreso") or not _tournament_left().is_empty():
+		await Dialog.say("YISU_WAIT", "yisu")
+		return
+	await Dialog.say("YISU_INTRO", "yisu")
+	var trainer: Dictionary = Data.trainers.trainers["fya_yisu"].duplicate()
+	trainer.name = tr("NAME_YISU")
+	if not alive(map):
+		return
+	var outcome: int = await map.trainer_battle(trainer, "yisu")
+	if outcome != BattleEngine.Outcome.WON:
+		return
+	GameState.set_flag("fya_champion")
+	await Dialog.say("YISU_WIN", "yisu")
+	var dropped: String = GameState.relics[0] if GameState.relics.size() >= Relics.MAX_BLESSINGS else ""
+	var lines := Relics.pick("canaima")
+	Audio.play_sfx("blessing")
+	await Dialog.say("RELIC_GOT", "", "", {"name": tr("RELIC_CANAIMA")})
+	for l in lines:
+		await Dialog.say(l)
+	if dropped != "":
+		await Dialog.say("RELIC_REPLACED", "", "", {"name": tr("RELIC_" + dropped.to_upper())})
+	await Dialog.say("JESUS_MALO_CHAMPION", "jesus_malo")
+	SaveManager.autosave()
+
+
 # ---------------------------------------------------------------- Bodega
 
 ## What El Portu sells: item id -> price in Bs.

@@ -35,7 +35,14 @@
 		"route4_excursionista": {"name": "Excursionista", "team": [["piedrolo", 21], ["vireleaf", 20], ["leon", 21]], "reward": 320},
 		"route5_gocho": {"name": "Gocho", "team": [["turpy", 24], ["gallorock", 25], ["piedrolo", 25]], "reward": 380},
 		"route5_ciclista": {"name": "Ciclista", "team": [["voltilla", 24], ["periku", 25], ["leon", 25]], "reward": 380},
-		"tunnel_camionero": {"name": "Camionero", "team": [["crocantin", 26], ["brasaurio", 26], ["gotarron", 27]], "reward": 420}
+		"tunnel_camionero": {"name": "Camionero", "team": [["crocantin", 26], ["brasaurio", 26], ["gotarron", 27]], "reward": 420},
+		"fya_crispo": {"name": "Crispo", "team": [["brotazo", 27], ["piedrolo", 27], ["crisportanque", 30]], "reward": 450},
+		"fya_pollo": {"name": "Pollo", "team": [["voltilla", 27], ["plumazo", 27], ["cleopatra", 30]], "reward": 450},
+		"fya_g8": {"name": "El G8", "team": [["voltilla", 27], ["piedrolo", 27], ["perro_gei", 30]], "reward": 450},
+		"fya_liandro": {"name": "Liandro", "team": [["voltilla", 27], ["plumazo", 27], ["nala", 30]], "reward": 450},
+		"fya_ruben": {"name": "Rubén", "team": [["pelusin", 27], ["voltilla", 27], ["misu", 28], ["valentin", 30]], "reward": 450},
+		"fya_manuel": {"name": "Manuel", "team": [["voltilla", 27], ["gotarron", 28], ["misu", 30]], "reward": 450},
+		"fya_yisu": {"name": "Yisu el bueno?", "team": [["zankilldor", 31], ["tuteke", 31], ["azabache", 32], ["virelion", 33]], "reward": 900}
 	},
 
 	"encounters": {

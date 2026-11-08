@@ -478,6 +478,9 @@ save("data/maps/fe_y_alegria.json", {
         {"id": "cristancho", "look": "cristancho", "at": [38, 7], "facing": "left", "event": "cristancho"},
         {"id": "carmelo", "look": "carmelo", "at": [43, 8], "facing": "down", "event": "carmelo"},
         {"id": "carmen", "look": "carmen", "at": [44, 19], "facing": "up", "event": "carmen"},
+        # The cancha tournament: Jesús el malo runs it, Yisu el bueno? waits for the final.
+        {"id": "jesus_malo", "look": "jesus_malo", "at": [26, 13], "facing": "down", "event": "jesus_malo"},
+        {"id": "yisu", "look": "yisu", "at": [22, 13], "facing": "down", "event": "yisu"},
     ],
     "things": school_things,
 })

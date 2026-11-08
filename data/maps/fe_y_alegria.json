@@ -423,6 +423,26 @@
 			],
 			"facing": "up",
 			"event": "carmen"
+		},
+		{
+			"id": "jesus_malo",
+			"look": "jesus_malo",
+			"at": [
+				26,
+				13
+			],
+			"facing": "down",
+			"event": "jesus_malo"
+		},
+		{
+			"id": "yisu",
+			"look": "yisu",
+			"at": [
+				22,
+				13
+			],
+			"facing": "down",
+			"event": "yisu"
 		}
 	],
 	"things": [

@@ -527,6 +527,28 @@ func _run() -> void:
 	_check(GameState.money == 75 and hungry.hp == 1 + hungry.max_hp() / 2,
 			"Ana's combo costs Bs. 25 and heals half (money %d, hp %d)" % [GameState.money, hungry.hp])
 	hungry.heal()
+
+	# The cancha tournament: one round per talk with Jesús el malo, then Yisu
+	# el bueno? gives the Canaima.
+	for id in Events.TOURNAMENT:
+		GameState.set_flag("fya_beat_" + id)
+	var last_rival: String = Events.TOURNAMENT.filter(func(id): return id != GameState.player_id)[-1]
+	GameState.set_flag("fya_beat_" + last_rival, false)
+	GameState.party[0].heal()
+	m = await _go("fe_y_alegria", Vector2i(26, 14), "up")
+	choice_queue = [0]
+	_tap("accept")
+	await _wait_idle(90)
+	choice_queue.clear()
+	_check(GameState.flag("fya_beat_" + last_rival), "won a cancha tournament round against " + last_rival)
+	GameState.party[0].heal()
+	m = await _go("fe_y_alegria", Vector2i(22, 14), "up")
+	_tap("accept")
+	await _wait_idle(90)
+	_check(GameState.flag("fya_champion") and "canaima" in GameState.relics,
+			"beat Yisu el bueno? and got the Canaima (champion %s, relics %s, at %s)" % [
+			GameState.flag("fya_champion"), GameState.relics, _map().player.cell])
+	GameState.party[0].heal()
 	m = await _go("fe_y_alegria", Vector2i(24, 36), "down")
 	await _hold("move_down", 0.4)
 	m = await _wait_for_map("el_progreso")
