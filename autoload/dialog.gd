@@ -24,7 +24,7 @@ const NAME_KEYS := {
 	"rafa": "NAME_RAFA", "coplero": "NAME_COPLERO", "mototaxi": "NAME_MOTOTAXI", "sayona": "NAME_SAYONA", "jhosttyn": "NAME_JHOSTTYN", "diablo": "NAME_DIABLO",
 	"cachapera": "NAME_CACHAPERA", "gallero": "NAME_GALLERO", "pajarero": "NAME_PAJARERO", "excursionista": "NAME_EXCURSIONISTA",
 	"fresera": "NAME_FRESERA", "gocho": "NAME_GOCHO", "ciclista": "NAME_CICLISTA", "camionero": "NAME_CAMIONERO",
-	"ana": "NAME_ANA", "marjham": "NAME_MARJHAM", "guache": "NAME_GUACHE", "tio_manuel": "NAME_TIO_MANUEL",
+	"ana": "NAME_ANA", "marjan": "NAME_MARJAN", "guache": "NAME_GUACHE", "tio_manuel": "NAME_TIO_MANUEL",
 	"valecillo": "NAME_VALECILLO", "oscar": "NAME_OSCAR", "cristancho": "NAME_CRISTANCHO",
 	"carmelo": "NAME_CARMELO", "carmen": "NAME_CARMEN",
 }

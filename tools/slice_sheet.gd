@@ -12,6 +12,8 @@ extends SceneTree
 ## steps with the same leg.
 ## Add --strict anywhere to key out only near-pure magenta, for sprites with
 ## purple/violet parts (ghost wisps) that the normal key would erase.
+## Add --px=N to set the AI's big-pixel size by hand when the detection picks a
+## multiple of it (the frames come out too small).
 ##
 ## Steps: key out the magenta background, find each frame, detect the size of the
 ## AI's "big pixels", sample one color per big pixel, then place every frame in a
@@ -27,6 +29,11 @@ func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
 	strict = "--strict" in args
 	args.erase("--strict")
+	var px_override := 0.0
+	for arg in args.duplicate():
+		if String(arg).begins_with("--px="):
+			px_override = float(String(arg).substr(5))
+			args.erase(arg)
 	if args.size() < 2:
 		printerr("usage: -- <input> <output.png> [cols rows cell_w cell_h max_h]")
 		quit(1)
@@ -63,7 +70,7 @@ func _init() -> void:
 			tallest = maxi(tallest, rect.size.y)
 			widest = maxi(widest, rect.size.x)
 
-	var px := _detect_pixel_size(src, mask)
+	var px := px_override if px_override > 0.0 else _detect_pixel_size(src, mask)
 	print("Big-pixel size: %.2f source px" % px)
 	if max_h > 0 and tallest / px > max_h:
 		px = float(tallest) / max_h

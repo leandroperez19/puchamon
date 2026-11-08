@@ -675,6 +675,14 @@ func _pick_relic(offer: Array) -> int:
 
 # ---------------------------------------------------------------- Fe y Alegría
 
+## First time in: some of the staff came out of the art generator a bit plain.
+func fya_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_fya"):
+		return
+	GameState.set_flag("visited_fya")
+	await Dialog.say("FYA_GENERIC", GameState.player_id)
+
+
 ## Padre Vélaz's bust: the plaque, and the feeling it used to be on the other side.
 func fya_bust(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("FYA_BUST")
@@ -722,8 +730,8 @@ func cantina(_map: WorldMap, _npc: Actor) -> void:
 
 
 ## The subdirectora outside Coordinación remembers each of them.
-func marjham(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("MARJHAM", "marjham")
+func marjan(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("MARJAN", "marjan")
 
 
 ## El Guache: a great teacher, remembered for the names he shouts. A new one
