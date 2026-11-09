@@ -86,6 +86,22 @@ const CUSTOM_STAMPS := {
 	"fya_banos": ["res://assets/buildings/fya_banos.png", Vector2i(6, 3), "house_beige"],
 	"fya_cancha": ["res://assets/buildings/fya_cancha.png", Vector2i(12, 6), "house_beige"],
 	"fya_caney": ["res://assets/buildings/fya_caney.png", Vector2i(5, 4), "house_beige"],
+	# G8 Land (San Cristóbal, Lomas del Viento, Chorro del Indio).
+	"g8_quinta": ["res://assets/buildings/g8_quinta.png", Vector2i(6, 4), "house_beige"],
+	"g8_estadio": ["res://assets/buildings/g8_estadio.png", Vector2i(12, 6), "house_beige"],
+	"g8_redoma": ["res://assets/buildings/g8_redoma.png", Vector2i(4, 4), "statue"],
+	"g8_centro_civico": ["res://assets/buildings/g8_centro_civico.png", Vector2i(8, 7), "house_beige"],
+	"g8_iglesia": ["res://assets/buildings/g8_iglesia.png", Vector2i(6, 8), "house_beige"],
+	"g8_farmatodo": ["res://assets/buildings/g8_farmatodo.png", Vector2i(6, 4), "shop_blue"],
+	"g8_ucat_vieja": ["res://assets/buildings/g8_ucat_vieja.png", Vector2i(7, 5), "house_beige"],
+	"g8_ucat_nueva": ["res://assets/buildings/g8_ucat_nueva.png", Vector2i(10, 5), "house_orange"],
+	"g8_metropolitano": ["res://assets/buildings/g8_metropolitano.png", Vector2i(6, 3), "house_beige"],
+	"g8_morrocoy": ["res://assets/buildings/g8_morrocoy.png", Vector2i(2, 2), "statue"],
+	"g8_colector": ["res://assets/buildings/g8_colector.png", Vector2i(5, 2), "house_beige"],
+	"g8_chorro": ["res://assets/buildings/g8_chorro.png", Vector2i(6, 6), "house_beige"],
+	"g8_estatua": ["res://assets/buildings/g8_estatua.png", Vector2i(2, 3), "statue"],
+	"g8_cadafe": ["res://assets/buildings/g8_cadafe.png", Vector2i(6, 4), "house_beige"],
+	"g8_roca": ["res://assets/buildings/g8_roca.png", Vector2i(2, 2), "statue"],
 }
 
 const GRASS := [Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12), Vector2i(0, 12),
