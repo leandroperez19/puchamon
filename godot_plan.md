@@ -861,3 +861,29 @@ Tests: `tests/battle_test.tscn` (rules, data, save) and `tests/world_test.tscn`
 - The far end of the tunnel looks out on G8 Land, closed by a landslide
   ("Pronto. Toche."; flag g8land_open) until M4.
 - Art needed: the fresera, the gocho, the ciclista, the camionero.
+
+### M4 part 1: G8 Land maps (2026-11-09)
+- Built by tools/build_maps_m4.py from El G8's San Cristóbal photos; art in
+  assets/buildings/g8_*.png (Tiles.CUSTOM_STAMPS).
+- The tunnel's landslide is gone: El Túnel leads to **Lomas del Viento**
+  (boulders, wind-type wilds lv 28-31, an excursionista and a parapentista,
+  the lookout over the Sambil, and the bird lady's nest, hinting at Liandro's
+  final boss).
+- **San Cristóbal** (town 4, gym_tier 3, badge_g8land): El G8's house Qta.
+  Paraíso is the gym (Jorge, his brother, stands in when you play El G8),
+  Farmatodo is the shop (El Portu works there too, shop_style "farmatodo"),
+  the Puchamon center, a pastelitos andinos blessing stand, the colector
+  (fast travel to visited Guanare towns for Bs. 30; El G8 rides free), the
+  Redoma Aurinegra, the stadium and a hincha, the Centro Cívico (hint at
+  Crispo's ex), the CADAFE substation (hint at Pollo's boss), the Iglesia
+  San José, both UCAT sites, El G8's Psychology professor (the Comegente is
+  only ever mentioned, never drawn), a pimpinero and the Parque Metropolitano.
+- **Chorro del Indio**: the waterfall, the statue on its trunk, a turista,
+  wild lv 29-32, and the haunted forest path (closed; El G8's boss).
+- Story after G8 Land: back to the Guanare part of Llanandes ("¿Cómo volví
+  aquí? No creo que sea por la magia del cine"), more lore and a mini boss;
+  Liandro shows up later as an almost-final boss.
+- Gym sign keys are now SIGN_GYM_<LEADER> (SIGN_GYM.<leader> doubled as the
+  per-character line, so playing Crispo showed his zinc-house sign elsewhere).
+- Art needed: Jorge (from his photo), the chofer, the pastelera, the
+  professor, the hinchas, the pimpinero, the parapentista, the turista.

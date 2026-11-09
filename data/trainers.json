@@ -1,10 +1,11 @@
 {
-	"_comment": "Town leaders (Data.TOWN_LEADERS): Ziu-Ling, Pollo, Crispo, El G8; Rubén stands in for Pollo when you play him, Manuel for Crispo. A friend's tiers are their teams for towns 2, 3 and 4. team: [[species, level], ...]. reward: money.",
+	"_comment": "Town leaders (Data.TOWN_LEADERS): Ziu-Ling, Pollo, Crispo, El G8; Rubén stands in for Pollo when you play him, Manuel for Crispo, Jorge (his brother) for El G8. A friend's tiers are their teams for towns 2, 3 and 4. team: [[species, level], ...]. reward: money.",
 
 	"leaders": {
 		"ziuling": {"tiers": [[["pelusin", 7], ["plumazo", 9]]], "reward": 350},
 		"ruben":   {"tiers": [[["pelusin", 15], ["voltilla", 15], ["bonifacio", 16], ["valentin", 18]]], "reward": 400},
 		"manuel":  {"tiers": [[["voltilla", 23], ["pelusin", 23], ["gotarron", 24], ["misu", 26]]], "reward": 400},
+		"jorge":   {"tiers": [[["ziksudo", 31], ["piedrolo", 31], ["misu", 32], ["perro_gei", 34]]], "reward": 400},
 		"pollo":   {"tiers": [[["pelusin", 15], ["plumazo", 15], ["cleo", 17]],
 				[["voltilla", 23], ["plumazo", 23], ["cleopatra", 26]],
 				[["voltilla", 31], ["pelusin", 31], ["plumazo", 31], ["cleopatra", 34]]], "reward": 400},
@@ -42,7 +43,11 @@
 		"fya_liandro": {"name": "Liandro", "team": [["voltilla", 27], ["plumazo", 27], ["nala", 30]], "reward": 450},
 		"fya_ruben": {"name": "Rubén", "team": [["pelusin", 27], ["voltilla", 27], ["misu", 28], ["valentin", 30]], "reward": 450},
 		"fya_manuel": {"name": "Manuel", "team": [["voltilla", 27], ["gotarron", 28], ["misu", 30]], "reward": 450},
-		"fya_yisu": {"name": "Yisu el bueno?", "team": [["zankilldor", 31], ["tuteke", 31], ["azabache", 32], ["virelion", 33]], "reward": 900}
+		"fya_yisu": {"name": "Yisu el bueno?", "team": [["zankilldor", 31], ["tuteke", 31], ["azabache", 32], ["virelion", 33]], "reward": 900},
+		"lomas_excursionista": {"name": "Excursionista", "team": [["periku", 29], ["ziksudo", 29], ["gallorock", 30]], "reward": 430},
+		"lomas_parapente": {"name": "Parapentista", "team": [["plumazo", 29], ["turpy", 30], ["leitur", 31]], "reward": 450},
+		"sc_hincha": {"name": "Hincha aurinegro", "team": [["voltilla", 30], ["brasaurio", 30], ["leondrax", 31]], "reward": 450},
+		"chorro_turista": {"name": "Turista", "team": [["charcoto", 30], ["virefox", 30], ["misu", 31]], "reward": 460}
 	},
 
 	"encounters": {
@@ -89,6 +94,28 @@
 			{"species": "crocantin", "min": 23, "max": 25, "weight": 10},
 			{"species": "gallorock", "min": 25, "max": 26, "weight": 6},
 			{"species": "virefox", "min": 25, "max": 26, "weight": 5}
+		],
+		"lomas": [
+			{"species": "plumazo", "min": 28, "max": 30, "weight": 15},
+			{"species": "ziksudo", "min": 28, "max": 30, "weight": 15},
+			{"species": "turpy", "min": 28, "max": 30, "weight": 12},
+			{"species": "periku", "min": 28, "max": 30, "weight": 12},
+			{"species": "rockillo", "min": 28, "max": 30, "weight": 10},
+			{"species": "vireleaf", "min": 28, "max": 30, "weight": 10},
+			{"species": "gallorock", "min": 29, "max": 31, "weight": 10},
+			{"species": "virefox", "min": 30, "max": 31, "weight": 5},
+			{"species": "leitur", "min": 30, "max": 31, "weight": 4}
+		],
+		"chorro": [
+			{"species": "charcoto", "min": 29, "max": 31, "weight": 14},
+			{"species": "brotazo", "min": 29, "max": 31, "weight": 12},
+			{"species": "virefox", "min": 29, "max": 31, "weight": 12},
+			{"species": "misu", "min": 29, "max": 31, "weight": 12},
+			{"species": "pulpocho", "min": 29, "max": 31, "weight": 10},
+			{"species": "crocantin", "min": 29, "max": 31, "weight": 10},
+			{"species": "gotarron", "min": 30, "max": 31, "weight": 8},
+			{"species": "zankilldor", "min": 31, "max": 32, "weight": 5},
+			{"species": "azabache", "min": 32, "max": 32, "weight": 2}
 		],
 		"tunnel": [
 			{"species": "piedrolo", "min": 25, "max": 27, "weight": 20},

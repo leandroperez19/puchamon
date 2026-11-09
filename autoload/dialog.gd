@@ -27,6 +27,9 @@ const NAME_KEYS := {
 	"ana": "NAME_ANA", "marjan": "NAME_MARJAN", "guache": "NAME_GUACHE", "tio_manuel": "NAME_TIO_MANUEL",
 	"valecillo": "NAME_VALECILLO", "oscar": "NAME_OSCAR", "cristancho": "NAME_CRISTANCHO",
 	"carmelo": "NAME_CARMELO", "carmen": "NAME_CARMEN", "jesus_malo": "NAME_JESUS_MALO", "yisu": "NAME_YISU",
+	"jorge": "NAME_JORGE", "parapentista": "NAME_PARAPENTISTA", "chofer": "NAME_CHOFER",
+	"pastelera": "NAME_PASTELERA", "profesor": "NAME_PROFESOR", "hincha": "NAME_HINCHA",
+	"pimpinero": "NAME_PIMPINERO", "turista": "NAME_TURISTA",
 }
 
 var active := false

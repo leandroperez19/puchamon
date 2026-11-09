@@ -560,9 +560,10 @@ save("data/maps/el_tunel.json", {
     "encounters": "tunnel",
     "rows": g,
     "stamps": stamps,
-    # G8 Land is on the other side (M4).
-    "gates": [{"flag": "g8land_open", "cells": [[4, 0], [5, 0]], "event": "tunnel_north_block"}],
     "warps": [
+        # G8 Land is on the other side: Lomas del Viento (tools/build_maps_m4.py).
+        {"at": [4, 0], "to": "lomas_del_viento", "spawn": [14, 30], "facing": "up"},
+        {"at": [5, 0], "to": "lomas_del_viento", "spawn": [15, 30], "facing": "up"},
         {"at": [9, 29], "to": "route5", "spawn": [12, 1], "facing": "down"},
         {"at": [10, 29], "to": "route5", "spawn": [13, 1], "facing": "down"},
     ],

@@ -63,7 +63,9 @@ func sign_center(_map: WorldMap, _npc: Actor) -> void:
 
 func sign_gym(map: WorldMap, _npc: Actor) -> void:
 	var leader: String = Data.leaders_for(GameState.player_id)[int(map.data.get("gym_tier", 0))]
-	var key := "SIGN_GYM." + leader
+	# SIGN_GYM_<LEADER>, not SIGN_GYM.<leader>: a ".crispo" key would also be
+	# the line for whoever plays Crispo, in every town.
+	var key := "SIGN_GYM_" + leader.to_upper()
 	await Dialog.say(key if tr(key) != key else "SIGN_GYM", "", "", {"leader": tr(Data.leader_name_key(leader))})
 
 
@@ -498,10 +500,6 @@ func sign_tunel(_map: WorldMap, _npc: Actor) -> void:
 	await Dialog.say("SIGN_TUNEL")
 
 
-func tunnel_north_block(_map: WorldMap, _npc: Actor) -> void:
-	await Dialog.say("TUNNEL_NORTH_BLOCK")
-
-
 ## The fresas con crema stand on the way up to the Andes: a blessing stand.
 func fresas_stand(map: WorldMap, _npc: Actor) -> void:
 	await _blessing_stand(map, "stand_route5", "fresera", "FRESAS_")
@@ -848,6 +846,109 @@ func yisu(map: WorldMap, _npc: Actor) -> void:
 	SaveManager.autosave()
 
 
+# ---------------------------------------------------------------- G8 Land
+
+func lomas_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_lomas"):
+		return
+	GameState.set_flag("visited_lomas")
+	await Dialog.say("LOMAS_INTRO", GameState.player_id)
+	SaveManager.autosave()
+
+
+func lomas_excursionista(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "lomas_excursionista", "excursionista")
+
+
+func lomas_parapente(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "lomas_parapente", "parapentista")
+
+
+func sc_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_sancristobal"):
+		return
+	GameState.set_flag("visited_sancristobal")
+	await Dialog.say("SC_INTRO")
+	await Dialog.say("SC_INTRO_2", GameState.player_id)
+	SaveManager.autosave()
+
+
+## The colector, the kind of bus El G8 used to work on: back down to any
+## town you've been to. El G8 rides free (once a colector, always a colector).
+const BUS_FARE := 30
+const BUS_STOPS := [["los_proceres", "TOWN_PROCERES", "intro_done"],
+		["bello_monte", "TOWN_BELLOMONTE", "visited_bellomonte"],
+		["el_progreso", "TOWN_PROGRESO", "visited_progreso"]]
+
+
+func colector(map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("COLECTOR_HELLO", "chofer")
+	var stops := BUS_STOPS.filter(func(s): return GameState.flag(s[2]))
+	var labels := stops.map(func(s): return tr(s[1]))
+	labels.append("COLECTOR_STAY")
+	var i: int = await Dialog.choose(labels, "COLECTOR_PROMPT", "chofer", "", labels.size() - 1)
+	if i == labels.size() - 1:
+		await Dialog.say("COLECTOR_BYE", "chofer")
+		return
+	var free := GameState.player_id == "g8"
+	if not free and GameState.money < BUS_FARE:
+		await Dialog.say("COLECTOR_BROKE", "chofer")
+		return
+	if not free:
+		GameState.money -= BUS_FARE
+		Audio.play_sfx("coin")
+	await Dialog.say("COLECTOR_GO", "chofer")
+	if not alive(map):
+		return
+	WorldMap.go(stops[i][0], bus_stop_cell(stops[i][0]), "down")
+
+
+## Where the colector leaves you in a town: outside its Puchamon center.
+static func bus_stop_cell(map_id: String) -> Vector2i:
+	for w in Data._load_json("res://data/maps/%s.json" % map_id).get("warps", []):
+		if str(w.to).begins_with("heal_center"):
+			return Vector2i(w.at[0], w.at[1] + 1)
+	return Vector2i(1, 1)
+
+
+## Pastelitos andinos and arepas de trigo: a blessing stand.
+func pastelitos_stand(map: WorldMap, _npc: Actor) -> void:
+	await _blessing_stand(map, "stand_sancristobal", "pastelera", "PASTELITOS_")
+
+
+func profesor(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PROFESOR_1", "profesor")
+	await Dialog.say("PROFESOR_2", "profesor")
+
+
+func sc_hincha(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "sc_hincha", "hincha")
+
+
+func sc_hincha_2(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("HINCHA_2", "hincha")
+
+
+func pimpinero(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("PIMPINERO", "pimpinero")
+
+
+func sc_gocho(_map: WorldMap, _npc: Actor) -> void:
+	await Dialog.say("SC_GOCHO", "gocho")
+
+
+func chorro_enter(_map: WorldMap, _npc: Actor) -> void:
+	if GameState.flag("visited_chorro"):
+		return
+	GameState.set_flag("visited_chorro")
+	await Dialog.say("CHORRO_INTRO")
+	SaveManager.autosave()
+
+
+func chorro_turista(map: WorldMap, _npc: Actor) -> void:
+	await _route_trainer(map, "chorro_turista", "turista")
+
+
 # ---------------------------------------------------------------- Bodega
 
 ## What El Portu sells: item id -> price in Bs.
@@ -855,8 +956,9 @@ const SHOP_ITEMS := {"potion": 60, "ball": 50, "remedy": 80}
 
 
 ## El Portu's shops. A map's "shop_style" picks his hello and goodbye: the
-## licorería in Bello Monte (LICOR_), his third branch in El Progreso (PORTU3_).
-const SHOP_GREETINGS := {"licor": "LICOR_", "progreso": "PORTU3_"}
+## licorería in Bello Monte (LICOR_), his third branch in El Progreso (PORTU3_),
+## and Farmatodo in San Cristóbal, where he somehow works too (FARMATODO_).
+const SHOP_GREETINGS := {"licor": "LICOR_", "progreso": "PORTU3_", "farmatodo": "FARMATODO_"}
 
 ## Same items everywhere.
 func shop(map: WorldMap, _npc: Actor) -> void:

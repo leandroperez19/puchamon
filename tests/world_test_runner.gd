@@ -571,8 +571,40 @@ func _run() -> void:
 	await _hold("move_up", 0.4)
 	m = await _wait_for_map("el_tunel")
 	_check(m.id == "el_tunel" and _tinted(m), "the top of Route 5 is El Túnel, and it's dark")
+	# G8 Land: the tunnel opens onto Lomas del Viento, which drops into San
+	# Cristóbal; the city has El G8's house, Farmatodo, the colector and the
+	# road up to the Chorro del Indio.
 	m = await _go("el_tunel", Vector2i(4, 1), "up")
-	_check(m.tile(Vector2i(4, 0)) == "R", "past the tunnel, the way to G8 Land is still closed")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("lomas_del_viento")
+	_check(m.id == "lomas_del_viento" and GameState.flag("visited_lomas"), "past the tunnel is Lomas del Viento")
+	m = await _go("lomas_del_viento", Vector2i(14, 1), "up")
+	await _hold("move_up", 0.4)
+	m = await _wait_for_map("san_cristobal")
+	_check(m.id == "san_cristobal" and GameState.flag("visited_sancristobal"), "Lomas del Viento leads into San Cristóbal")
+	_check(Data.leaders_for("pollo")[3] == "g8" and Data.leaders_for("g8")[3] == "jorge",
+			"El G8 leads G8 Land; Jorge stands in when you play him")
+	for door in [[Vector2i(7, 28), "gym_sancristobal"], [Vector2i(31, 28), "farmatodo"],
+			[Vector2i(13, 28), "heal_center_sancristobal"], [Vector2i(22, 1), "chorro_del_indio"]]:
+		m = await _go("san_cristobal", door[0], "up")
+		await _hold("move_up", 0.4)
+		m = await _wait_for_map(door[1])
+		_check(m.id == door[1], "San Cristóbal leads to " + door[1])
+	m = await _go("gym_sancristobal", Vector2i(5, 8), "up")
+	# (Playing as El G8 here: his brother Jorge leads, and the bus is free.)
+	_check(GameState.player_id == "g8" and m.npcs.values().any(func(a): return a.get_meta("look") == "jorge"),
+			"Jorge waits in Qta. Paraíso when you play El G8")
+	# The colector takes you back down to El Progreso; El G8 rides free.
+	GameState.money = 100
+	var stops := Events.BUS_STOPS.filter(func(st): return GameState.flag(st[2]))
+	var progreso := stops.map(func(st): return st[0]).find("el_progreso")
+	m = await _go("san_cristobal", Vector2i(36, 28), "up")
+	choice_queue = [progreso]
+	_tap("accept")
+	m = await _wait_for_map("el_progreso")
+	choice_queue.clear()
+	_check(m.id == "el_progreso" and GameState.money == 100 and m.player.cell == Events.bus_stop_cell("el_progreso"),
+			"the colector drops El G8 at El Progreso for free (money %d, at %s)" % [GameState.money, m.player.cell])
 
 	# El apagón on Route 1: with a lucky roll the power goes out (once per save).
 	m = await _go("route1", Vector2i(10, 17), "up")

@@ -1,0 +1,59 @@
+{
+	"name": "Qta. Paraíso",
+	"music": "res://assets/audio/music/gym.ogg",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwMMMMMMMMwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{
+			"at": [
+				5,
+				9
+			],
+			"to": "san_cristobal",
+			"spawn": [
+				7,
+				28
+			],
+			"facing": "down"
+		},
+		{
+			"at": [
+				6,
+				9
+			],
+			"to": "san_cristobal",
+			"spawn": [
+				7,
+				28
+			],
+			"facing": "down"
+		}
+	],
+	"npcs": [
+		{
+			"id": "leader",
+			"look": "leader:3",
+			"at": [
+				5,
+				2
+			],
+			"facing": "down",
+			"event": "gym_leader"
+		}
+	],
+	"things": [],
+	"gym": {
+		"badge": "badge_g8land",
+		"town": "TOWN_G8LAND"
+	}
+}

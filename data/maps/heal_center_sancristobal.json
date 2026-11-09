@@ -1,0 +1,71 @@
+{
+	"name": "Centro Puchamon",
+	"music": "res://assets/audio/music/center.ogg",
+	"on_enter": "heal_center_enter",
+	"rows": [
+		"XXXXXXXXXXXX",
+		"XwwwwwwwwOwX",
+		"XwwwCCCCwwwX",
+		"XwwwwwwwwwwX",
+		"XwwwwMMwwwwX",
+		"XwwwwMMwwwwX",
+		"XwwwwwwwwwwX",
+		"XXXXXDDXXXXX"
+	],
+	"warps": [
+		{
+			"at": [
+				5,
+				7
+			],
+			"to": "san_cristobal",
+			"spawn": [
+				13,
+				28
+			],
+			"facing": "down"
+		},
+		{
+			"at": [
+				6,
+				7
+			],
+			"to": "san_cristobal",
+			"spawn": [
+				13,
+				28
+			],
+			"facing": "down"
+		}
+	],
+	"npcs": [
+		{
+			"id": "lubinoso",
+			"look": "lubinoso",
+			"at": [
+				5,
+				1
+			],
+			"facing": "down",
+			"event": "nurse"
+		}
+	],
+	"stamps": [
+		{
+			"sprite": "pc",
+			"at": [
+				9,
+				1
+			]
+		}
+	],
+	"things": [
+		{
+			"at": [
+				9,
+				1
+			],
+			"event": "pc"
+		}
+	]
+}
